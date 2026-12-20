@@ -29,7 +29,7 @@ android {
 
     buildTypes {
         release {
-            // No R8 yet, as in the accounting app. No signing config either: the release APK is unsigned until Phase 6b.
+            // No R8 yet. No signing config either: the release APK is unsigned until Phase 6b.
             isMinifyEnabled = false
             // Git state would make the APK differ between two builds of the same source.
             vcsInfo.include = false
