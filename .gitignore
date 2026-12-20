@@ -1,0 +1,25 @@
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Private data guards: exported lists and spreadsheets must never be committed
+*.json
+!app/schemas/**/*.json
+!app/src/test/resources/**/*.json
+*.xlsx
+*.xls
+*.csv
+*.zip
+
+# Local-only files
+CLAUDE.md
+.claude/
