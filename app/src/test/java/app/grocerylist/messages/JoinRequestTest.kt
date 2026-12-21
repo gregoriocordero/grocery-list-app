@@ -109,9 +109,9 @@ class JoinRequestTest {
 
     @Test
     fun fortyEightHourEdge() {
-        val now = invitedAt + 48 * 3600
-        val last = JoinRequest.Request(Fixture.hex(Fixture.key(9)), "Last", invitedAt + 48 * 3600)
-        val tooLate = JoinRequest.Request(Fixture.hex(Fixture.key(8)), "Late", invitedAt + 48 * 3600 + 1)
+        val now = invitedAt + 24 * 3600
+        val last = JoinRequest.Request(Fixture.hex(Fixture.key(9)), "Last", invitedAt + 24 * 3600)
+        val tooLate = JoinRequest.Request(Fixture.hex(Fixture.key(8)), "Late", invitedAt + 24 * 3600 + 1)
         assertEquals(listOf("Last"), JoinRequest.shown(listOf(last, tooLate), now, invitedAt).requests.map { it.name })
     }
 

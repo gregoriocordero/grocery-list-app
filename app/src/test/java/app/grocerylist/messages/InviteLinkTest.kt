@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 class InviteLinkTest {
     private val listId = Fixture.listId(Fixture.key(1))
     private val j = Fixture.joinKey(3)
-    private val expiry = Fixture.NOW + 48 * 3600
+    private val expiry = Fixture.NOW + 24 * 3600
     private val hosts = listOf("relay.damus.io", "nos.lol")
 
     private fun ok(text: String, now: Long = Fixture.NOW): Link =

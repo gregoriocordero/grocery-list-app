@@ -80,7 +80,7 @@ object JoinRequest {
 
     /**
      * The member's view (B2.5): created_at at most 15 minutes ahead of [now], not before the invitation,
-     * not more than 48 hours after it; one entry per joiner (the newest); oldest first.
+     * not more than 24 hours after it; one entry per joiner (the newest); oldest first.
      */
     fun shown(requests: List<Request>, now: Long, invitationCreated: Long): Shown {
         val latestEnd = invitationCreated + Limits.INVITATION_SECONDS

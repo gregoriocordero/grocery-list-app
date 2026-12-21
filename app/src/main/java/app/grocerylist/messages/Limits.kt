@@ -16,7 +16,7 @@ object Limits {
     const val MAX_UNPACKED = 4 * 1024 * 1024
     /** A request or an event is refused when created_at is further ahead of the clock (B2.5, relays). */
     const val MAX_AHEAD_SECONDS = 900L
-    const val INVITATION_SECONDS = 48 * 3600L
+    const val INVITATION_SECONDS = 24 * 3600L
     /** More requests than this for one invitation: flood notice (B2.5). */
     const val FLOOD_ABOVE = 10
     /** A move with more lists is sent as two events (B4.2). */
