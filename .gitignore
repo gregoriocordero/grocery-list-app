@@ -18,6 +18,7 @@ captures/
 *.xlsx
 *.xls
 *.csv
+!app/src/test/resources/**/*.csv
 *.zip
 
 # Local-only files

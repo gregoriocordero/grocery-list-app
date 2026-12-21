@@ -1,0 +1,29 @@
+{
+ "source": "NIST CAVP gcmtestvectors.zip, gcmEncryptExtIV256.rsp (sha256 f9fc479e...), first 3 vectors with PTlen>0, AADlen>0, IVlen 96, Taglen 128",
+ "cases": [
+  {
+   "key": "92e11dcdaa866f5ce790fd24501f92509aacf4cb8b1339d50c9c1240935dd08b",
+   "iv": "ac93a1a6145299bde902f21a",
+   "pt": "2d71bcfa914e4ac045b2aa60955fad24",
+   "aad": "1e0889016f67601c8ebea4943bc23ad6",
+   "ct": "8995ae2e6df3dbf96fac7b7137bae67f",
+   "tag": "eca5aa77d51d4a0a14d9c51e1da474ab"
+  },
+  {
+   "key": "7da3bccaffb3464178ca7c722379836db50ce0bfb47640b9572163865332e486",
+   "iv": "c04fd2e701c3dc62b68738b3",
+   "pt": "fd671cab1ee21f0df6bb610bf94f0e69",
+   "aad": "fec0311013202e4ffdc4204926ae0ddf",
+   "ct": "6be61b17b7f7d494a7cdf270562f37ba",
+   "tag": "5e702a38323fe1160b780d17adad3e96"
+  },
+  {
+   "key": "a359b9584beec189527f8842dda6b6d4c6a5db2f889635715fa3bcd7967c0a71",
+   "iv": "8616c4cde11b34a944caba32",
+   "pt": "33a46b7539d64c6e1bdb91ba221e3007",
+   "aad": "e1796fca20cb3d3ab0ade69b2a18891e",
+   "ct": "b0d316e95f3f3390ba10d0274965c62b",
+   "tag": "aeaedcf8a012cc32ef25a62790e9334c"
+  }
+ ]
+}

@@ -67,6 +67,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.bouncycastle.bcprov)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)

@@ -1,0 +1,59 @@
+{
+ "generator": "gen_grocery.py, independent pure-Python reference (hashlib, own BIP-340 checked against the official vectors 1 to 4)",
+ "moveNote": "moveCode uses the first case's two lists and the key E",
+ "cases": [
+  {
+   "listNonce": "000102030405060708090a0b0c0d0e0f",
+   "creatorPub": "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
+   "listId16": "bd1da73213e1113b027b9b4eda6ec828",
+   "listIdToken": "vR2nMhPhETsCe5tO2m7IKA",
+   "joinerPub": "d69c3509bb99e412e68b0fe8544e72837dfa30746d8be2aa65975f29d22dc7b9",
+   "checkCode": "23YZ-RD0Z-DRVE-NDGM",
+   "joinKeyJ": "000102030405060708090a0b0c0d0e0f",
+   "epochKeyKe": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+   "dState": "f6efd3e882dabdd0cad43a74ad95c155c9da66245f819a25a2b48aebb64725bb",
+   "dBundle": "c7667ccaa1bdb15c59416fa369dec73f3884c4ee8dab8f7c822a2676f371f34c",
+   "dJoinRequest": "95a01ea086d7f5b6b1da5e64ee3458d9fa013ebcdb2e63954f70e629d5829436",
+   "dWelcome": "43f09f4efda734d38d861e171d94ac80f7ffdecb1689ecf838966f40b3a9d419",
+   "dMove": "54d03c5f72e2e52f2184fa20e44384dccf5ea48ac29c96a664072c1695fedf69",
+   "moveKeyE": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+   "moveLists": [
+    {
+     "listId16": "b0536849aa529e90bcc31f6902d139cc",
+     "memberPub": "25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517"
+    },
+    {
+     "listId16": "bd1da73213e1113b027b9b4eda6ec828",
+     "memberPub": "dd308afec5777e13121fa72b9cc1b7cc0139715309b086c960e18fd969774eb8"
+    }
+   ],
+   "moveCode": "SMAE-0YHA-QEJZ-N92P",
+   "addEpoch": 3,
+   "addMember": "dd308afec5777e13121fa72b9cc1b7cc0139715309b086c960e18fd969774eb8",
+   "addInvitationId": "7KQ2M8ZP",
+   "addName": "Test \u00dcn\u00ef \ud83d\uded2",
+   "addApproverPub": "25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517",
+   "addApproverSecret": "0b432b2677937381aef05bb02a66ecd012773062cf3fa2549e44f58ed2401710",
+   "addAux": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+   "addDigest": "621ec845c36a39acacf2dcd861735e3c1425b517921e1c9553912da7a9b23926",
+   "addSignature": "01715b8ef2e2cdf35dea4b42f0d45853da8860012969e27b4dbb7fd703d6f10ca5818faa11c8215b8c5cba3a13e727e57022319bdf89d6d5005191432e69d61f"
+  },
+  {
+   "listNonce": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+   "creatorPub": "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
+   "listId16": "b0536849aa529e90bcc31f6902d139cc",
+   "listIdToken": "sFNoSapSnpC8wx9pAtE5zA",
+   "joinerPub": "dd308afec5777e13121fa72b9cc1b7cc0139715309b086c960e18fd969774eb8",
+   "checkCode": "EBES-DPX3-SCDR-V126",
+   "addEpoch": 0,
+   "addMember": "25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517",
+   "addInvitationId": "ABCD2345",
+   "addName": "Ada",
+   "addApproverPub": "25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517",
+   "addApproverSecret": "0b432b2677937381aef05bb02a66ecd012773062cf3fa2549e44f58ed2401710",
+   "addAux": "0000000000000000000000000000000000000000000000000000000000000000",
+   "addDigest": "f9c7547b3e93bed69ac1cdfa7dc533ae5c2841d8361c2fd4640bcbc48d7baf28",
+   "addSignature": "3ea44dd5f84e74d677aa9274dedb2fdd6c0264bbf8455cf23a0535c039d4d263459e04a6fc607033528189a346165abe1d4644f71d52bd1d6c8ea4c64618c227"
+  }
+ ]
+}
