@@ -81,6 +81,7 @@ dependencies {
 
 // Runs the in-memory test relay alone: ./gradlew testDebugUnitTest --tests 'app.grocerylist.relay.RelayServeTest' -Prelay.serve=9000
 tasks.withType<Test>().configureEach {
+    maxParallelForks = 3
     val serve = providers.gradleProperty("relay.serve").orElse("")
     systemProperty("relay.serve", serve.get())
     if (serve.get().isNotEmpty()) testLogging.showStandardStreams = true
