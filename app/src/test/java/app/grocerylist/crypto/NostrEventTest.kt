@@ -1,5 +1,6 @@
 package app.grocerylist.crypto
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,7 +72,6 @@ class NostrEventTest {
             valid.replace("\"created_at\":1797719279", "\"created_at\":-1"),
             valid.replace("\"created_at\":1797719279", "\"created_at\":1.5"),
             valid.replace("\"created_at\":1797719279", "\"created_at\":1e400"),
-            valid.replace("\"sig\"", "\"extra\":1,\"sig\""),
             valid.replace("\"tags\":[[", "\"tags\":[[1,"),
             valid.replace("\"content\":", "\"content\":null,\"x\":"),
             valid.dropLast(1),
@@ -91,6 +91,26 @@ class NostrEventTest {
         assertNull(Nostr.fromJson("[".repeat(100_000)))
         assertNull(Nostr.fromJson(valid.replace("\"kind\":33217", "\"kind\":65536")))
         assertNull(Nostr.fromJson(valid.replace("\"created_at\":1797719279", "\"created_at\":1.5")))
+    }
+
+    @Test fun unknownKeysAreIgnoredAndTheSignatureStillDecides() {
+        val valid = raw[1]
+        val withExtra = valid.replace("\"sig\"", "\"extra\":{\"a\":[1]},\"sig\"")
+        val e = Nostr.fromJson(withExtra)
+        assertNotNull(e)
+        assertEquals(Nostr.fromJson(valid), e)
+        assertTrue(Nostr.verify(e!!))
+        // a missing field is still refused
+        assertNull(Nostr.fromJson(valid.replace("\"sig\":", "\"sigx\":")))
+    }
+
+    @Test fun fromJsonObjectMatchesFromJson() {
+        val valid = raw[1]
+        val frame = JSONArray().put("EVENT").put("sub1").put(JSONObject(valid))
+        assertEquals(Nostr.fromJson(valid), Nostr.fromJsonObject(frame.getJSONObject(2)))
+        assertNull(Nostr.fromJsonObject(JSONObject(valid).apply { remove("sig") }))
+        assertFalse(Nostr.tooDeep(frame.toString(), 4))
+        assertTrue(Nostr.tooDeep(frame.toString(), 3))
     }
 
     @Test fun loneSurrogateInContentFailsVerify() {

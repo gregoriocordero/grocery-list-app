@@ -24,7 +24,7 @@ object Nostr {
     private const val MAX_DEPTH = 3
     private const val MAX_TIME = 9_007_199_254_740_992L
     private const val HEX = "0123456789abcdef"
-    private val KEYS = setOf("id", "pubkey", "created_at", "kind", "tags", "content", "sig")
+    private val KEYS = listOf("id", "pubkey", "created_at", "kind", "tags", "content", "sig")
 
     /**
      * NIP-01 serialisation: the input of the id. Escapes only \" \\ \n \r \t \b \f, as NIP-01 lists them,
@@ -96,22 +96,35 @@ object Nostr {
         .put("sig", e.sig)
         .toString()
 
-    /** Strict parse: exactly the seven keys, typed values, hex of the right length. Null for anything else; never throws. */
+    /**
+     * Strict parse: the seven fields must be present with typed values and hex of the right length.
+     * Other keys are ignored: the signature covers only the seven. Null for anything else; never throws.
+     */
     fun fromJson(text: String): NostrEvent? = try {
-        if (text.length > MAX_JSON || tooDeep(text)) {
+        if (text.length > MAX_JSON || tooDeep(text, MAX_DEPTH)) {
             null
         } else {
             val tokener = JSONTokener(text)
             val value = tokener.nextValue()
             // org.json stops at the end of the first value; anything but white space after it is refused
-            if (value !is JSONObject || tokener.nextClean() != '\u0000') null else parse(value)
+            if (value !is JSONObject || tokener.nextClean() != '\u0000') null else fromJsonObject(value)
         }
     } catch (e: Exception) {
         null
     }
 
+    /**
+     * The event object already parsed, e.g. the third item of ["EVENT", sub, {...}]. The caller checks the
+     * text size and [tooDeep] (depth 4 for that frame) first. Null for anything else; never throws.
+     */
+    fun fromJsonObject(o: JSONObject): NostrEvent? = try {
+        parse(o)
+    } catch (e: Exception) {
+        null
+    }
+
     private fun parse(o: JSONObject): NostrEvent? {
-        if (o.length() != KEYS.size || o.keys().asSequence().any { it !in KEYS }) return null
+        if (KEYS.any { !o.has(it) }) return null
         val tagsJson = o.opt("tags") as? JSONArray ?: return null
         val tags = ArrayList<List<String>>(tagsJson.length())
         for (i in 0 until tagsJson.length()) {
@@ -143,8 +156,8 @@ object Nostr {
     private fun hex(v: Any?, length: Int): String? =
         (v as? String)?.takeIf { it.length == length && Hex.decode(it) != null }
 
-    /** Nesting deeper than the event shape (object, tags, tag) is refused before org.json recurses. */
-    private fun tooDeep(text: String): Boolean {
+    /** Nesting deeper than [maxDepth] is refused before org.json recurses. An event is depth 3, a relay frame ["EVENT", sub, {...}] is 4. */
+    fun tooDeep(text: String, maxDepth: Int): Boolean {
         var depth = 0
         var inString = false
         var i = 0
@@ -155,7 +168,7 @@ object Nostr {
             } else {
                 when (c) {
                     '"' -> inString = true
-                    '[', '{' -> if (++depth > MAX_DEPTH) return true
+                    '[', '{' -> if (++depth > maxDepth) return true
                     ']', '}' -> depth--
                 }
             }

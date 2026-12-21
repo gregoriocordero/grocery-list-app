@@ -43,6 +43,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -68,10 +69,19 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.bouncycastle.bcprov)
+    implementation(libs.okhttp)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockwebserver3)
+}
+
+// Runs the in-memory test relay alone: ./gradlew testDebugUnitTest --tests 'app.grocerylist.relay.RelayServeTest' -Prelay.serve=9000
+tasks.withType<Test>().configureEach {
+    val serve = providers.gradleProperty("relay.serve").orElse("")
+    systemProperty("relay.serve", serve.get())
+    if (serve.get().isNotEmpty()) testLogging.showStandardStreams = true
 }
