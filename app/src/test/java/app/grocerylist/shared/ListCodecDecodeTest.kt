@@ -51,7 +51,8 @@ class ListCodecDecodeTest {
             mutate(",2]", ",$max]"),
             mutate("\"t\":1798000000", "\"t\":$max"),
         )
-        for (text in withMax) assertTrue(decodeText(text) is Decoded.Ok)
+        // hi is at least every counter (a decode rule), so each variant raises hi to the same limit
+        for (text in withMax) assertTrue(decodeText(text.replace("\"hi\":40,", "\"hi\":$max,")) is Decoded.Ok)
     }
 
     @Test
@@ -234,7 +235,7 @@ class ListCodecDecodeTest {
             }
             val state = ListState(
                 id = token(),
-                hi = long(),
+                hi = (1L shl 53) - 1,
                 name = field(text()),
                 creatorName = field(if (random.nextBoolean()) null else text()),
                 categories = categories,

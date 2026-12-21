@@ -7,6 +7,19 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.StandardCharsets.UTF_8
 
+private const val BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+private const val LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+private val HOST = Regex("(?:$LABEL\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+/** Lowercase hex of exactly [length] characters: member keys (64), signatures (128). */
+fun isHex(s: String, length: Int): Boolean = s.length == length && s.all { it in '0'..'9' || it in 'a'..'f' }
+
+/** 22 base64url characters; 16 bytes end in 2 data bits and 4 zero bits, so the last is A, Q, g or w. */
+fun isToken(s: String): Boolean = s.length == 22 && s.all { it in BASE64URL } && s.last() in "AQgw"
+
+/** A relay host name: lowercase labels, at most 253 characters, the last label starts with a letter. */
+fun isRelayHost(s: String): Boolean = s.length <= 253 && HOST.matches(s)
+
 sealed interface Decoded {
     data class Ok(val state: ListState) : Decoded
     /** A counter, hi, tally, count or buy number above 2^53, or a number that does not fit a Long. */
@@ -44,7 +57,8 @@ sealed interface Decoded {
  * Invitation: the map key is the id; the id field is not written.
  * Not checked here, by design: `closed` only goes from false to true (the merge keeps the true);
  * the caps of 8 members and 8 relays are checked where something is added, because two phones can add at once;
- * `hi` is not compared with the counters (the merge takes the maximum of hi and every counter).
+ * `hi` must not be below a counter, and an item cannot be live and deleted at once (both Malformed):
+ * honest phones never write either, and merge(a, a) == a needs both.
  * Adds are sorted by their serialised JSON. encode throws IllegalArgumentException on a lone surrogate.
  * Every integer follows the 2^53 rule: counters, hi, tallies, count values, buy numbers and times.
  */
@@ -53,9 +67,6 @@ object ListCodec {
     private const val MAX_INTEGER = 9007199254740992L
     private const val MAX_DEPTH = 8
     private const val HEX = "0123456789abcdef"
-    private const val BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-    private const val LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
-    private val HOST = Regex("(?:$LABEL\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?")
     private val ORDER = Comparator<String> { a, b -> compareUnsigned(a.toByteArray(UTF_8), b.toByteArray(UTF_8)) }
 
     /** Larger stamp wins; equal stamps: the larger serialised record. */
@@ -207,8 +218,12 @@ object ListCodec {
             deletedItems = array(root.get("dead"), ::id).toSet(),
             adds = array(root.get("adds")) { add(it) }.toSet(),
             invitations = idMap(root.get("inv")) { k, x -> invitation(k, x) },
+            // No limit on relays here: two phones may each add one at once and merge to more than 8.
             relays = array(root.get("relays"), ::host).toSet(),
-        )
+        ).also { s ->
+            if (s.hi < counters(s)) bad("hi below a counter")
+            if (s.items.keys.any { it in s.deletedItems }) bad("item both live and deleted")
+        }
     }
 
     private fun category(x: Any?): CategoryRecord {
@@ -306,14 +321,13 @@ object ListCodec {
 
     private fun hex(x: Any?, length: Int): String {
         val s = text(x)
-        if (s.length != length || s.any { it !in '0'..'9' && it !in 'a'..'f' }) bad("hex")
+        if (!isHex(s, length)) bad("hex")
         return s
     }
 
     private fun token(x: Any?): String {
         val s = text(x)
-        // 16 bytes end in 2 data bits and 4 zero bits: the last character must be A, Q, g or w.
-        if (s.length != 22 || s.any { it !in BASE64URL } || s.last() !in "AQgw") bad("token")
+        if (!isToken(s)) bad("token")
         return s
     }
 
@@ -331,7 +345,7 @@ object ListCodec {
 
     private fun host(x: Any?): String {
         val s = text(x)
-        if (s.length > 253 || !HOST.matches(s)) bad("host")
+        if (!isRelayHost(s)) bad("host")
         return s
     }
 }
