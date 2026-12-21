@@ -77,6 +77,7 @@ fun ListsPage(
     var newOpen by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
+    val pickFile = rememberImportPicker { onNavigate(Page.Import) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -126,7 +127,13 @@ fun ListsPage(
                     modifier = Modifier.tourStop(tour, "settings"),
                     style = PillStyle.TONAL,
                 )
-                // Phase 5: "Import file" and phase 7: "Join a list" go in this row.
+                PillButton(
+                    stringResource(R.string.lists_import),
+                    onClick = { pickFile() },
+                    modifier = Modifier.tourStop(tour, "import"),
+                    style = PillStyle.TONAL,
+                )
+                // Phase 7: "Join a list" goes in this row.
             }
         }
         TourOverlay(stops = LISTS_TOUR, tour = tour)
@@ -202,5 +209,6 @@ private val LISTS_TOUR = listOf(
     TourStop("help", R.string.tour_lists_help_title, R.string.tour_lists_help),
     TourStop("row", R.string.tour_lists_row_title, R.string.tour_lists_row),
     TourStop("new", R.string.tour_lists_new_title, R.string.tour_lists_new),
+    TourStop("import", R.string.tour_lists_import_title, R.string.tour_lists_import),
     TourStop("settings", R.string.tour_lists_settings_title, R.string.tour_lists_settings),
 )

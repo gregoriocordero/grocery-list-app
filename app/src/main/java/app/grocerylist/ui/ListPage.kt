@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import android.widget.Toast
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -61,6 +63,7 @@ import app.grocerylist.R
 import app.grocerylist.data.Access
 import app.grocerylist.data.EditResult
 import app.grocerylist.data.Lists
+import app.grocerylist.data.exportList
 import app.grocerylist.data.ListNames
 import app.grocerylist.data.NameError
 import app.grocerylist.data.PhoneSettings
@@ -112,6 +115,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val inventoryOn = settings.inventoryOn
     val tour = rememberTour()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val view = LocalView.current
     val positionFormat = stringResource(R.string.list_position)
     val positionCategoryFormat = stringResource(R.string.list_position_category)
@@ -235,7 +239,14 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                             text = { Text(stringResource(R.string.list_reorder)) },
                                             onClick = { menuOpen = false; reordering = true },
                                         )
-                                        // Phase 7: Share. Phase 5: Export.
+                                        // Phase 7: Share.
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.list_export)) },
+                                            onClick = {
+                                                menuOpen = false
+                                                scope.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
+                                            },
+                                        )
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.list_rename)) },
                                             onClick = { menuOpen = false; renaming = true },

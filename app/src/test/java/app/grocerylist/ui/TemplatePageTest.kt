@@ -42,7 +42,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "en")
+@Config(qualifiers = "en-h640dp")
 class TemplatePageTest {
     @get:Rule
     val rule = createComposeRule()
@@ -339,9 +339,9 @@ class TemplatePageTest {
     fun `the tour shows every stop whose part is on screen`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 5").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 7").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 5").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 7").assertIsDisplayed()
     }
 
     @Test
@@ -349,12 +349,12 @@ class TemplatePageTest {
         settings.saveTemplate(emptyList())
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 4").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 6").assertIsDisplayed()
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "it")
+@Config(qualifiers = "it-h640dp")
 class TemplatePageItalianTest {
     @get:Rule
     val rule = createComposeRule()

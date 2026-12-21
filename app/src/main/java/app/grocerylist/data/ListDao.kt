@@ -38,6 +38,9 @@ interface ListDao {
     @Query("SELECT * FROM relays WHERE listId = :listId")
     fun relays(listId: String): List<RelayRow>
 
+    @Query("SELECT listId FROM lists ORDER BY listId")
+    fun allIds(): List<String>
+
     @Query("SELECT * FROM local_lists WHERE listId = :listId")
     fun local(listId: String): LocalList?
 

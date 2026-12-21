@@ -3,6 +3,7 @@ package app.grocerylist.data
 import app.grocerylist.crypto.Base64Text
 import app.grocerylist.crypto.Derive
 import app.grocerylist.crypto.Hex
+import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Schnorr
 import app.grocerylist.messages.KeyData
 import app.grocerylist.messages.KeyFile
@@ -16,6 +17,9 @@ import app.grocerylist.shared.Stamp
 import app.grocerylist.shared.addCategory
 import app.grocerylist.shared.renameList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.security.SecureRandom
 
@@ -33,6 +37,13 @@ sealed interface CreateResult {
     data class Created(val listId: String) : CreateResult
     /** The key file could not be written or is damaged. Nothing was created. */
     data object KeyFileFailed : CreateResult
+}
+
+sealed interface CreateAllResult {
+    data class Created(val listIds: List<String>) : CreateAllResult
+    data object KeyFileFailed : CreateAllResult
+    /** The rows could not be written; the keys were removed again. */
+    data object Failed : CreateAllResult
 }
 
 sealed interface DeleteResult {
@@ -58,6 +69,9 @@ object ListNames {
  * list without its key cannot exist. Deleting removes the rows first, then the keys.
  */
 class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureRandom = SecureRandom()) {
+    /** Creates and removes keys and rows together: one at a time. */
+    private val gate = Mutex()
+
 
     fun observeOverview() = store.observeOverview()
 
@@ -85,38 +99,76 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
     }
 
     /** Creates a list named [name] with [categoryNames] in order (none for an empty list). [name] must pass [ListNames.error]. */
-    suspend fun create(name: String, categoryNames: List<String>): CreateResult = withContext(Dispatchers.IO) {
+    suspend fun create(name: String, categoryNames: List<String>): CreateResult = gate.withLock { withContext(Dispatchers.IO) {
         val pair = Schnorr.generate(random)
         val nonce = ByteArray(16).also { random.nextBytes(it) }
         val token = Derive.listIdToken(Derive.listId(pair.publicKey, nonce))
         val listKey = ByteArray(32).also { random.nextBytes(it) }
-        val written = keys.update { d ->
-            KeyData(d.lists + (token to ListKeys(pair.secret.bytes(), 0, mapOf(0L to listKey))), d.move)
-        }
-        if (written !is KeyFile.Outcome.Written) return@withContext CreateResult.KeyFileFailed
-        val me = Hex.encode(pair.publicKey)
-        try {
-            var state = ListState(
-                id = token, hi = 0,
-                name = Field(Stamp(0, me), ""), creatorName = Field(Stamp(0, me), null),
-                categories = emptyMap(), items = emptyMap(), deletedItems = emptySet(),
-                adds = emptySet(), invitations = emptyMap(), relays = emptySet(),
-            )
-            state = done(renameList(state, me, name))
-            for (category in categoryNames) {
-                val known = state.categories.keys + state.items.keys + state.deletedItems
-                state = done(addCategory(state, me, Ids.next(known, random), category))
+        // From the first key write to the end: a cancelled caller must not leave a key whose rows were written.
+        withContext(NonCancellable) {
+            val written = keys.update { d ->
+                KeyData(d.lists + (token to ListKeys(pair.secret.bytes(), 0, mapOf(0L to listKey))), d.move)
             }
-            store.createList(
-                state,
-                LocalList(token, me, Base64Text.encodeUrl(nonce), me, 0, LocalState.NORMAL),
-            )
-            CreateResult.Created(token)
-        } catch (e: Exception) {
-            keys.update { d -> KeyData(d.lists - token, d.move) }
-            throw e
+            if (written !is KeyFile.Outcome.Written) return@withContext CreateResult.KeyFileFailed
+            val me = Hex.encode(pair.publicKey)
+            try {
+                var state = ListState(
+                    id = token, hi = 0,
+                    name = Field(Stamp(0, me), ""), creatorName = Field(Stamp(0, me), null),
+                    categories = emptyMap(), items = emptyMap(), deletedItems = emptySet(),
+                    adds = emptySet(), invitations = emptyMap(), relays = emptySet(),
+                )
+                state = done(renameList(state, me, name))
+                for (category in categoryNames) {
+                    val known = state.categories.keys + state.items.keys + state.deletedItems
+                    state = done(addCategory(state, me, Ids.next(known, random), category))
+                }
+                store.createList(
+                    state,
+                    LocalList(token, me, Base64Text.encodeUrl(nonce), me, 0, LocalState.NORMAL),
+                )
+                CreateResult.Created(token)
+            } catch (e: Exception) {
+                keys.update { d -> KeyData(d.lists - token, d.move) }
+                throw e
+            }
         }
-    }
+    } }
+
+    /**
+     * Creates every list in [lists] as a new list with new ids and keys: all or nothing. The keys go first (one
+     * step to the key file), then all rows in one transaction. A failed transaction removes the new keys again.
+     * A crash in between leaves a key without rows. That does no harm, and no clean-up removes keys: Join and Move
+     * write their keys before their rows too.
+     */
+    suspend fun createAll(lists: List<ListData>): CreateAllResult = gate.withLock { withContext(Dispatchers.IO) {
+        val plans = lists.map { data ->
+            val pair = Schnorr.generate(random)
+            val nonce = ByteArray(16).also { random.nextBytes(it) }
+            val token = Derive.listIdToken(Derive.listId(pair.publicKey, nonce))
+            Plan(data, pair, nonce, token, ByteArray(32).also { random.nextBytes(it) })
+        }
+        // From the first key write to the end: a cancelled caller must not leave keys without rows, or rows without keys.
+        withContext(NonCancellable) {
+            val written = keys.update { d ->
+                KeyData(d.lists + plans.associate { it.token to ListKeys(it.pair.secret.bytes(), 0, mapOf(0L to it.listKey)) }, d.move)
+            }
+            if (written !is KeyFile.Outcome.Written) return@withContext CreateAllResult.KeyFileFailed
+            try {
+                store.createLists(plans.map { p ->
+                    val me = Hex.encode(p.pair.publicKey)
+                    importedState(p.token, me, p.data, random) to
+                        LocalList(p.token, me, Base64Text.encodeUrl(p.nonce), me, 0, LocalState.NORMAL)
+                })
+                CreateAllResult.Created(plans.map { it.token })
+            } catch (e: Exception) {
+                keys.update { d -> KeyData(d.lists - plans.map { it.token }.toSet(), d.move) }
+                CreateAllResult.Failed
+            }
+        }
+    } }
+
+    private class Plan(val data: ListData, val pair: KeyPair, val nonce: ByteArray, val token: String, val listKey: ByteArray)
 
     /** Deletes a list that is not shared: rows first, then its keys. */
     suspend fun delete(listId: String): DeleteResult = withContext(Dispatchers.IO) {

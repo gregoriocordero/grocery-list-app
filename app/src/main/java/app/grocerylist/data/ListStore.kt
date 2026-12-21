@@ -17,13 +17,33 @@ import java.util.concurrent.Callable
 class ListStore(private val db: AppDatabase) {
     private val dao = db.listDao()
 
+    /** Test seams: [onWritten] runs inside the transaction after the rows are written, [onCommitted] after it ends. */
+    internal var onWritten: () -> Unit = {}
+    internal var onCommitted: () -> Unit = {}
+
     suspend fun createList(state: ListState, local: LocalList): Unit = withContext(Dispatchers.IO) {
         require(local.listId == state.id) { "local record is for another list" }
         transaction {
             check(dao.list(state.id) == null) { "list ${state.id} exists" }
             write(null, state.toRows())
             dao.upsertLocal(local)
+            onWritten()
         }
+        onCommitted()
+    }
+
+    /** Writes every list and its local record in one transaction: all of them, or none (a restore). */
+    suspend fun createLists(lists: List<Pair<ListState, LocalList>>): Unit = withContext(Dispatchers.IO) {
+        transaction {
+            for ((state, local) in lists) {
+                require(local.listId == state.id) { "local record is for another list" }
+                check(dao.list(state.id) == null) { "list ${state.id} exists" }
+                write(null, state.toRows())
+                dao.upsertLocal(local)
+            }
+            onWritten()
+        }
+        onCommitted()
     }
 
     /** Removes the list with every row that belongs to it (cascade). Deletion marks go with it. */
@@ -48,6 +68,11 @@ class ListStore(private val db: AppDatabase) {
             if (new != oldState) write(old, new.toRows())
             new
         }
+    }
+
+    /** Every list whose rows are on this phone, in one transaction (a backup). */
+    suspend fun readAll(): List<ListState> = withContext(Dispatchers.IO) {
+        transaction { dao.allIds().mapNotNull { loadRows(it)?.toState() } }
     }
 
     suspend fun local(listId: String): LocalList? = withContext(Dispatchers.IO) {

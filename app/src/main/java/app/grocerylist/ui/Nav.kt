@@ -4,7 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import android.widget.Toast
+import app.grocerylist.R
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateListOf
@@ -19,6 +24,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import app.grocerylist.data.Lists
 import app.grocerylist.data.PhoneSettings
+import app.grocerylist.data.exportBackup
 
 /**
  * Every page of the app. Entries for later phases exist here, with no file and no button yet:
@@ -119,6 +125,8 @@ fun rememberNavigator(): Navigator {
 fun AppNav(lists: Lists, settings: PhoneSettings) {
     val nav = rememberNavigator()
     val holder = rememberSaveableStateHolder()
+    val backupScope = rememberCoroutineScope()
+    val backupContext = LocalContext.current
     val back: () -> Unit = { nav.back()?.let { holder.removeState(it.key) } }
     BackHandler(enabled = nav.canGoBack, onBack = back)
     val open: (Page) -> Unit = { nav.open(it) }
@@ -136,8 +144,14 @@ fun AppNav(lists: Lists, settings: PhoneSettings) {
                 is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open)
                 is Page.ItemEditor -> ItemEditorPage(page.listId, page.itemId, lists, settings, onBack = back)
                 is Page.CategoryEditor -> CategoryEditorPage(page.listId, page.categoryId, lists, settings, onBack = back)
-                Page.Template -> TemplatePage(settings, onBack = back)
-                Page.Settings -> SettingsPage(settings, onBack = back, onNavigate = open, onShowTour = showTour)
+                Page.Template -> TemplatePage(settings, onBack = back, onNavigate = open)
+                Page.Settings -> SettingsPage(
+                    settings, onBack = back, onNavigate = open, onShowTour = showTour,
+                    onBackup = {
+                        backupScope.launch { if (!exportBackup(backupContext, lists, settings)) Toast.makeText(backupContext, R.string.export_failed, Toast.LENGTH_LONG).show() }
+                    },
+                )
+                Page.Import -> ImportPage(lists, settings, onBack = back)
                 // Later phases: no file yet, no button opens them.
                 else -> ListsPage(lists, settings, onNavigate = open)
             }

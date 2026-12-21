@@ -49,7 +49,7 @@
     <string name="tour_list_add_category_title">Add category</string>
     <string name="tour_list_add_category">Add a new category at the end of the list.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Reorder the categories and items, rename the list or delete it.</string>
+    <string name="tour_list_menu">Reorder the categories and items, export the list, rename it or delete it.</string>
     <string name="tour_list_grip_title">Grip</string>
     <string name="tour_list_grip">Drag a grip to move a category or an item. TalkBack can also use Move up and Move down.</string>
     <string name="tour_list_done_title">Done</string>

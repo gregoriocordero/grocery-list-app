@@ -33,7 +33,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "en")
+@Config(qualifiers = "en-h640dp")
 class SettingsPageTest {
     @get:Rule
     val rule = createComposeRule()
@@ -180,14 +180,14 @@ class SettingsPageTest {
     fun `the tour shows every stop whose part is on screen`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 7").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 9").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 7").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 9").assertIsDisplayed()
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "it")
+@Config(qualifiers = "it-h640dp")
 class SettingsPageItalianTest {
     @get:Rule
     val rule = createComposeRule()

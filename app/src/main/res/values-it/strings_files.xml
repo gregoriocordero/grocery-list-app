@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_export">Esporta</string>
+    <string name="export_share_title">Condividi il file della lista</string>
+    <string name="template_export">Esporta modello</string>
+    <string name="template_import">Importa modello</string>
+    <string name="lists_import">Importa file</string>
+    <string name="settings_backup">Salva copia di tutte le liste</string>
+    <string name="settings_restore">Ripristina copia</string>
+    <string name="export_failed">Non è stato possibile creare il file. Non è stato condiviso nulla.</string>
+    <string name="import_title">Importa</string>
+    <string name="import_file">File: %1$s</string>
+    <plurals name="import_categories">
+        <item quantity="one">%d categoria</item>
+        <item quantity="many">%d categorie</item>
+        <item quantity="other">%d categorie</item>
+    </plurals>
+    <plurals name="import_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementi</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
+    <string name="import_create">Crea lista</string>
+    <string name="import_replace_template">Sostituisci modello</string>
+    <string name="import_create_all">Crea tutte le liste</string>
+    <string name="import_also_template">Sostituisci anche il modello</string>
+    <string name="import_cancel">Annulla</string>
+    <string name="import_none_yet">Non cambia nulla finché non tocchi un pulsante.</string>
+    <string name="import_nothing_created">Non è stato creato nulla. Le tue liste non sono cambiate.</string>
+    <string name="import_unreadable">Il file non si può aprire.</string>
+    <string name="problem_too_large">Il file è più grande di 10 MB.</string>
+    <string name="problem_not_text">Il file non è testo in UTF-8.</string>
+    <string name="problem_not_json">Il file è danneggiato o non è nel formato giusto.</string>
+    <string name="problem_format">Questo file non viene da questa app.</string>
+    <string name="problem_newer">Questo file viene da una versione più recente dell\'app. Aggiorna l\'app per aprirlo.</string>
+    <string name="problem_version">Questa versione del file non è supportata.</string>
+    <string name="problem_kind">Questo tipo di file non è riconosciuto.</string>
+    <string name="problem_shape">Una parte del file manca o non è quella attesa.</string>
+    <string name="problem_text">Un nome nel file è vuoto o troppo lungo.</string>
+    <string name="problem_number">Un numero nel file è fuori dai limiti.</string>
+    <string name="backup_warn_title">Salvare una copia di tutte le liste?</string>
+    <string name="backup_warn_text">Il file della copia non è cifrato. Chi lo ha può leggere tutte le tue liste. Conservalo in un posto sicuro.</string>
+    <string name="backup_confirm">Salva copia</string>
+    <string name="backup_share_title">Condividi il file della copia</string>
+    <string name="tour_import_help_title">Aiuto</string>
+    <string name="tour_import_help">Riapre questo tour.</string>
+    <string name="tour_import_read_title">Cosa è stato letto</string>
+    <string name="tour_import_read">Il nome del file, i nomi delle liste e i conteggi vengono dal file.</string>
+    <string name="tour_import_buttons_title">I pulsanti</string>
+    <string name="tour_import_buttons">Crea lista, Sostituisci modello o Crea tutte le liste fanno la modifica. Annulla lascia tutto com\'è.</string>
+    <string name="tour_import_template_title">Sostituisci anche il modello</string>
+    <string name="tour_import_template">Solo per una copia. È disattivato di default, quindi il modello resta finché non lo spunti.</string>
+    <string name="tour_import_none_title">Ancora nulla cambia</string>
+    <string name="tour_import_none">Aprire un file non cambia nulla. Solo un pulsante che tocchi scrive nelle tue liste.</string>
+    <string name="tour_lists_import_title">Importa file</string>
+    <string name="tour_lists_import">Apre un file salvato da questa app. Vedi cosa contiene prima che cambi qualcosa.</string>
+    <string name="tour_template_export_title">Esporta modello</string>
+    <string name="tour_template_export">Condivide il modello come file da conservare o inviare.</string>
+    <string name="tour_template_import_title">Importa modello</string>
+    <string name="tour_template_import">Apre un file e mostra cosa contiene. Non cambia nulla finché non tocchi un pulsante.</string>
+    <string name="tour_settings_backup_title">Salva copia di tutte le liste</string>
+    <string name="tour_settings_backup">Salva in un unico file tutte le liste di questo telefono e il modello. Il file non è cifrato.</string>
+    <string name="tour_settings_restore_title">Ripristina copia</string>
+    <string name="tour_settings_restore">Apre un file di copia. Ripristinare aggiunge nuove liste e non sostituisce mai quelle che hai.</string>
+</resources>

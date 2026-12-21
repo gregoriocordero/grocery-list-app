@@ -49,7 +49,7 @@
     <string name="tour_list_add_category_title">Aggiungi categoria</string>
     <string name="tour_list_add_category">Aggiungi una nuova categoria in fondo alla lista.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Riordina categorie ed elementi, rinomina la lista o eliminala.</string>
+    <string name="tour_list_menu">Riordina categorie ed elementi, esporta la lista, rinominala o eliminala.</string>
     <string name="tour_list_grip_title">Maniglia</string>
     <string name="tour_list_grip">Trascina una maniglia per spostare una categoria o un elemento. TalkBack può usare anche Sposta su e Sposta giù.</string>
     <string name="tour_list_done_title">Fine</string>

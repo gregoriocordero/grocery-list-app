@@ -131,16 +131,16 @@ class ListsPageTest {
         seed("Weekend shop")
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 4").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 5").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 4").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 5").assertIsDisplayed()
     }
 
     @Test
     fun `the tour skips the list stop when there are no lists`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 3").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 4").assertIsDisplayed()
     }
 
     @Test

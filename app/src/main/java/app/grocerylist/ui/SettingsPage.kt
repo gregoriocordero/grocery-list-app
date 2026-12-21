@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import app.grocerylist.data.PhoneSettings
+import app.grocerylist.ui.components.ConfirmDialog
 import app.grocerylist.ui.components.HelpButton
 import app.grocerylist.ui.components.ListRow
 import app.grocerylist.ui.components.SectionHeader
@@ -45,11 +46,19 @@ import app.grocerylist.ui.tour.tourStop
  * Lists group.
  */
 @Composable
-fun SettingsPage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, onShowTour: () -> Unit) {
+fun SettingsPage(
+    settings: PhoneSettings,
+    onBack: () -> Unit,
+    onNavigate: (Page) -> Unit,
+    onShowTour: () -> Unit,
+    onBackup: () -> Unit = {},
+) {
     val context = LocalContext.current
     val tour = rememberTour()
     var inventory by rememberSaveable { mutableStateOf(settings.inventoryOn) }
     var licences by rememberSaveable { mutableStateOf(false) }
+    var backupAsking by rememberSaveable { mutableStateOf(false) }
+    val pickRestore = rememberImportPicker { onNavigate(Page.Import) }
     val version = remember { versionName(context) }
     // Kept here, not in the column, so the scroll position survives the licences page.
     val scroll = rememberScrollState()
@@ -85,6 +94,18 @@ fun SettingsPage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
                             onClick = { onNavigate(Page.Template) },
                             modifier = Modifier.tourStop(tour, "template"),
                         )
+                        ListRow(
+                            label = stringResource(R.string.settings_backup),
+                            chevron = true,
+                            onClick = { backupAsking = true },
+                            modifier = Modifier.tourStop(tour, "backup"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_restore),
+                            chevron = true,
+                            onClick = { pickRestore() },
+                            modifier = Modifier.tourStop(tour, "restore"),
+                        )
                         // Phase 7: the relay list, "Move to a new phone" and "Receive my lists" go in this group.
                         SectionHeader(stringResource(R.string.settings_head_app))
                         ListRow(
@@ -118,6 +139,15 @@ fun SettingsPage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
             }
             TourOverlay(stops = SETTINGS_TOUR, tour = tour)
         }
+    }
+    if (backupAsking) {
+        ConfirmDialog(
+            title = stringResource(R.string.backup_warn_title),
+            text = stringResource(R.string.backup_warn_text),
+            confirm = stringResource(R.string.backup_confirm),
+            onConfirm = { backupAsking = false; onBackup() },
+            onDismiss = { backupAsking = false },
+        )
     }
 }
 
@@ -207,6 +237,8 @@ private val SETTINGS_TOUR = listOf(
     TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
     TourStop("inventory", R.string.tour_settings_inventory_title, R.string.tour_settings_inventory),
     TourStop("template", R.string.tour_settings_template_title, R.string.tour_settings_template),
+    TourStop("backup", R.string.tour_settings_backup_title, R.string.tour_settings_backup),
+    TourStop("restore", R.string.tour_settings_restore_title, R.string.tour_settings_restore),
     TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
     TourStop("language", R.string.tour_settings_language_title, R.string.tour_settings_language),
     TourStop("licences", R.string.tour_settings_licences_title, R.string.tour_settings_licences),

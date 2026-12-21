@@ -28,6 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import android.widget.Toast
+import app.grocerylist.data.exportTemplate
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +76,7 @@ import java.util.Locale
  * existing lists are never touched. Export and Import (phase 5) go in the bottom area, with their own tour stops.
  */
 @Composable
-fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit) {
+fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit = {}) {
     val context = LocalContext.current
     val tour = rememberTour()
     val once = remember { Once() }
@@ -99,6 +102,7 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit) {
     val keys = remember(names) { rowKeys(names) }
     val view = LocalView.current
     val scope = rememberCoroutineScope()
+val pickTemplate = rememberImportPicker { onNavigate(Page.Import) }
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val listState = rememberLazyListState()
@@ -204,13 +208,29 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit) {
                     style = PillStyle.TONAL,
                 )
             }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PillButton(
+                    stringResource(R.string.template_export),
+                    onClick = { scope.launch { if (!exportTemplate(context, names)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() } },
+                    modifier = Modifier.weight(1f).tourStop(tour, "export"),
+                    style = PillStyle.TONAL,
+                )
+                PillButton(
+                    stringResource(R.string.template_import),
+                    onClick = { pickTemplate() },
+                    modifier = Modifier.weight(1f).tourStop(tour, "import"),
+                    style = PillStyle.TONAL,
+                )
+            }
             PillButton(
                 stringResource(R.string.template_reset),
                 onClick = { resetting = true },
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 4.dp).tourStop(tour, "reset"),
                 style = PillStyle.TEXT,
             )
-            // Phase 5: "Export template" and "Import template" go here, with their tour stops.
         }
         TourOverlay(stops = TEMPLATE_TOUR, tour = tour)
     }
@@ -411,4 +431,6 @@ private val TEMPLATE_TOUR = listOf(
     TourStop("add", R.string.tour_template_add_title, R.string.tour_template_add),
     TourStop("reorder", R.string.tour_template_reorder_title, R.string.tour_template_reorder),
     TourStop("reset", R.string.tour_template_reset_title, R.string.tour_template_reset),
+    TourStop("export", R.string.tour_template_export_title, R.string.tour_template_export),
+    TourStop("import", R.string.tour_template_import_title, R.string.tour_template_import),
 )

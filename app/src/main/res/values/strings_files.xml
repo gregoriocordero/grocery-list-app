@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_export">Export</string>
+    <string name="export_share_title">Share list file</string>
+    <string name="template_export">Export template</string>
+    <string name="template_import">Import template</string>
+    <string name="lists_import">Import file</string>
+    <string name="settings_backup">Back up all lists</string>
+    <string name="settings_restore">Restore backup</string>
+    <string name="export_failed">The file could not be made. Nothing was shared.</string>
+    <string name="import_title">Import</string>
+    <string name="import_file">File: %1$s</string>
+    <plurals name="import_categories">
+        <item quantity="one">%d category</item>
+        <item quantity="other">%d categories</item>
+    </plurals>
+    <plurals name="import_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="import_create">Create list</string>
+    <string name="import_replace_template">Replace template</string>
+    <string name="import_create_all">Create all lists</string>
+    <string name="import_also_template">Also replace the template</string>
+    <string name="import_cancel">Cancel</string>
+    <string name="import_none_yet">Nothing changes until you tap a button.</string>
+    <string name="import_nothing_created">Nothing was created. Your lists are unchanged.</string>
+    <string name="import_unreadable">The file cannot be opened.</string>
+    <string name="problem_too_large">The file is larger than 10 MB.</string>
+    <string name="problem_not_text">The file is not text in UTF-8.</string>
+    <string name="problem_not_json">The file is damaged or is not in the right format.</string>
+    <string name="problem_format">This file is not from this app.</string>
+    <string name="problem_newer">This file comes from a newer version of the app. Update the app to open it.</string>
+    <string name="problem_version">This file version is not supported.</string>
+    <string name="problem_kind">This kind of file is not known.</string>
+    <string name="problem_shape">A part of the file is missing or unexpected.</string>
+    <string name="problem_text">A name in the file is empty or too long.</string>
+    <string name="problem_number">A number in the file is out of range.</string>
+    <string name="backup_warn_title">Back up all lists?</string>
+    <string name="backup_warn_text">The backup file is not encrypted. Anyone who has it can read all your lists. Keep it somewhere safe.</string>
+    <string name="backup_confirm">Back up</string>
+    <string name="backup_share_title">Share backup file</string>
+    <string name="tour_import_help_title">Help</string>
+    <string name="tour_import_help">Opens this tour again.</string>
+    <string name="tour_import_read_title">What was read</string>
+    <string name="tour_import_read">The file name, the list names and the counts come from the file.</string>
+    <string name="tour_import_buttons_title">The buttons</string>
+    <string name="tour_import_buttons">Create list, Replace template or Create all lists makes the change. Cancel leaves everything as it is.</string>
+    <string name="tour_import_template_title">Also replace the template</string>
+    <string name="tour_import_template">Only for a backup. It is off by default, so your template stays unless you tick it.</string>
+    <string name="tour_import_none_title">Nothing changes yet</string>
+    <string name="tour_import_none">Opening a file changes nothing. Only a button you tap writes to your lists.</string>
+    <string name="tour_lists_import_title">Import file</string>
+    <string name="tour_lists_import">Opens a file saved from this app. You see what it holds before anything changes.</string>
+    <string name="tour_template_export_title">Export template</string>
+    <string name="tour_template_export">Shares the template as a file you can keep or send.</string>
+    <string name="tour_template_import_title">Import template</string>
+    <string name="tour_template_import">Opens a file and shows what it holds. Nothing changes until you tap a button.</string>
+    <string name="tour_settings_backup_title">Back up all lists</string>
+    <string name="tour_settings_backup">Saves every list on this phone and the template in one file. The file is not encrypted.</string>
+    <string name="tour_settings_restore_title">Restore backup</string>
+    <string name="tour_settings_restore">Opens a backup file. Restoring adds new lists and never replaces the ones you have.</string>
+</resources>
