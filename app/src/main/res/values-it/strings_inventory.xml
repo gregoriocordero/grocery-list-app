@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inventory_title">Inventario</string>
+    <string name="inventory_empty">Nessuna scorta ancora contata. Metti la spunta agli elementi nella lista, oppure usa + qui.</string>
+    <string name="inventory_out">Esaurito</string>
+    <string name="inventory_minus">Togli uno da %1$s</string>
+    <string name="inventory_plus">Aggiungi uno a %1$s</string>
+    <string name="inventory_type_title">Scrivi la scorta</string>
+    <string name="inventory_type_label">Scorta</string>
+    <string name="inventory_type_invalid">Usa un numero intero, 0 o più.</string>
+    <string name="inventory_back">Torna alla lista</string>
+    <string name="inventory_back_question">Rimettilo nella lista?</string>
+    <string name="inventory_yes">Sì</string>
+    <string name="inventory_no">No</string>
+    <string name="inventory_button">Inventario</string>
+    <string name="tour_inventory_help_title">Aiuto</string>
+    <string name="tour_inventory_help">Tocca questo pulsante in qualsiasi momento per vedere che cosa fa questa pagina.</string>
+    <string name="tour_inventory_title_title">Nome della lista</string>
+    <string name="tour_inventory_title">La lista di cui stai contando la scorta.</string>
+    <string name="tour_inventory_category_title">Categoria</string>
+    <string name="tour_inventory_category">Ogni titolo raggruppa gli elementi di una categoria, nello stesso ordine della pagina Lista.</string>
+    <string name="tour_inventory_stock_title">Scorta</string>
+    <string name="tour_inventory_stock">Il numero indica quanti ne hai. Toccalo per scrivere il numero giusto.</string>
+    <string name="tour_inventory_unit_title">Unità</string>
+    <string name="tour_inventory_unit">Se l\'elemento ha un\'unità, compare dopo il numero.</string>
+    <string name="tour_inventory_minus_title">Togli</string>
+    <string name="tour_inventory_minus">Toglie uno. Non scende sotto 0. Quando la scorta arriva a 0, puoi rimettere l\'elemento nella lista.</string>
+    <string name="tour_inventory_plus_title">Aggiungi</string>
+    <string name="tour_inventory_plus">Aggiunge uno.</string>
+    <string name="tour_inventory_out_title">Esaurito</string>
+    <string name="tour_inventory_out">Un elemento senza scorta mostra Esaurito. Resta in questa pagina, così puoi aggiungerne di nuovo.</string>
+    <string name="tour_inventory_back_title">Torna alla lista</string>
+    <string name="tour_inventory_back">Torna alla pagina Lista.</string>
+    <string name="tour_list_inventory_title">Inventario</string>
+    <string name="tour_list_inventory">Apre la pagina Inventario, dove conti la scorta di ogni elemento.</string>
+</resources>

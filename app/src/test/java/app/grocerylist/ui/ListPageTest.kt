@@ -168,7 +168,7 @@ class ListPageTest {
         showPage()
         rule.onNodeWithContentDescription("Bought: Milk").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (state().items.getValue(idOf("Milk")).toBuy.value) == (false) }
+        rule.waitDb { (state().items.getValue(idOf("Milk")).toBuy.value) == (false) }
         assertEquals(false, state().items.getValue(idOf("Milk")).toBuy.value)
         rule.onNodeWithText("Milk").assertIsDisplayed()
         rule.onNodeWithText("All").performClick()
@@ -185,7 +185,7 @@ class ListPageTest {
         showPage()
         rule.onNodeWithText("All").performClick()
         rule.onNodeWithContentDescription("Bought: Milk").performClick()
-        rule.waitUntil(5_000) { state().items.getValue(milk).toBuy.value }
+        rule.waitDb { state().items.getValue(milk).toBuy.value }
         rule.onAllNodes(hasText("How many did you buy?")).assertCountEquals(0)
     }
 
@@ -199,7 +199,7 @@ class ListPageTest {
         assertEquals("3", fieldText())
         rule.onNode(hasSetTextAction()).performTextReplacement("0")
         rule.onNodeWithText("Save").performClick()
-        rule.waitUntil(5_000) { stock(state(), idOf("Milk")).total == 0L }
+        rule.waitDb { !state().items.getValue(idOf("Milk")).toBuy.value }
         val id = idOf("Milk")
         assertEquals(0L, stock(state(), id).total)
         assertEquals(false, state().items.getValue(id).toBuy.value)
@@ -272,7 +272,7 @@ class ListPageTest {
         rule.onNodeWithText("Enter a name.").assertIsDisplayed()
         rule.onNode(hasSetTextAction()).performTextReplacement("Party")
         rule.onNodeWithText("Save").performClick()
-        rule.waitUntil(5_000) { state().name.value == "Party" }
+        rule.waitDb { state().name.value == "Party" }
     }
 
     @Test
@@ -296,7 +296,7 @@ class ListPageTest {
         rule.onNodeWithContentDescription("Menu").performClick()
         rule.onNodeWithText("Delete list").performClick()
         rule.onNodeWithText("Delete").performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { backs == 1 }
+        rule.waitDb { backs == 1 }
     }
 
     @Test
@@ -342,7 +342,7 @@ class ListPageTest {
         val row = rule.onNode(hasAnyDescendant(hasText("Tea")) and SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
         val action = row.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Move up" }
         rule.runOnIdle { action.action() }
-        rule.waitUntil(5_000) { visibleOrder() == listOf("Tea", "Milk") }
+        rule.waitDb { visibleOrder() == listOf("Tea", "Milk") }
         rule.onNodeWithText("Done").performClick()
         rule.onNodeWithText("Tea").performClick()
         rule.waitUntil(5_000) { (opened.last()) == (Page.ItemEditor(listId, idOf("Tea"))) }

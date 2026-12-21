@@ -27,7 +27,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import android.widget.Toast
 import app.grocerylist.data.exportTemplate
 import kotlinx.coroutines.launch
@@ -101,12 +100,12 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
     // Two equal names are allowed, so each row gets its own key: the name and how many times it came before.
     val keys = remember(names) { rowKeys(names) }
     val view = LocalView.current
-    val scope = rememberCoroutineScope()
-val pickTemplate = rememberImportPicker { onNavigate(Page.Import) }
+    val writes = rememberWrites()
+    val pickTemplate = rememberImportPicker { onNavigate(Page.Import) }
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val listState = rememberLazyListState()
-    val reorder = remember { ReorderController(listState, scope, haptic, edgePx = with(density) { 96.dp.toPx() }) }
+    val reorder = remember { ReorderController(listState, writes, haptic, edgePx = with(density) { 96.dp.toPx() }) }
     val positionFormat = stringResource(R.string.list_position_category)
 
     fun commit(new: List<String>) {
@@ -214,7 +213,7 @@ val pickTemplate = rememberImportPicker { onNavigate(Page.Import) }
             ) {
                 PillButton(
                     stringResource(R.string.template_export),
-                    onClick = { scope.launch { if (!exportTemplate(context, names)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() } },
+                    onClick = { writes.launch { if (!exportTemplate(context, names)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() } },
                     modifier = Modifier.weight(1f).tourStop(tour, "export"),
                     style = PillStyle.TONAL,
                 )

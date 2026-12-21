@@ -94,7 +94,7 @@ class ListPageBoughtCountTest {
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("3", rule.onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
         rule.onNodeWithText("Save").performClick()
-        rule.waitUntil(5_000) { stock(read(), read().items.keys.single()).total == 3L }
+        rule.waitDb { stock(read(), read().items.keys.single()).total == 3L }
         val id = read().items.keys.single()
         assertEquals(3L, stock(read(), id).total)
     }

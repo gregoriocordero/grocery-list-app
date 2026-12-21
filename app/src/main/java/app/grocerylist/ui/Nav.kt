@@ -28,7 +28,7 @@ import app.grocerylist.data.exportBackup
 
 /**
  * Every page of the app. Entries for later phases exist here, with no file and no button yet:
- * Inventory (phase 4), Import (phase 5), Share, Join, MoveOld, MoveNew (phase 7).
+ * Import (phase 5), Share, Join, MoveOld, MoveNew (phase 7).
  */
 sealed interface Page {
     data object Lists : Page
@@ -144,6 +144,7 @@ fun AppNav(lists: Lists, settings: PhoneSettings) {
                 is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open)
                 is Page.ItemEditor -> ItemEditorPage(page.listId, page.itemId, lists, settings, onBack = back)
                 is Page.CategoryEditor -> CategoryEditorPage(page.listId, page.categoryId, lists, settings, onBack = back)
+                is Page.Inventory -> InventoryRoute(page.listId, lists, settings, inventoryOn = settings.inventoryOn, onBack = back, onNavigate = open)
                 Page.Template -> TemplatePage(settings, onBack = back, onNavigate = open)
                 Page.Settings -> SettingsPage(
                     settings, onBack = back, onNavigate = open, onShowTour = showTour,

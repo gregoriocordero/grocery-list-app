@@ -37,7 +37,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -93,6 +92,7 @@ import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.PlusIcon
 import app.grocerylist.ui.components.TickCircle
 import app.grocerylist.ui.components.TopBarBack
+import app.grocerylist.ui.components.BasketIcon
 import app.grocerylist.ui.components.ChevronRightIcon
 import app.grocerylist.ui.components.sentenceCase
 import app.grocerylist.ui.components.tapHaptics
@@ -103,7 +103,7 @@ import app.grocerylist.ui.tour.tourStop
 import kotlinx.coroutines.launch
 
 /**
- * The List page (2.2). Not in this phase: the Inventory button and the sync icon (phase 4 and 7), Share and
+ * The List page (2.2). Not in this phase: the sync icon (phase 7), Share and
  * Export (phases 5 and 7). Their places are marked where they go.
  */
 @Composable
@@ -114,7 +114,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val writable = access == Access.WRITABLE
     val inventoryOn = settings.inventoryOn
     val tour = rememberTour()
-    val scope = rememberCoroutineScope()
+    val writes = rememberWrites()
     val context = LocalContext.current
     val view = LocalView.current
     val positionFormat = stringResource(R.string.list_position)
@@ -136,7 +136,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     BackHandler(enabled = reorderOn) { reordering = false }
 
     val listState = rememberLazyListState()
-    val reorder = remember { ReorderController(listState, scope, haptic, edgePx = with(density) { 96.dp.toPx() }) }
+    val reorder = remember { ReorderController(listState, writes, haptic, edgePx = with(density) { 96.dp.toPx() }) }
     val keptNow = kept.toList()
     SideEffect {
         reorder.source = s?.let { ListReorderSource(ReorderEnv(it, toBuyOnly, keptNow.toSet()), lists, listId) { p -> problem.value = p } }
@@ -169,7 +169,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     }
 
     fun change(edit: (ListState, String) -> Outcome) {
-        scope.launch {
+        writes.launch {
             when (val r = lists.edit(listId, edit)) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
                 EditResult.ReadOnly -> problem.value = R.string.save_failed
@@ -186,7 +186,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         val to = from + delta
         if (from < 0 || to !in all.indices) return
         val category = line.categoryName ?: otherItems
-        scope.launch {
+        writes.launch {
             when (val r = lists.edit(listId) { x, key -> moveItem(x, key, line.id, to) }) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
                 EditResult.ReadOnly -> problem.value = R.string.save_failed
@@ -201,7 +201,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         val from = all.indexOf(categoryId)
         val to = target(from)
         if (from < 0 || to !in all.indices || from == to) return
-        scope.launch {
+        writes.launch {
             when (val r = lists.edit(listId) { x, key -> moveCategory(x, key, categoryId, to) }) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
                 EditResult.ReadOnly -> problem.value = R.string.save_failed
@@ -228,7 +228,15 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                             IconButton(onClick = { tour.start() }, modifier = Modifier.size(48.dp).tourStop(tour, "help")) {
                                 Icon(HelpIcon, contentDescription = stringResource(R.string.help_open), tint = appColors().textPrimary)
                             }
-                            // Phase 4: the Inventory button (inventory on only). Phase 7: the sync icon.
+                            if (inventoryOn) {
+                                IconButton(
+                                    onClick = { go(Page.Inventory(listId)) },
+                                    modifier = Modifier.size(48.dp).tourStop(tour, "inventory"),
+                                ) {
+                                    Icon(BasketIcon, contentDescription = stringResource(R.string.inventory_button), tint = appColors().textPrimary)
+                                }
+                            }
+                            // Phase 7: the sync icon.
                             if (writable) {
                                 Box {
                                     IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp).tourStop(tour, "menu")) {
@@ -244,7 +252,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                             text = { Text(stringResource(R.string.list_export)) },
                                             onClick = {
                                                 menuOpen = false
-                                                scope.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
+                                                writes.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
                                             },
                                         )
                                         DropdownMenuItem(
@@ -422,7 +430,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
             confirm = stringResource(R.string.list_delete_confirm),
             onConfirm = {
                 deleting = false
-                scope.launch {
+                writes.launch {
                     when (lists.delete(listId)) {
                         app.grocerylist.data.DeleteResult.Deleted -> onBack()
                         app.grocerylist.data.DeleteResult.Shared -> problem.value = R.string.list_delete_shared
@@ -688,6 +696,7 @@ private val LIST_TOUR = listOf(
     TourStop("tick", R.string.tour_list_tick_title, R.string.tour_list_tick),
     TourStop("row", R.string.tour_list_row_title, R.string.tour_list_row),
     TourStop("buy", R.string.tour_list_buy_title, R.string.tour_list_buy),
+    TourStop("inventory", R.string.tour_list_inventory_title, R.string.tour_list_inventory),
     TourStop("add_item", R.string.tour_list_add_item_title, R.string.tour_list_add_item),
     TourStop("add_category", R.string.tour_list_add_category_title, R.string.tour_list_add_category),
     TourStop("menu", R.string.tour_list_menu_title, R.string.tour_list_menu),
