@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_head_lists">Liste</string>
+    <string name="settings_head_app">App</string>
+    <string name="settings_head_about">Informazioni</string>
+    <string name="settings_inventory">Inventario</string>
+    <string name="settings_inventory_off">Se è disattivato, la pagina Inventario è nascosta. I numeri di scorta restano e tornano visibili quando lo riattivi.</string>
+    <string name="settings_template">Modello</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_note">L\'app usa la lingua di questo telefono.</string>
+    <string name="settings_version">Versione</string>
+    <string name="settings_licences">Licenze open source</string>
+    <string name="settings_privacy_head">Privacy</string>
+    <string name="settings_privacy">Nessun account, nessuna pubblicità, nessuna analisi, nessuno strumento di segnalazione degli errori. Le tue liste restano su questo telefono, salvo quando le condividi. Una lista condivisa viaggia cifrata attraverso relay pubblici. Un relay vede il tuo indirizzo internet. Il relay, e chiunque gli chieda i messaggi conservati, può vedere quando sincronizzi, la dimensione della lista, il numero dei membri e un nome dall\'aspetto casuale per ogni membro e lista. Solo i membri possono leggere il nome della lista, i nomi degli elementi, i numeri e i nomi dei membri. Chi possiede un link di invito può leggere i nomi delle persone che chiedono di entrare con quel link.</string>
+    <string name="tour_settings_help_title">Aiuto</string>
+    <string name="tour_settings_help">Tocca questo pulsante in qualsiasi momento per vedere cosa fa questa pagina.</string>
+    <string name="tour_settings_inventory_title">Inventario</string>
+    <string name="tour_settings_inventory">Attiva o disattiva il conteggio delle scorte. Se è disattivato, la pagina Inventario è nascosta e i numeri di scorta restano.</string>
+    <string name="tour_settings_template_title">Modello</string>
+    <string name="tour_settings_template">Apre le categorie con cui inizia ogni nuova lista.</string>
+    <string name="tour_settings_language_title">Lingua</string>
+    <string name="tour_settings_language">L\'app segue la lingua di questo telefono. Nell\'app non c\'è una scelta della lingua.</string>
+    <string name="tour_settings_showtour_title">Mostra il tour</string>
+    <string name="tour_settings_showtour">Torna alla pagina delle liste e avvia lì il tour.</string>
+    <string name="tour_settings_licences_title">Licenze</string>
+    <string name="tour_settings_licences">Mostra la licenza di questa app e delle librerie che usa, con le righe di copyright.</string>
+    <string name="tour_settings_privacy_title">Privacy</string>
+    <string name="tour_settings_privacy">Le tue liste restano su questo telefono, salvo quando le condividi. Leggi questo testo per sapere cosa vedono i relay.</string>
+    <string name="licences_title">Licenze open source</string>
+    <string name="licences_head_app">Questa app</string>
+    <string name="licences_app">Questa app è distribuita con la GNU General Public License, versione 3 soltanto (GPL-3.0-only). Il testo completo è qui sotto.</string>
+    <string name="licences_head_libraries">Librerie</string>
+    <string name="licences_libraries">Ogni libreria di questa app, con la sua versione, la sua licenza e il titolare del copyright.</string>
+    <string name="licences_head_apache">Apache License 2.0</string>
+    <string name="licences_apache">Alcune librerie sono distribuite con la Apache License, versione 2.0. Il testo completo è qui sotto.</string>
+    <string name="licences_head_bouncy">Licenza Bouncy Castle</string>
+    <string name="licences_bouncy">Bouncy Castle (bcprov) è distribuita con la licenza Bouncy Castle, riportata qui sotto con la sua riga di copyright.</string>
+</resources>

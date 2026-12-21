@@ -44,9 +44,9 @@ class MoveThenDeleteTest {
                         val source = visible[rng.nextInt(visible.size)]
                         val target = visible.filter { it != source }.let { if (it.isEmpty()) null else it[rng.nextInt(it.size)] }
                         if (target == null) Outcome.Done(before)
-                        else deleteCategoryMovingItems(before, keys[r], source, target).also { if (it is Outcome.Done) deletesMoving++ }
+                        else deleteCategoryMovingItems(before, keys[r], source, target, itemsOf(before, source)).also { if (it is Outcome.Done) deletesMoving++ }
                     } else Outcome.Done(before)
-                    4 -> if (rng.nextInt(4) == 0 && visible.isNotEmpty()) deleteCategoryWithItems(before, keys[r], visible[rng.nextInt(visible.size)])
+                    4 -> if (rng.nextInt(4) == 0 && visible.isNotEmpty()) visible[rng.nextInt(visible.size)].let { deleteCategoryWithItems(before, keys[r], it, itemsOf(before, it)) }
                         else Outcome.Done(before)
                     5 -> if (items.isNotEmpty()) deleteItem(before, keys[r], items[rng.nextInt(items.size)]) else Outcome.Done(before)
                     6 -> if (items.isNotEmpty() && visible.isNotEmpty()) changeCategory(before, keys[r], items[rng.nextInt(items.size)], visible[rng.nextInt(visible.size)]) else Outcome.Done(before)

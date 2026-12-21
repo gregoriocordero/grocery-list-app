@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lista della spesa</string>
+    <string name="back">Indietro</string>
+    <string name="close">Chiudi</string>
+    <string name="cancel">Annulla</string>
+    <string name="ok">OK</string>
+    <string name="save">Salva</string>
+    <string name="help_open">Mostra l\'aiuto</string>
+    <string name="tour_step">Passo %1$d di %2$d</string>
+    <string name="tour_back">Indietro</string>
+    <string name="tour_next">Avanti</string>
+    <string name="tour_done">Fine</string>
+    <string name="refusal_counter">Questa lista è bloccata. Il creatore rimuove il membro che l\'ha causato e avvia una nuova lista da un\'esportazione.</string>
+    <string name="refusal_number">Questo numero è troppo grande per essere salvato.</string>
+    <string name="refusal_item_gone">Questo elemento è stato eliminato su un altro telefono.</string>
+    <string name="refusal_category_gone">Questa categoria è stata eliminata su un altro telefono.</string>
+    <string name="refusal_relay_limit">Questa lista usa già 8 relay.</string>
+    <string name="readonly_no_keys">Questa lista è in sola lettura su questo telefono. Le sue chiavi non sono su questo telefono, quindi qui non può essere modificata.</string>
+    <string name="readonly_left">Hai lasciato questa lista. È una copia in sola lettura.</string>
+    <string name="readonly_moving">Questa lista sta passando a un nuovo telefono, quindi qui non può essere modificata.</string>
+    <string name="keyfile_damaged">Il file delle chiavi non si può leggere. Non è cambiato nulla e il file non è stato sovrascritto.</string>
+    <string name="save_failed">Non è stato possibile salvare la lista. Non è cambiato nulla.</string>
+</resources>

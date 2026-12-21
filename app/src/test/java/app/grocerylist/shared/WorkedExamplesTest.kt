@@ -76,7 +76,7 @@ class WorkedExamplesTest {
             .withItem(ALICE, "APP00003", cat, "Tea").withItem(ALICE, "APP00004", cat, "Soda")
             .withItem(ALICE, "APP00005", cat, "Milk").withItem(ALICE, "APP00006", cat, "Beer")
             .withItem(ALICE, "APP00008", catTwo, "Lettuce")
-        val alice = done(deleteCategoryWithItems(base, ALICE, cat))          // BEVANDE deleted, 6 items
+        val alice = done(deleteCategoryWithItems(base, ALICE, cat, itemsOf(base, cat)))          // BEVANDE deleted, 6 items
         val bob = done(addItem(done(changeCategory(base, BOB, "APP00003", catTwo)), BOB, "APP00007", cat, "Lemonade"))
         val merged = sameEverywhere(alice, bob)
         assertEquals(listOf(Group(cat, "Drinks", listOf("APP00007")), Group(catTwo, "Fresh", listOf("APP00008"))),
@@ -89,7 +89,7 @@ class WorkedExamplesTest {
         val base = empty().withCategory(ALICE, cat, "Drinks").withCategory(ALICE, catTwo, "Fresh")
             .withItem(ALICE, "APP00001", cat, "Water").withItem(ALICE, "APP00002", cat, "Juice")
             .withItem(ALICE, "APP00008", catTwo, "Lettuce")
-        val alice = done(deleteCategoryMovingItems(base, ALICE, cat, catTwo))
+        val alice = done(deleteCategoryMovingItems(base, ALICE, cat, catTwo, itemsOf(base, cat)))
         val bob = done(addItem(base, BOB, "APP00007", cat, "Lemonade"))
         val merged = sameEverywhere(alice, bob)
         assertEquals(listOf(Group(cat, "Drinks", listOf("APP00007")), Group(catTwo, "Fresh", listOf("APP00008", "APP00001", "APP00002"))),

@@ -45,10 +45,10 @@ object RandomEdits {
             14 -> item?.let { moveItem(s, k, it, rng.nextInt(itemsOf(s, s.items.getValue(it).categoryId.value).size + 1)) } ?: none
             15 -> if (item != null && cat != null) changeCategory(s, k, item, cat) else none
             16 -> item?.let { deleteItem(s, k, it) } ?: none
-            17 -> cat?.let { deleteCategoryWithItems(s, k, it) } ?: none
+            17 -> cat?.let { deleteCategoryWithItems(s, k, it, itemsOf(s, it)) } ?: none
             18 -> if (cat != null && cats.size > 1) {
                 val target = any(rng, cats.filter { it != cat })
-                deleteCategoryMovingItems(s, k, cat, target)
+                deleteCategoryMovingItems(s, k, cat, target, itemsOf(s, cat))
             } else none
             19 -> addInvitation(s, k, Invitation(Ids.next(known, rng), "Zz9_-aB0cD1eF2gH3iJ4kA", rng.nextInt(1_000_000).toLong(), false))
             20 -> s.invitations.keys.takeIf { it.isNotEmpty() }?.let { closeInvitation(s, k, any(rng, it.toList())) } ?: none

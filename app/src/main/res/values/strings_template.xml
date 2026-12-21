@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="template_names">
+        <item>Toiletries</item>
+        <item>Frozen food</item>
+        <item>Cereals and bakery</item>
+        <item>Canned food and condiments</item>
+        <item>Dairy</item>
+        <item>Cleaning</item>
+        <item>Fruit and vegetables</item>
+        <item>Fresh food</item>
+        <item>Plants</item>
+        <item>Drinks</item>
+        <item>Household items</item>
+        <item>Cat</item>
+    </string-array>
+    <string name="template_title">Template</string>
+    <string name="template_note">Later changes do not touch existing lists.</string>
+    <string name="template_empty">The template has no categories. A new list made from it is empty.</string>
+    <string name="template_add">Add category</string>
+    <string name="template_add_title">New category</string>
+    <string name="template_reorder">Reorder</string>
+    <string name="template_done">Done</string>
+    <string name="template_reset">Reset to the 12 original names</string>
+    <string name="template_rename_title">Rename category</string>
+    <string name="template_name_label">Category name</string>
+    <string name="template_delete">Delete</string>
+    <string name="template_delete_title">Delete this category?</string>
+    <string name="template_delete_text">%1$s is removed from the template. Existing lists keep their categories.</string>
+    <string name="template_delete_confirm">Delete</string>
+    <string name="template_reset_title">Reset the template?</string>
+    <string name="template_reset_text">The template goes back to the 12 original names. Your own categories are kept only if you choose so.</string>
+    <string name="template_reset_keep">Keep my categories</string>
+    <string name="template_reset_drop">Remove my categories</string>
+    <string name="tour_template_help_title">Help</string>
+    <string name="tour_template_help">Tap this button at any time to see what this page does.</string>
+    <string name="tour_template_row_title">Categories</string>
+    <string name="tour_template_row">Tap a category to rename or delete it. A new list gets these categories in this order.</string>
+    <string name="tour_template_add_title">Add category</string>
+    <string name="tour_template_add">Adds a category at the end of the template.</string>
+    <string name="tour_template_reorder_title">Reorder</string>
+    <string name="tour_template_reorder">Drag the grip on a category to change the order. TalkBack can also use Move up and Move down.</string>
+    <string name="tour_template_reset_title">Reset</string>
+    <string name="tour_template_reset">Goes back to the 12 original names. You choose whether your own categories stay.</string>
+</resources>

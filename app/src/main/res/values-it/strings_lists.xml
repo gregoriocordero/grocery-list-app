@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lists_title">Liste</string>
+    <string name="lists_empty">Non ci sono ancora liste. Tocca Nuova lista, partecipa a una lista condivisa o importa un file.</string>
+    <string name="lists_new">Nuova lista</string>
+    <string name="lists_settings">Impostazioni</string>
+    <string name="lists_read_only">Sola lettura su questo telefono</string>
+    <plurals name="lists_to_buy">
+        <item quantity="one">%1$d da comprare</item>
+        <item quantity="many">%1$d da comprare</item>
+        <item quantity="other">%1$d da comprare</item>
+    </plurals>
+    <string name="new_list_title">Nuova lista</string>
+    <string name="new_list_name">Nome</string>
+    <string name="new_list_start">Parti da</string>
+    <string name="new_list_template">Modello</string>
+    <string name="new_list_empty">Lista vuota</string>
+    <string name="new_list_create">Crea</string>
+    <string name="name_empty">Inserisci un nome.</string>
+    <string name="name_too_long">Usa al massimo 100 caratteri.</string>
+    <string name="welcome_title">Benvenuto</string>
+    <string name="welcome_text">Una lista resta su questo telefono, a meno che tu non la condivida. Tocca Mostra il tour per vedere a cosa serve ogni parte, oppure Inizia per cominciare.</string>
+    <string name="lists_keys_damaged">Il file delle chiavi non si può leggere, quindi qui tutte le liste sono in sola lettura.</string>
+    <string name="welcome_tour">Mostra il tour</string>
+    <string name="welcome_start">Inizia</string>
+    <string name="tour_lists_help_title">Aiuto</string>
+    <string name="tour_lists_help">Tocca questo pulsante in qualsiasi momento per vedere cosa fa questa pagina.</string>
+    <string name="tour_lists_row_title">Lista</string>
+    <string name="tour_lists_row">Tocca una lista per aprirla. Il numero indica quanti elementi restano da comprare.</string>
+    <string name="tour_lists_new_title">Nuova lista</string>
+    <string name="tour_lists_new">Dai un nome alla lista, poi scegli se partire dal modello o da una lista vuota.</string>
+    <string name="tour_lists_settings_title">Impostazioni</string>
+    <string name="tour_lists_settings">Le impostazioni contengono l\'interruttore dell\'inventario e il modello.</string>
+</resources>

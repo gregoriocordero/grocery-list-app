@@ -164,24 +164,29 @@ fun deleteItem(s: ListState, key: String, id: String): Outcome =
         x.copy(items = x.items - id, deletedItems = x.deletedItems + id)
     }
 
-/** "Delete the items too": the items this phone shows are marked; the category keeps its record with the deleted flag. */
-fun deleteCategoryWithItems(s: ListState, key: String, id: String): Outcome =
+/**
+ * "Delete the items too": the items this phone showed ([shown]) are marked, those that still exist; an item another
+ * phone added meanwhile stays. The category keeps its record with the deleted flag.
+ */
+fun deleteCategoryWithItems(s: ListState, key: String, id: String, shown: List<String>): Outcome =
     edit(s, key, catRef(s, id)) { x, st ->
-        val shown = itemsOf(x, id)
-        x.copy(items = x.items - shown, deletedItems = x.deletedItems + shown)
+        val gone = shown.filter { it in x.items }
+        x.copy(items = x.items - gone, deletedItems = x.deletedItems + gone)
             .updateCategory(id) { it.copy(deleted = it.deleted.setTo(true, st)) }
     }
 
 /**
- * "Move the items": each shown item goes to the end of [target], in order; then the category is flagged deleted.
+ * "Move the items": each shown item that still exists and is still in this category goes to the end of [target],
+ * in the shown order; then the category is flagged deleted.
  * A target that is not visible any more (deleted by another phone) is refused with CATEGORY_GONE.
  */
-fun deleteCategoryMovingItems(s: ListState, key: String, id: String, target: String): Outcome {
+fun deleteCategoryMovingItems(s: ListState, key: String, id: String, target: String, shown: List<String>): Outcome {
     require(target != id) { "target is the category itself" }
     val targetGone = if (target in visibleCategories(s)) null else Refusal.CATEGORY_GONE
     return edit(s, key, catRef(s, id) ?: targetGone) { x, st ->
+        val here = itemsOf(x, id).toSet()
         var y = x
-        for (item in itemsOf(x, id)) y = y.placeItem(item, target, itemsOf(y, target).size, st)
+        for (item in shown.filter { it in here }) y = y.placeItem(item, target, itemsOf(y, target).size, st)
         y.updateCategory(id) { it.copy(deleted = it.deleted.setTo(true, st)) }
     }
 }

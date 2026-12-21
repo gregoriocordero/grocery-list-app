@@ -124,9 +124,12 @@ class RelayHardeningTest {
     @Test fun endlessSmallFramesAreBoundedByTheByteBudget() {
         relay.faults.flood = true
         val (mb, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 10_000)) } }
-        println("REVIEW_FIX endlessSmallFrames: status=${r.status} peakHeapGrowthMB=%.1f".format(mb))
+        val sent = relay.faults.floodBytes.get()
+        println("REVIEW_FIX endlessSmallFrames: status=${r.status} floodBytes=$sent peakHeapGrowthMB=%.1f".format(mb))
         assertEquals(QueryStatus.LIMIT, r.status)
-        assertTrue("heap grew ${"%.1f".format(mb)} MB", mb < 96)
+        // Not the heap (the collector decides that): the flood ends at the byte budget, so the relay could hand over
+        // no more than the budget plus what the sockets hold on each side.
+        assertTrue("the relay wrote $sent bytes", sent < MAX_CONNECTION_BYTES + 8L * 1024 * 1024)
     }
 
     @Test fun giantFrameIsBoundedByTheByteBudget() {

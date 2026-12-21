@@ -77,6 +77,9 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockwebserver3)
+    // Compose UI tests (the test library of the Compose BOM); tests only.
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 // Runs the in-memory test relay alone: ./gradlew testDebugUnitTest --tests 'app.grocerylist.relay.RelayServeTest' -Prelay.serve=9000

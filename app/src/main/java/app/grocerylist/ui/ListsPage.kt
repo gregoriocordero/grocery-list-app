@@ -1,0 +1,206 @@
+package app.grocerylist.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.grocerylist.R
+import androidx.compose.material3.MaterialTheme
+import app.grocerylist.data.CreateResult
+import app.grocerylist.data.LocalState
+import app.grocerylist.data.Lists
+import app.grocerylist.data.NameError
+import app.grocerylist.data.ListNames
+import app.grocerylist.data.PhoneSettings
+import app.grocerylist.ui.components.DialogButton
+import app.grocerylist.ui.components.EmptyState
+import app.grocerylist.ui.components.ListRow
+import app.grocerylist.ui.components.MessageDialog
+import app.grocerylist.ui.components.PillButton
+import app.grocerylist.ui.components.PillStyle
+import app.grocerylist.ui.components.ScreenTitle
+import app.grocerylist.ui.components.Segmented
+import app.grocerylist.ui.components.TextInputDialog
+import app.grocerylist.ui.tour.TourOverlay
+import app.grocerylist.ui.tour.TourStop
+import app.grocerylist.ui.tour.rememberTour
+import app.grocerylist.ui.tour.tourStop
+import kotlinx.coroutines.launch
+
+/** The Lists page (2.1), the home page. Join and Import come in later phases: their buttons go in the bottom row. */
+@Composable
+fun ListsPage(
+    lists: Lists,
+    settings: PhoneSettings,
+    onNavigate: (Page) -> Unit,
+    tourRequested: Boolean = false,
+    onTourStarted: () -> Unit = {},
+) {
+    val rows by lists.observeOverview().collectAsState(initial = emptyList())
+    // Null while the key file is read. Damaged: every list is read-only here, and the page says why.
+    val keys by produceState<KeyCheck?>(null, rows) {
+        value = lists.readableTokens()?.let { KeyCheck(damaged = false, tokens = it) } ?: KeyCheck(damaged = true, tokens = emptySet())
+    }
+    val tour = rememberTour()
+    LaunchedEffect(tourRequested) {
+        if (tourRequested) {
+            tour.start()
+            onTourStarted()
+        }
+    }
+    var firstStart by rememberSaveable { mutableStateOf(!settings.firstStartDone) }
+    var newOpen by rememberSaveable { mutableStateOf(false) }
+    var problem by rememberSaveable { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            ScreenTitle(
+                text = stringResource(R.string.lists_title),
+                onHelp = { tour.start() },
+                helpModifier = Modifier.tourStop(tour, "help"),
+            )
+            if (keys?.damaged == true) {
+                Text(
+                    stringResource(R.string.lists_keys_damaged),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appColors().textSecondary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            if (rows.isEmpty()) {
+                Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
+            } else {
+                LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+                    itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
+                        val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
+                        ListRow(
+                            label = row.name,
+                            supporting = if (readOnly) stringResource(R.string.lists_read_only)
+                            else pluralStringResource(R.plurals.lists_to_buy, row.toBuy, row.toBuy),
+                            chevron = true,
+                            onClick = { onNavigate(Page.List(row.id)) },
+                            modifier = if (index == 0) Modifier.tourStop(tour, "row") else Modifier,
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PillButton(
+                    stringResource(R.string.lists_new),
+                    onClick = { newOpen = true },
+                    modifier = Modifier.weight(1f).tourStop(tour, "new"),
+                )
+                PillButton(
+                    stringResource(R.string.lists_settings),
+                    onClick = { onNavigate(Page.Settings) },
+                    modifier = Modifier.tourStop(tour, "settings"),
+                    style = PillStyle.TONAL,
+                )
+                // Phase 5: "Import file" and phase 7: "Join a list" go in this row.
+            }
+        }
+        TourOverlay(stops = LISTS_TOUR, tour = tour)
+    }
+
+    if (firstStart) {
+        AlertDialog(
+            onDismissRequest = { firstStart = false; settings.firstStartDone = true },
+            title = { Text(stringResource(R.string.welcome_title)) },
+            text = { Text(stringResource(R.string.welcome_text)) },
+            confirmButton = {
+                DialogButton(stringResource(R.string.welcome_start)) { firstStart = false; settings.firstStartDone = true }
+            },
+            dismissButton = {
+                DialogButton(stringResource(R.string.welcome_tour)) {
+                    firstStart = false
+                    settings.firstStartDone = true
+                    tour.start()
+                }
+            },
+        )
+    }
+
+    if (newOpen) {
+        var fromTemplate by rememberSaveable { mutableStateOf(true) }
+        val emptyMessage = stringResource(R.string.name_empty)
+        val longMessage = stringResource(R.string.name_too_long)
+        TextInputDialog(
+            title = stringResource(R.string.new_list_title),
+            label = stringResource(R.string.new_list_name),
+            confirm = stringResource(R.string.new_list_create),
+            validate = { raw ->
+                when (ListNames.error(raw)) {
+                    NameError.EMPTY -> emptyMessage
+                    NameError.TOO_LONG -> longMessage
+                    null -> null
+                }
+            },
+            onConfirm = { raw ->
+                newOpen = false
+                val name = raw.trim()
+                val names = if (fromTemplate) settings.template() else emptyList()
+                scope.launch {
+                    when (val result = lists.create(name, names)) {
+                        is CreateResult.Created -> onNavigate(Page.List(result.listId))
+                        CreateResult.KeyFileFailed -> problem = R.string.save_failed
+                    }
+                }
+            },
+            onDismiss = { newOpen = false },
+            extra = {
+                Column {
+                    Text(stringResource(R.string.new_list_start))
+                    Spacer(Modifier.size(8.dp))
+                    Segmented(
+                        options = listOf(stringResource(R.string.new_list_template), stringResource(R.string.new_list_empty)),
+                        selected = if (fromTemplate) 0 else 1,
+                        onSelect = { fromTemplate = it == 0 },
+                    )
+                }
+            },
+        )
+    }
+
+    problem?.let { MessageDialog(stringResource(it)) { problem = null } }
+}
+
+/** Which lists this phone can change: [damaged] when the key file cannot be read; [tokens] are the lists with keys. */
+private class KeyCheck(val damaged: Boolean, val tokens: Set<String>)
+
+/** The Lists tour (spec 2.1). A stop whose part is not on screen (no rows, for example) is skipped. */
+private val LISTS_TOUR = listOf(
+    TourStop("help", R.string.tour_lists_help_title, R.string.tour_lists_help),
+    TourStop("row", R.string.tour_lists_row_title, R.string.tour_lists_row),
+    TourStop("new", R.string.tour_lists_new_title, R.string.tour_lists_new),
+    TourStop("settings", R.string.tour_lists_settings_title, R.string.tour_lists_settings),
+)

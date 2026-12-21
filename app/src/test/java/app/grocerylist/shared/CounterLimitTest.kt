@@ -29,7 +29,7 @@ class CounterLimitTest {
             addItem(last, ALICE, "APP00001", "CAT00001", "Over"),
             plus(last, ALICE, "APP00001"),
             addRelay(last, ALICE, "relay.example"),
-            deleteCategoryWithItems(last, ALICE, "CAT00001"),
+            deleteCategoryWithItems(last, ALICE, "CAT00001", itemsOf(last, "CAT00001")),
         )
         for (e in edits) assertEquals(Outcome.Refused(Refusal.COUNTER_LIMIT), e)
     }

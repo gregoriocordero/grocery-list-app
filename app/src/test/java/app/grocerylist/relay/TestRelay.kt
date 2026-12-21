@@ -11,6 +11,7 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONArray
+import java.util.concurrent.atomic.AtomicLong
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.Closeable
@@ -50,6 +51,8 @@ class TestRelay(private val clock: () -> Long = { System.currentTimeMillis() / 1
         @Volatile var bigBinary: okio.ByteString? = null
         /** Sends NOTICE frames without end on every REQ, until the client goes. */
         @Volatile var flood = false
+        /** Bytes of the flood the relay handed to its socket before the client went (counted here, not on the heap). */
+        val floodBytes = AtomicLong()
         /** Answers the upgrade with permessage-deflate. */
         @Volatile var answerCompression = false
         /** Answers every EVENT with a 1 MB OK reason, then OK true. */
@@ -223,7 +226,9 @@ class TestRelay(private val clock: () -> Long = { System.currentTimeMillis() / 1
                 Thread {
                     while (true) {
                         if (ws.queueSize() > 64 * 1024) { Thread.sleep(1); continue }
-                        if (!send(JSONArray().put("NOTICE").put("x").toString())) break
+                        val frame = JSONArray().put("NOTICE").put("x").toString()
+                        if (!send(frame)) break
+                        faults.floodBytes.addAndGet(frame.toByteArray().size.toLong())
                     }
                 }.apply { isDaemon = true }.start()
                 return // a flooding relay never ends the query

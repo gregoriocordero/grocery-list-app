@@ -1,0 +1,214 @@
+package app.grocerylist.ui
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.grocerylist.R
+import app.grocerylist.data.PhoneSettings
+import app.grocerylist.ui.components.HelpButton
+import app.grocerylist.ui.components.ListRow
+import app.grocerylist.ui.components.SectionHeader
+import app.grocerylist.ui.components.SwitchRow
+import app.grocerylist.ui.components.TopBarBack
+import app.grocerylist.ui.tour.TourOverlay
+import app.grocerylist.ui.tour.TourStop
+import app.grocerylist.ui.tour.rememberTour
+import app.grocerylist.ui.tour.tourStop
+
+/**
+ * The Settings page (2.10). Phase 7 adds the relay list, Move to a new phone and Receive my lists in the
+ * Lists group.
+ */
+@Composable
+fun SettingsPage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, onShowTour: () -> Unit) {
+    val context = LocalContext.current
+    val tour = rememberTour()
+    var inventory by rememberSaveable { mutableStateOf(settings.inventoryOn) }
+    var licences by rememberSaveable { mutableStateOf(false) }
+    val version = remember { versionName(context) }
+    // Kept here, not in the column, so the scroll position survives the licences page.
+    val scroll = rememberScrollState()
+    BackHandler(enabled = licences) { licences = false }
+
+    Box(Modifier.fillMaxSize()) {
+        if (licences) {
+            // A full screen of its own: the Settings content is not composed, so TalkBack and taps cannot reach it.
+            LicencesScreen(onClose = { licences = false })
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                TopBarBack(
+                    title = stringResource(R.string.settings_title),
+                    onBack = onBack,
+                    trailing = { HelpButton(onClick = { tour.start() }, modifier = Modifier.tourStop(tour, "help")) },
+                )
+                Column(Modifier.weight(1f).verticalScroll(scroll).navigationBarsPadding()) {
+                    run {
+                        SectionHeader(stringResource(R.string.settings_head_lists), top = 8.dp)
+                        SwitchRow(
+                            label = stringResource(R.string.settings_inventory),
+                            supporting = stringResource(R.string.settings_inventory_off),
+                            checked = inventory,
+                            onChange = {
+                                inventory = it
+                                settings.inventoryOn = it
+                            },
+                            modifier = Modifier.tourStop(tour, "inventory"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_template),
+                            chevron = true,
+                            onClick = { onNavigate(Page.Template) },
+                            modifier = Modifier.tourStop(tour, "template"),
+                        )
+                        // Phase 7: the relay list, "Move to a new phone" and "Receive my lists" go in this group.
+                        SectionHeader(stringResource(R.string.settings_head_app))
+                        ListRow(
+                            label = stringResource(R.string.welcome_tour),
+                            chevron = true,
+                            onClick = onShowTour,
+                            modifier = Modifier.tourStop(tour, "showtour"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_language),
+                            supporting = stringResource(R.string.settings_language_note),
+                            modifier = Modifier.tourStop(tour, "language"),
+                        )
+                        SectionHeader(stringResource(R.string.settings_head_about))
+                        ListRow(label = stringResource(R.string.settings_version), supporting = version)
+                        ListRow(
+                            label = stringResource(R.string.settings_licences),
+                            chevron = true,
+                            onClick = { licences = true },
+                            modifier = Modifier.tourStop(tour, "licences"),
+                        )
+                        SectionHeader(stringResource(R.string.settings_privacy_head))
+                        Text(
+                            stringResource(R.string.settings_privacy),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = appColors().textSecondary,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp).tourStop(tour, "privacy"),
+                        )
+                    }
+                }
+            }
+            TourOverlay(stops = SETTINGS_TOUR, tour = tour)
+        }
+    }
+}
+
+/** Open-source licences: this app's GPL-3.0-only text, the libraries of the release APK, and the texts they need. */
+@Composable
+private fun LicencesScreen(onClose: () -> Unit) {
+    val context = LocalContext.current
+    // Read once per opening: the files are small (about 50 KB), so no background load is needed.
+    val texts = remember { Licences.read(context) }
+    Box(Modifier.fillMaxSize().background(appColors().background)) {
+        Column(Modifier.fillMaxSize()) {
+            TopBarBack(title = stringResource(R.string.licences_title), onBack = onClose)
+            LazyColumn(Modifier.weight(1f).navigationBarsPadding()) {
+                item { SectionHeader(stringResource(R.string.licences_head_app), top = 8.dp) }
+                item { BodyText(stringResource(R.string.licences_app)) }
+                item { BodyText(texts.gpl) }
+                item { SectionHeader(stringResource(R.string.licences_head_libraries)) }
+                item { BodyText(stringResource(R.string.licences_libraries)) }
+                items(texts.libraries) { line ->
+                    val parts = line.split(" | ")
+                    Column(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) {
+                        Text(parts[0], style = MaterialTheme.typography.bodyMedium, color = appColors().textPrimary)
+                        Text(parts.getOrElse(1) { "" } + " · " + parts.getOrElse(2) { "" }, style = MaterialTheme.typography.bodySmall, color = appColors().textSecondary)
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.licences_head_apache)) }
+                item { BodyText(stringResource(R.string.licences_apache)) }
+                item { BodyText(texts.apache) }
+                item { SectionHeader(stringResource(R.string.licences_head_bouncy)) }
+                item { BodyText(stringResource(R.string.licences_bouncy)) }
+                item { BodyText(texts.bouncy) }
+                item { Box(Modifier.size(24.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BodyText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = appColors().textPrimary, modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
+}
+
+/**
+ * The licence files have fixed line breaks, so a sentence can break in the middle. A line is joined to the one before
+ * when it starts with a character that is not a space; blank lines and indented lines stay as they are.
+ */
+internal fun unwrapLines(text: String): String {
+    val out = mutableListOf<String>()
+    for (line in text.lines()) {
+        val last = out.lastOrNull()
+        if (last != null && last.isNotBlank() && line.isNotEmpty() && !line[0].isWhitespace()) {
+            out[out.lastIndex] = "$last $line"
+        } else {
+            out += line
+        }
+    }
+    return out.joinToString("\n")
+}
+
+/** The texts of the licence dialog, read from assets/licences (see libraries.txt there). */
+private class Licences(val gpl: String, val libraries: List<String>, val apache: String, val bouncy: String) {
+    companion object {
+        fun read(context: Context): Licences = Licences(
+            gpl = unwrapLines(asset(context, "gpl-3.0.txt")),
+            libraries = asset(context, "libraries.txt").lines().filter { it.isNotBlank() },
+            apache = unwrapLines(asset(context, "apache-2.0.txt")),
+            bouncy = unwrapLines(asset(context, "bouncycastle.txt")),
+        )
+
+        private fun asset(context: Context, name: String): String =
+            context.assets.open("licences/$name").bufferedReader().use { it.readText() }
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun versionName(context: Context): String {
+    val info = if (Build.VERSION.SDK_INT >= 33) {
+        context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+    } else {
+        context.packageManager.getPackageInfo(context.packageName, 0)
+    }
+    return info.versionName.orEmpty()
+}
+
+/** The Settings tour (2.10). Every stop is a part of this page; the Phase 7 parts get their stops later. */
+private val SETTINGS_TOUR = listOf(
+    TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
+    TourStop("inventory", R.string.tour_settings_inventory_title, R.string.tour_settings_inventory),
+    TourStop("template", R.string.tour_settings_template_title, R.string.tour_settings_template),
+    TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
+    TourStop("language", R.string.tour_settings_language_title, R.string.tour_settings_language),
+    TourStop("licences", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
+    TourStop("privacy", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy),
+)

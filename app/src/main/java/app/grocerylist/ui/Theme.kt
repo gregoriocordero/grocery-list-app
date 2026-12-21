@@ -72,6 +72,12 @@ fun AppTheme(content: @Composable () -> Unit) {
         onSurface = tokens.textPrimary,
         surfaceVariant = tokens.fill,
         onSurfaceVariant = tokens.textSecondary,
+        // Dialogs and cards are the surface colour, not the Material tint.
+        surfaceContainerLowest = tokens.surface,
+        surfaceContainerLow = tokens.surface,
+        surfaceContainer = tokens.surface,
+        surfaceContainerHigh = tokens.surface,
+        surfaceContainerHighest = tokens.surface,
     )
     CompositionLocalProvider(LocalAppColors provides tokens) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography) {

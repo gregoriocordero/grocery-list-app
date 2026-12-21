@@ -96,7 +96,7 @@ class EditsTest {
     @Test
     fun deleteCategoryWithItemsMarksTheShownItemsAndKeepsTheName() {
         val s = base().withItem(ALICE, "APP00002", cat, "Beans")
-        val gone = done(deleteCategoryWithItems(s, BOB, cat))
+        val gone = done(deleteCategoryWithItems(s, BOB, cat, itemsOf(s, cat)))
         assertTrue(gone.deletedItems == setOf(item, "APP00002"))
         assertEquals("Pantry", gone.categories.getValue(cat).name.value)
         assertTrue(gone.categories.getValue(cat).deleted.value)
@@ -104,11 +104,20 @@ class EditsTest {
     }
 
     @Test
+    fun deleteCategoryWithItemsDeletesOnlyTheShownItems() {
+        val s = base().withItem(ALICE, "APP00002", cat, "Beans")
+        val gone = done(deleteCategoryWithItems(s, BOB, cat, listOf(item)))
+        assertEquals(setOf(item), gone.deletedItems)
+        assertEquals(listOf("APP00002"), itemsOf(gone, cat))
+        assertTrue(gone.categories.getValue(cat).deleted.value)
+    }
+
+    @Test
     fun deleteCategoryMovingItemsPutsThemAtTheEndOfTheTargetInOrder() {
         val other = "CAT00002"
         val s = base().withCategory(ALICE, other, "Fresh").withItem(ALICE, "APP00002", other, "Lettuce")
             .withItem(ALICE, "APP00003", cat, "Beans")
-        val moved = done(deleteCategoryMovingItems(s, BOB, cat, other))
+        val moved = done(deleteCategoryMovingItems(s, BOB, cat, other, itemsOf(s, cat)))
         assertEquals(listOf("APP00002", item, "APP00003"), groups(moved).first { it.categoryId == other }.items)
         assertEquals(setOf(other), setOf(groups(moved).first { it.categoryId == other }.categoryId))
         assertEquals(listOf(Group(other, "Fresh", listOf("APP00002", item, "APP00003"))), groups(moved))
@@ -117,9 +126,9 @@ class EditsTest {
     @Test
     fun aDeletedCategoryIsHiddenUnlessALiveItemPointsToIt() {
         val s = base().withCategory(ALICE, "CAT00002", "Empty")
-        val deletedEmpty = done(deleteCategoryWithItems(s, BOB, "CAT00002"))
+        val deletedEmpty = done(deleteCategoryWithItems(s, BOB, "CAT00002", itemsOf(s, "CAT00002")))
         assertEquals(listOf(cat), visibleCategories(deletedEmpty))
-        val deletedWithItem = done(deleteCategoryWithItems(s, BOB, cat))
+        val deletedWithItem = done(deleteCategoryWithItems(s, BOB, cat, itemsOf(s, cat)))
         assertEquals(listOf("CAT00002"), visibleCategories(deletedWithItem))
         // Alice adds an item to the deleted category meanwhile: it comes back with that item only
         val back = done(addItem(deletedWithItem, ALICE, "APP00009", "CAT00002", "New"))
@@ -184,14 +193,14 @@ class EditsTest {
         assertEquals(Stock(0, 0), stock(gone, item))                    // no exception
         assertEquals(emptyList<String>(), itemsOf(gone, cat))
         // Bob deleted the category meanwhile: this phone's page still names it
-        val noCat = done(deleteCategoryWithItems(s, BOB, "CAT00002"))
+        val noCat = done(deleteCategoryWithItems(s, BOB, "CAT00002", itemsOf(s, "CAT00002")))
         assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), addItem(noCat.copy(categories = noCat.categories - "CAT00002"), ALICE, "APP00009", "CAT00002", "x"))
         assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), renameCategory(s.copy(categories = s.categories - cat), ALICE, cat, "x"))
         assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), changeCategory(s, ALICE, item, "CAT99999"))
-        assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), deleteCategoryMovingItems(s, ALICE, cat, "CAT99999"))
+        assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), deleteCategoryMovingItems(s, ALICE, cat, "CAT99999", itemsOf(s, cat)))
         // the target was deleted by another phone and holds no live item: refused, nothing written
-        val targetDeleted = done(deleteCategoryWithItems(s, BOB, "CAT00002"))
-        assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), deleteCategoryMovingItems(targetDeleted, ALICE, cat, "CAT00002"))
+        val targetDeleted = done(deleteCategoryWithItems(s, BOB, "CAT00002", itemsOf(s, "CAT00002")))
+        assertEquals(Outcome.Refused(Refusal.CATEGORY_GONE), deleteCategoryMovingItems(targetDeleted, ALICE, cat, "CAT00002", itemsOf(targetDeleted, cat)))
         assertEquals(emptyList<String>(), itemsOf(targetDeleted, "CAT00002"))
     }
 

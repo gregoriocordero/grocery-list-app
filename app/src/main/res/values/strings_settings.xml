@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_head_lists">Lists</string>
+    <string name="settings_head_app">App</string>
+    <string name="settings_head_about">About</string>
+    <string name="settings_inventory">Inventory</string>
+    <string name="settings_inventory_off">When off, the Inventory page is hidden. Stock numbers are kept and show again when you turn it on.</string>
+    <string name="settings_template">Template</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_note">The app uses the language of this phone.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licences">Open-source licences</string>
+    <string name="settings_privacy_head">Privacy</string>
+    <string name="settings_privacy">No account, no ads, no analytics, no crash reporter. Your lists stay on this phone unless you share them. A shared list is sent encrypted through public relays. A relay sees your internet address. The relay, and anyone who asks it for the stored messages, can see when you sync, the size of the list, the number of members, and a random-looking name for each member and list. Only the members can read the list name, the item names, the numbers and the member names. Anyone who holds an invitation link can read the names of the people who ask to join with it.</string>
+    <string name="tour_settings_help_title">Help</string>
+    <string name="tour_settings_help">Tap this button at any time to see what this page does.</string>
+    <string name="tour_settings_inventory_title">Inventory</string>
+    <string name="tour_settings_inventory">Turns stock counting on or off. When off, the Inventory page is hidden and the stock numbers are kept.</string>
+    <string name="tour_settings_template_title">Template</string>
+    <string name="tour_settings_template">Opens the categories that every new list starts with.</string>
+    <string name="tour_settings_language_title">Language</string>
+    <string name="tour_settings_language">The app follows the language of this phone. There is no language choice in the app.</string>
+    <string name="tour_settings_showtour_title">Show the tour</string>
+    <string name="tour_settings_showtour">Goes back to the Lists page and starts the tour there.</string>
+    <string name="tour_settings_licences_title">Licences</string>
+    <string name="tour_settings_licences">Shows the licence of this app and of the libraries it uses, with their copyright lines.</string>
+    <string name="tour_settings_privacy_title">Privacy</string>
+    <string name="tour_settings_privacy">Your lists stay on this phone unless you share them. Read this text for what the relays can see.</string>
+    <string name="licences_title">Open-source licences</string>
+    <string name="licences_head_app">This app</string>
+    <string name="licences_app">This app is licensed under the GNU General Public License, version 3 only (GPL-3.0-only). The full text is below.</string>
+    <string name="licences_head_libraries">Libraries</string>
+    <string name="licences_libraries">Each library in this app, with its version, its licence and its copyright holder.</string>
+    <string name="licences_head_apache">Apache License 2.0</string>
+    <string name="licences_apache">Several libraries are licensed under the Apache License, version 2.0. Its full text is below.</string>
+    <string name="licences_head_bouncy">Bouncy Castle licence</string>
+    <string name="licences_bouncy">Bouncy Castle (bcprov) is licensed under the Bouncy Castle licence, shown below with its copyright line.</string>
+    <!-- Phase 7 adds: the relay list and its status (2.10), Move to a new phone and Receive my lists (2.11). -->
+    <!-- Libraries added by later phases (OkHttp 5.4.0, WorkManager 2.12.0, CameraX 1.7.0, ZXing core 3.5.4) go in assets/licences/libraries.txt. -->
+</resources>

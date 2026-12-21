@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lists_title">Lists</string>
+    <string name="lists_empty">No lists yet. Tap New list, join a shared list, or import a file.</string>
+    <string name="lists_new">New list</string>
+    <string name="lists_settings">Settings</string>
+    <string name="lists_read_only">Read-only on this phone</string>
+    <plurals name="lists_to_buy">
+        <item quantity="one">%1$d to buy</item>
+        <item quantity="other">%1$d to buy</item>
+    </plurals>
+    <string name="new_list_title">New list</string>
+    <string name="new_list_name">Name</string>
+    <string name="new_list_start">Start from</string>
+    <string name="new_list_template">Template</string>
+    <string name="new_list_empty">Empty list</string>
+    <string name="new_list_create">Create</string>
+    <string name="name_empty">Enter a name.</string>
+    <string name="name_too_long">Use at most 100 characters.</string>
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_text">A list stays on this phone unless you share it. Tap Show the tour to see what each part does, or Start to begin.</string>
+    <string name="lists_keys_damaged">The key file cannot be read, so every list is read-only here.</string>
+    <string name="welcome_tour">Show the tour</string>
+    <string name="welcome_start">Start</string>
+    <string name="tour_lists_help_title">Help</string>
+    <string name="tour_lists_help">Tap this button at any time to see what this page does.</string>
+    <string name="tour_lists_row_title">List</string>
+    <string name="tour_lists_row">Tap a list to open it. The number is how many items are still to buy.</string>
+    <string name="tour_lists_new_title">New list</string>
+    <string name="tour_lists_new">Give the list a name, then choose whether to start from the template or with an empty list.</string>
+    <string name="tour_lists_settings_title">Settings</string>
+    <string name="tour_lists_settings">Settings holds the inventory switch and the template.</string>
+</resources>
