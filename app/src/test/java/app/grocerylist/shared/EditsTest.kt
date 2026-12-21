@@ -253,11 +253,11 @@ class EditsTest {
         assertEquals(setOf("relay.example"), done(addRelay(s, ALICE, "relay.example")).relays)
     }
 
-    /** A name with a lone surrogate is stored with U+FFFD, so that the snapshot can be encoded. */
+    /** A name with a lone surrogate is refused, not replaced: the approver has signed the name. */
     @Test
-    fun addNameWithLoneSurrogateIsStoredWithReplacement() {
-        val s = done(addAdd(empty(), ALICE, AddRecord(Lists.BOB, "Pe\uD83Ca", Lists.ALICE, "a".repeat(128), "NVT00001")))
-        assertEquals("Pe\uFFFDa", s.adds.single().name)
-        assertTrue(runCatching { ListCodec.encode(s) }.isSuccess)
+    fun addNameWithLoneSurrogateIsRefused() {
+        assertTrue(runCatching { addAdd(empty(), ALICE, AddRecord(Lists.BOB, "Pe\uD83Ca", Lists.ALICE, "a".repeat(128), "NVT00001")) }.isFailure)
+        val s = done(addAdd(empty(), ALICE, AddRecord(Lists.BOB, "Pe\uD83D\uDE00a", Lists.ALICE, "a".repeat(128), "NVT00001")))
+        assertEquals("Pe\uD83D\uDE00a", s.adds.single().name)
     }
 }

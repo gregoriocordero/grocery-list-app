@@ -212,8 +212,9 @@ fun addRelay(s: ListState, key: String, host: String): Outcome {
 fun addAdd(s: ListState, key: String, add: AddRecord): Outcome {
     require(isHex(add.member, 64) && isHex(add.approver, 64) && isHex(add.signature, 128)) { "add record keys" }
     require(Ids.isId(add.invitation)) { "add record invitation" }
-    val safe = add.copy(name = safeText(add.name))
-    return edit(s, key) { x, _ -> x.copy(adds = x.adds + safe) }
+    // refused, not replaced: the approver has signed this exact name
+    require(safeText(add.name) == add.name) { "add record name" }
+    return edit(s, key) { x, _ -> x.copy(adds = x.adds + add) }
 }
 
 // ---- helpers
