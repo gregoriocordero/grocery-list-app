@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextInput
 import app.grocerylist.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -31,6 +32,20 @@ class SharePageBusyTest {
     private val listId get() = world.c.listId
     private fun invitations() = runBlocking { world.c.creatorPhone.store.read(listId)!!.invitations.size }
 
+    private val gate = CompletableDeferred<Unit>()
+
+    /**
+     * Every read of the relays waits for [gate], not only the next one (the seam runs once): the page reads the requests
+     * of a new invitation by itself, and that read could take the wait meant for the work.
+     */
+    private fun holdRelays() {
+        world.relays.beforeQuery = { holdRelays(); gate.await() }
+    }
+
+    /** Also after a failure: a work left waiting keeps the list's lock, which the whole process shares, and later tests hang. */
+    @After
+    fun release() { gate.complete(Unit) }
+
     @Before
     fun setUp() {
         world = ShareWorld(tmp.root)
@@ -42,8 +57,7 @@ class SharePageBusyTest {
         rule.setContent { AppTheme { SharePage(listId, tools, onBack = {}) } }
         rule.waitForIdle()
         rule.awaitShareLoaded(rule.activity.getString(R.string.share_loading))
-        val gate = CompletableDeferred<Unit>()
-        world.relays.beforeQuery = { gate.await() }
+        holdRelays()
         rule.button(s(R.string.share_new_invitation)).performScrollTo().performClick()
         rule.waitForIdle()
         rule.button(s(R.string.share_new_invitation)).assertIsNotEnabled()
@@ -61,8 +75,7 @@ class SharePageBusyTest {
         val shown = mutableStateOf(true)
         rule.setContent { if (shown.value) AppTheme { SharePage(listId, tools, onBack = {}) } }
         rule.waitForIdle()
-        val gate = CompletableDeferred<Unit>()
-        world.relays.beforeQuery = { gate.await() }
+        holdRelays()
         rule.button(s(R.string.share_new_invitation)).performScrollTo().performClick()
         rule.waitForIdle()
         shown.value = false
@@ -78,8 +91,7 @@ class SharePageBusyTest {
         val tester = StateRestorationTester(rule)
         tester.setContent { AppTheme { SharePage(listId, tools, onBack = {}) } }
         rule.waitForIdle()
-        val gate = CompletableDeferred<Unit>()
-        world.relays.beforeQuery = { gate.await() }
+        holdRelays()
         rule.button(s(R.string.share_new_invitation)).performScrollTo().performClick()
         rule.waitForIdle()
         tester.emulateSavedInstanceStateRestore()

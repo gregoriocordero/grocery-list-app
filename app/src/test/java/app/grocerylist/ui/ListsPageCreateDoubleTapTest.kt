@@ -76,7 +76,7 @@ class ListsPageCreateDoubleTapTest {
         create.performClick()
         rule.onAllNodes(hasText("Create") and hasClickAction()).let { if (it.fetchSemanticsNodes().isNotEmpty()) it.onLast().performClick() }
         rule.waitForIdle()
-        rule.waitUntil(5_000) { listCount() >= 1 }
+        rule.waitUntil(UI_WAIT_MS) { listCount() >= 1 }
         rule.waitForIdle()
         assertEquals(1, listCount())
     }

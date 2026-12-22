@@ -90,7 +90,7 @@ class ReorderMovesTest {
 
     private fun showList() {
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Menu").performClick()
         rule.onNodeWithText("Reorder").performClick()
     }

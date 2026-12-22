@@ -105,7 +105,7 @@ class JoinPageTest {
 
     private fun requestAndWait() {
         rule.onNodeWithText(s(R.string.join_request)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[listId] is JoinState.Waiting }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[listId] is JoinState.Waiting }
         rule.waitForIdle()
     }
 
@@ -150,7 +150,7 @@ class JoinPageTest {
         showPage()
         rule.waitForIdle()
         rule.onNodeWithText(s(R.string.join_request)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[JoinRuns.RESULT_NO_LIST] == null && joins.results.value[listId] is JoinState.BadName }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[JoinRuns.RESULT_NO_LIST] == null && joins.results.value[listId] is JoinState.BadName }
         rule.waitForIdle()
         rule.onNodeWithText(s(R.string.join_name_error)).assertIsDisplayed()
     }
@@ -195,11 +195,11 @@ class JoinPageTest {
         now += 25 * 3600
         ms += 60_000
         rule.onNodeWithText(s(R.string.join_check)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[listId] is JoinState.Expired }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[listId] is JoinState.Expired }
         rule.waitForIdle()
         rule.onNodeWithText(s(R.string.join_expired)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.join_close)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[listId] == JoinState.Cancelled }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[listId] == JoinState.Cancelled }
         rule.waitForIdle()
         // The link itself is past its expiry now, so the page shows that text and no request button.
         rule.onNodeWithText(s(R.string.join_cancelled)).assertIsDisplayed()
@@ -226,7 +226,7 @@ class JoinPageTest {
         rule.onNodeWithText(s(R.string.join_name)).performTextInput("Ana")
         requestAndWait()
         rule.onNodeWithText(s(R.string.join_cancel_request)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[listId] == JoinState.Cancelled }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[listId] == JoinState.Cancelled }
         rule.waitForIdle()
         rule.onNodeWithText(s(R.string.join_request)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.join_cancelled)).assertIsDisplayed()

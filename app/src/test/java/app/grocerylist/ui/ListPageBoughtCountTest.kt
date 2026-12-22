@@ -80,7 +80,7 @@ class ListPageBoughtCountTest {
                 AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Add item")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Add item")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
@@ -89,7 +89,7 @@ class ListPageBoughtCountTest {
         seedMilkWithBuyNumber(3L)
         showPage()
         // The list loads after the page shows its buttons: wait for the row.
-        rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Bought: Milk")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasContentDescription("Bought: Milk")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Bought: Milk").performClick()
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("3", rule.onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)

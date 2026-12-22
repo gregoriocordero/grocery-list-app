@@ -70,11 +70,11 @@ class MoveCancelPageTest {
     // A read during a layout pass throws under load: it counts as not shown yet, the next poll reads again.
     private fun shown(t: String) = try { rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() } catch (e: IllegalArgumentException) { false }
     private fun assertShown(t: String) {
-        rule.waitUntil(5_000) { shown(t) }
+        rule.waitUntil(UI_WAIT_MS) { shown(t) }
         assertTrue("not shown: $t", shown(t))
     }
     private fun assertGone(t: String) {
-        rule.waitUntil(5_000) { !shown(t) }
+        rule.waitUntil(UI_WAIT_MS) { !shown(t) }
         assertFalse("shown: $t", shown(t))
     }
     private fun slot(p: Phone) = (p.keys.load() as KeyFile.Load.Ok).data.move

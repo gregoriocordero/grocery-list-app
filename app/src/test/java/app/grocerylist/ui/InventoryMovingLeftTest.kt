@@ -51,7 +51,7 @@ class InventoryMovingLeftTest {
     private fun check(state: LocalState, text: String) {
         runBlocking { lists.store.changeLocal(listId) { it.copy(state = state) } }
         rule.setContent { AppTheme { InventoryPage(listId, lists, onBack = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(text).assertIsDisplayed()
         rule.onNodeWithContentDescription("Add one to Oat drink").assertIsNotEnabled()
     }

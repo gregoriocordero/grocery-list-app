@@ -70,11 +70,11 @@ class SettingsPageTest {
         rule.onNodeWithText("When off, the Inventory page is hidden. Stock numbers are kept and show again when you turn it on.").assertIsDisplayed()
         rule.onNodeWithText("Inventory").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { !(settings.inventoryOn) }
+        rule.waitUntil(UI_WAIT_MS) { !(settings.inventoryOn) }
         assertFalse(settings.inventoryOn)
         rule.onNodeWithText("Inventory").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.inventoryOn) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.inventoryOn) }
         assertTrue(settings.inventoryOn)
     }
 
@@ -194,7 +194,7 @@ class SettingsPageTest {
         openLicences()
         rule.onAllNodesWithText("Privacy").assertCountEquals(0)
         rule.onNodeWithContentDescription("Back").performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { rule.onAllNodesWithText("Privacy").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { rule.onAllNodesWithText("Privacy").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Privacy").assertIsDisplayed()
     }
 
@@ -214,7 +214,7 @@ class SettingsPageTest {
 
     private fun openLicences() {
         rule.onNodeWithText("Open-source licences").performScrollTo().performClick()
-        rule.waitUntil(timeoutMillis = 5_000) {
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
             rule.onAllNodes(hasText("This app is licensed", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
     }

@@ -96,7 +96,7 @@ abstract class ButtonRowChecks(
     }
 
     private fun check(buttons: Pair<String, String>) {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(buttons.first)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(buttons.first)).fetchSemanticsNodes().isNotEmpty() }
         if (buttons != first || firstSideBySide) assertTrue("not side by side at 411 dp, 1.0", bounds(buttons.first).right <= bounds(buttons.second).left)
         val failures = mutableListOf<String>()
         for (w in listOf(320, 360, 411)) for (s in listOf(1f, 1.15f, 1.3f, 2f)) {

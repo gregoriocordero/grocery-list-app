@@ -55,7 +55,7 @@ class ListsPageReadOnlyTest {
                 AppTheme { ListsPage(lists, settings, onNavigate = {}) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Garden")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Garden")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 

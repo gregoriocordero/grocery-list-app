@@ -1,5 +1,6 @@
 package app.grocerylist
 
+import app.grocerylist.ui.UI_WAIT_MS
 import android.content.Context
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -38,7 +39,7 @@ class UpdateStartTest {
     private fun start(until: String, answer: suspend () -> Release? = { null }): ActivityScenario<MainActivity> {
         app.updates.fetch = { calls++; answer() }
         val scenario = ActivityScenario.launch(MainActivity::class.java)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(until).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(until).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         return scenario
     }
@@ -57,17 +58,17 @@ class UpdateStartTest {
         app.settings.firstStartDone = true
         app.settings.autoUpdateOn = true
         val scenario = start("No lists yet. Tap New list, or import a file.")
-        rule.waitUntil(5_000) { calls == 1 }
+        rule.waitUntil(UI_WAIT_MS) { calls == 1 }
         scenario.leaveAndReturn()
         assertEquals(1, calls)
         aDayPasses()
         scenario.leaveAndReturn()
-        rule.waitUntil(5_000) { calls == 2 }
+        rule.waitUntil(UI_WAIT_MS) { calls == 2 }
         // Android restores the saved state after it ended the process: this must not count as already checked.
         aDayPasses()
         scenario.recreate()
         // Looking for a node lets the new page compose.
-        rule.waitUntil(5_000) { rule.onAllNodesWithContentDescription("Settings").fetchSemanticsNodes().isNotEmpty() && calls == 3 }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithContentDescription("Settings").fetchSemanticsNodes().isNotEmpty() && calls == 3 }
     }
 
     @Test
@@ -75,7 +76,7 @@ class UpdateStartTest {
         app.settings.firstStartDone = true
         app.settings.autoUpdateOn = true
         val scenario = start("No lists yet. Tap New list, or import a file.") { awaitCancellation() }
-        rule.waitUntil(5_000) { calls == 1 }
+        rule.waitUntil(UI_WAIT_MS) { calls == 1 }
         scenario.leaveAndReturn()
         scenario.recreate()
         rule.waitForIdle()
@@ -102,7 +103,7 @@ class UpdateStartTest {
         app.settings.firstStartDone = true
         app.settings.autoUpdateOn = true
         start("No lists yet. Tap New list, or import a file.")
-        rule.waitUntil(5_000) { calls == 1 }
+        rule.waitUntil(UI_WAIT_MS) { calls == 1 }
     }
 
     /** OkHttp asks the default proxy selector before every connection, to relays too. */

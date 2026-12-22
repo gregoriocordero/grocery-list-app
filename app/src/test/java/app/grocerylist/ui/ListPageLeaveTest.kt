@@ -59,7 +59,7 @@ class ListPageLeaveTest {
         rule.setContent {
             if (showing.value) AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) }
         }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Bought: Milk").performClick()
         rule.onNodeWithContentDescription("Bought: Tea").performClick()
         rule.onNodeWithContentDescription("Bought: Cheese").performClick()

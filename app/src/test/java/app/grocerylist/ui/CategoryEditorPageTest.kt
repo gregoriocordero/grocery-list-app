@@ -100,17 +100,17 @@ class CategoryEditorPageTest {
 
     /** The page has read its list: its "Name" label is on screen. The read happens on a background thread. */
     private fun awaitReady() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
     private fun awaitText(text: String) {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(text).assertIsDisplayed()
     }
 
     private fun awaitBacks(n: Int) {
-        rule.waitUntil(5_000) { backs >= n }
+        rule.waitUntil(UI_WAIT_MS) { backs >= n }
         rule.waitForIdle()
     }
 

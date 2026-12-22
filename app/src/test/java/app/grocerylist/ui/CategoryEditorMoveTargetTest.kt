@@ -80,14 +80,14 @@ class CategoryEditorMoveTargetTest {
                 AppTheme { CategoryEditorPage(listId, dairy, lists, settings, onBack = { backs++ }) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         rule.onNodeWithText("Delete").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Move the items").performClick()
         rule.waitForIdle()
         rule.onAllNodes(hasText("Drinks") and hasClickAction()).onLast().performClick()
-        rule.waitUntil(5_000) { backs >= 1 }
+        rule.waitUntil(UI_WAIT_MS) { backs >= 1 }
         rule.waitForIdle()
         val s = read(listId)
         assertEquals(listOf("Milk"), itemsOf(s, drinks).map { s.items.getValue(it).name.value })

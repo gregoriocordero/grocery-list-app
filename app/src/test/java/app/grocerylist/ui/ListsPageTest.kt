@@ -98,7 +98,7 @@ class ListsPageTest {
         rule.onNodeWithText("Welcome").assertIsDisplayed()
         rule.onNodeWithText("Start").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.firstStartDone) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.firstStartDone) }
         assertTrue(settings.firstStartDone)
         rule.onAllNodes(hasText("Welcome")).assertCountEquals(0)
     }

@@ -50,7 +50,7 @@ class JoinCloseTest {
     }
 
     private fun shown(t: String) = try { rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() } catch (e: IllegalArgumentException) { false }
-    private fun waitShown(t: String) { rule.waitUntil(5_000) { shown(t) } }
+    private fun waitShown(t: String) { rule.waitUntil(UI_WAIT_MS) { shown(t) } }
 
     private fun pendingJoiner(): Phone {
         val made = world.invite()
@@ -65,7 +65,7 @@ class JoinCloseTest {
         show(runsOf(j))
         waitShown(s(R.string.join_expired))
         rule.onNodeWithText(s(R.string.join_close)).performClick()
-        rule.waitUntil(5_000) { pending(j).isEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { pending(j).isEmpty() }
         assertTrue(pending(j).isEmpty())
         assertTrue(opened.isEmpty())
     }
@@ -78,7 +78,7 @@ class JoinCloseTest {
         show(runsOf(j))
         waitShown(s(R.string.join_list_moving))
         rule.onNodeWithText(s(R.string.join_close)).performClick()
-        rule.waitUntil(5_000) { pending(j).isEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { pending(j).isEmpty() }
         assertTrue(pending(j).isEmpty())
     }
 
@@ -92,7 +92,7 @@ class JoinCloseTest {
         runBlocking { creator.sync.round(world.c.listId, world.c.hosts) }
         world.clock[0] += 25 * 3600
         show(runsOf(dana.phone))
-        rule.waitUntil(10_000) { opened.isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { opened.isNotEmpty() }
         assertEquals(listOf(world.c.listId), opened)
         assertNotNull(runBlocking { dana.phone.store.read(world.c.listId) })
         assertFalse(pending(dana.phone).containsKey(world.c.listId))

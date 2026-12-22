@@ -50,7 +50,7 @@ class JoinLookPageTest {
     fun aClosedInvitationShowsItsTextWithScanAndCancelAndNoForm() {
         runs.arrive(invite(close = true))
         show()
-        rule.waitUntil(5_000) { shown(s(R.string.join_no_longer)) }
+        rule.waitUntil(UI_WAIT_MS) { shown(s(R.string.join_no_longer)) }
         rule.onNodeWithText(s(R.string.join_scan)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.cancel)).assertIsDisplayed()
         assertTrue(!shown(s(R.string.join_request)))
@@ -62,7 +62,7 @@ class JoinLookPageTest {
         world.relays.relays.values.forEach { it.silent = true }
         runs.arrive(invite(close = false))
         show()
-        rule.waitUntil(5_000) { shown(s(R.string.join_request)) }
+        rule.waitUntil(UI_WAIT_MS) { shown(s(R.string.join_request)) }
         rule.waitForIdle()
         Thread.sleep(JoinRuns.LOOK_DELAY_MS + 300)
         rule.waitForIdle()
@@ -77,7 +77,7 @@ class JoinLookPageTest {
         runs = JoinRuns(Join(member.store, member.keys, member.sync, { world.clock[0] }), world.scope, { world.c.hosts }, { world.clock[0] }, { 0L })
         runs.arrive(invite(close = false))
         show()
-        rule.waitUntil(5_000) { shown(s(R.string.join_already)) }
+        rule.waitUntil(UI_WAIT_MS) { shown(s(R.string.join_already)) }
         assertTrue(!shown(s(R.string.join_request)))
     }
 }

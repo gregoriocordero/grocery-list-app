@@ -37,7 +37,7 @@ class NotInListBannerTest {
     private fun show(l: Lists, id: String, opened: MutableList<Page>) {
         val settings = PhoneSettings(context).also { it.inventoryOn = false }
         rule.setContent { AppTheme { ListPage(id, l, settings, onBack = {}, onNavigate = { opened += it }) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun banner() = context.getString(R.string.list_not_in_list)
@@ -50,7 +50,7 @@ class NotInListBannerTest {
         }
         val opened = mutableListOf<Page>()
         show(l, id, opened)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(banner()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(banner()).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithText(banner()).performClick()
         assertEquals(listOf<Page>(Page.Share(id)), opened)
@@ -73,6 +73,6 @@ class NotInListBannerTest {
         }
         val settings = PhoneSettings(context).also { it.firstStartDone = true }
         rule.setContent { AppTheme { ListsPage(l, settings, onNavigate = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("You are no longer in this list").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("You are no longer in this list").fetchSemanticsNodes().isNotEmpty() }
     }
 }

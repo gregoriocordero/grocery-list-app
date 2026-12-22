@@ -119,11 +119,11 @@ class EveryPageHelpTest {
         rule.setContent { AppTheme { androidx.compose.runtime.key(current) { pages[current].second() } } }
         for (i in pages.indices) {
             current = i
-            rule.waitUntil(5_000) { rule.onAllNodesWithContentDescription("Show help").fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithContentDescription("Show help").fetchSemanticsNodes().isNotEmpty() }
             // The Share page loads its list first: wait for the part that belongs to its state before the tour starts.
             when (pages[i].first) {
-                "Share, first share" -> rule.waitUntil(5_000) { rule.onAllNodesWithText(context.getString(app.grocerylist.R.string.share_start)).fetchSemanticsNodes().isNotEmpty() }
-                "Share, shared" -> rule.waitUntil(5_000) { rule.onAllNodesWithText(context.getString(app.grocerylist.R.string.share_invitation_title)).fetchSemanticsNodes().isNotEmpty() }
+                "Share, first share" -> rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(context.getString(app.grocerylist.R.string.share_start)).fetchSemanticsNodes().isNotEmpty() }
+                "Share, shared" -> rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(context.getString(app.grocerylist.R.string.share_invitation_title)).fetchSemanticsNodes().isNotEmpty() }
             }
             assertEquals("${pages[i].first}: one help button", 1, rule.onAllNodesWithContentDescription("Show help").fetchSemanticsNodes().size)
             // Each stop is shown only when its part is on the page (TourOverlay skips the rest), so walking the whole tour

@@ -1,5 +1,6 @@
 package app.grocerylist
 
+import app.grocerylist.ui.UI_WAIT_MS
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -49,7 +50,7 @@ class LinkAfterRetryTest {
             dbPath.deleteRecursively()
             rule.onNodeWithText(tryAgain).performClick()
             rule.waitForIdle()
-            rule.waitUntil(20_000) { app.joinRuns.arrivals.value >= 1 }
+            rule.waitUntil(UI_WAIT_MS) { app.joinRuns.arrivals.value >= 1 }
             idle(1_000)
             assertEquals(1, app.joinRuns.arrivals.value)
         }

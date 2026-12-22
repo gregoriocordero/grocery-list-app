@@ -52,7 +52,7 @@ class ListPageEmptyTest {
     private fun show(categories: List<String>) {
         val id = runBlocking { (lists.create("Zorblax", categories) as CreateResult.Created).listId }
         rule.setContent { AppTheme { ListPage(id, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("Add category").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("Add category").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 

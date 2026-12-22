@@ -63,10 +63,10 @@ class SizeLimitEditorsTest {
     private fun text() = rule.activity.getString(R.string.refusal_size)
 
     private fun typeAndSave(name: String) {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasSetTextAction())[0].performTextInput(name)
         rule.onNodeWithText("Save").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(text())).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(text())).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(text()).assertIsDisplayed()
     }
 

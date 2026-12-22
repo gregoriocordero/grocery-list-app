@@ -93,7 +93,7 @@ class AppNavArrivalRestoreTest {
         tester.setContent { AppTheme { AppNav(lists, settings, shown.value, moves) } }
         rule.waitForIdle()
         shown.value.arrive(link)
-        rule.waitUntil(timeoutMillis = 5_000) { invitationShown() }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { invitationShown() }
         rule.onNodeWithText(context.getString(R.string.cancel)).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("the Join page is closed again", false, invitationShown())
@@ -119,6 +119,6 @@ class AppNavArrivalRestoreTest {
         shown.value = second
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
-        rule.waitUntil(timeoutMillis = 3_000) { invitationShown() }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { invitationShown() }
     }
 }

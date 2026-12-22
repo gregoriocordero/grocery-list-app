@@ -49,12 +49,12 @@ class UpdateUiTest {
 
     private fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
 
-    private fun waitForToast(text: String) = rule.waitUntil(5_000) {
+    private fun waitForToast(text: String) = rule.waitUntil(UI_WAIT_MS) {
         shadowOf(android.os.Looper.getMainLooper()).idle()
         ShadowToast.getTextOfLatestToast() == text
     }
 
-    private fun waitForText(text: String) = rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForText(text: String) = rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun `the switch is off by default, keeps the setting and makes no request`() {
@@ -62,7 +62,7 @@ class UpdateUiTest {
         val row = rule.onNodeWithText("Check for updates automatically")
         row.performScrollTo().assertIsOff()
         row.performClick().assertIsOn()
-        rule.waitUntil(5_000) { settings.autoUpdateOn }
+        rule.waitUntil(UI_WAIT_MS) { settings.autoUpdateOn }
         assertEquals(0, calls)
     }
 

@@ -60,7 +60,7 @@ class ImportScrollTest {
         var keys: ByteArray? = null
         val store = Lists(ListStore(db), KeyFile(read = { keys }, write = { keys = it }))
         rule.setContent { AppTheme { ImportPage(store, PhoneSettings(context), onBack = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Zone 01").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Zone 01").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         if (withTour) {
             rule.onAllNodesWithText("Show help", useUnmergedTree = true).fetchSemanticsNodes()

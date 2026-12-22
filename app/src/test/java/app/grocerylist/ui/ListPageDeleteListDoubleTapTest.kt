@@ -64,7 +64,7 @@ class ListPageDeleteListDoubleTapTest {
                 AppTheme { ListPage(listId, lists, settings, onBack = { backs++ }, onNavigate = {}) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Add item")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Add item")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

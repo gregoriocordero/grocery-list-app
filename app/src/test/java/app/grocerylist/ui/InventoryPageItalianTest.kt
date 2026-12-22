@@ -56,7 +56,7 @@ class InventoryPageItalianTest {
     }
 
     /** The bottom button is there before the items are read, so wait for the item's own button. */
-    private fun waitForItem() = rule.waitUntil(5_000) {
+    private fun waitForItem() = rule.waitUntil(UI_WAIT_MS) {
         rule.onAllNodesWithContentDescription("Togli uno da Bevanda d'avena").fetchSemanticsNodes().isNotEmpty()
     }
 
@@ -82,7 +82,7 @@ class InventoryPageItalianTest {
         rule.setContent { AppTheme { InventoryPage(listId, lists, onBack = {}) } }
         waitForItem()
         rule.onNodeWithContentDescription("Togli uno da Bevanda d'avena").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Rimettilo nella lista?").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Rimettilo nella lista?").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rimettilo nella lista?").assertIsDisplayed()
         rule.onNodeWithText("Sì").assertIsDisplayed()
         rule.onNodeWithText("No").assertIsDisplayed()

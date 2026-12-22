@@ -51,7 +51,7 @@ class VibrationSwitchTest {
         assertEquals(1, vibrations)
         rule.onNodeWithText("Button vibration").performScrollTo().performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { !settings.tapHapticsOn }
+        rule.waitUntil(UI_WAIT_MS) { !settings.tapHapticsOn }
         val after = vibrations
         rule.onNodeWithText("Template").performScrollTo().performClick()
         rule.waitForIdle()

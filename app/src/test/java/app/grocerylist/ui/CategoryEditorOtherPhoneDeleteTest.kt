@@ -83,7 +83,7 @@ class CategoryEditorOtherPhoneDeleteTest {
                 AppTheme { CategoryEditorPage(listId, categoryId, lists, settings, onBack = { backs++ }) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
@@ -104,7 +104,7 @@ class CategoryEditorOtherPhoneDeleteTest {
         addItemNamed(listId, dairy, "Cheese")
         rule.waitForIdle()
         tapDialog("Delete the items too")
-        rule.waitUntil(5_000) { backs == 1 }
+        rule.waitUntil(UI_WAIT_MS) { backs == 1 }
         val s = read(listId)
         val names = visibleCategories(s).map { s.categories.getValue(it).name.value }
         assertTrue("Dairy must come back with Cheese", names.contains("Dairy"))
@@ -121,7 +121,7 @@ class CategoryEditorOtherPhoneDeleteTest {
         addItemNamed(listId, dairy, "Cheese")
         rule.waitForIdle()
         tapDialog("Delete")
-        rule.waitUntil(5_000) { backs == 1 }
+        rule.waitUntil(UI_WAIT_MS) { backs == 1 }
         val s = read(listId)
         assertEquals(listOf("Cheese"), itemsOf(s, dairy).map { s.items.getValue(it).name.value })
     }

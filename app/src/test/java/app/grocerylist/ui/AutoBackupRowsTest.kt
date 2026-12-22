@@ -74,7 +74,7 @@ class AutoBackupRowsTest {
     }
 
     /** The run is started after the file was read off the main thread: the main looper has to run it. */
-    private fun idleUntil(done: () -> Boolean) = rule.waitUntil(5_000) { shadowOf(Looper.getMainLooper()).idle(); done() }
+    private fun idleUntil(done: () -> Boolean) = rule.waitUntil(UI_WAIT_MS) { shadowOf(Looper.getMainLooper()).idle(); done() }
 
     private fun shown(text: String) = rule.onNodeWithText(text, substring = true).performScrollTo().assertExists()
 

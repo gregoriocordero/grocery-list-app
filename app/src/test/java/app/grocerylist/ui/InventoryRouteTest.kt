@@ -57,7 +57,7 @@ class InventoryRouteTest {
     }
 
     private fun awaitShown(text: String) {
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.grocerylist
 
+import app.grocerylist.ui.UI_WAIT_MS
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -55,7 +56,7 @@ class AppRestartTest {
         rule.onNodeWithText("No lists yet. Tap New list, or import a file.").assertIsDisplayed()
 
         val id = (app.lists.create("Zorblax weekend", listOf("Wibble shelf")) as CreateResult.Created).listId
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Zorblax weekend").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Zorblax weekend").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Zorblax weekend").assertIsDisplayed()
         assertTrue(dbFile.exists())
         assertTrue(keyFile.exists())
@@ -77,7 +78,7 @@ class AppRestartTest {
         PhoneSettings(context).firstStartDone = true
 
         ActivityScenario.launch(MainActivity::class.java)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Frumious stock").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Frumious stock").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Frumious stock").assertIsDisplayed()
         assertEquals(EditResult.Done::class, app.lists.edit(id) { s, me -> renameList(s, me, "Frumious again") }::class)
         assertEquals("Frumious again", requireNotNull(earlier.store.read(id)).name.value)

@@ -125,7 +125,7 @@ class InventoryPageTest {
     /** The page works on other threads: wait until the access check has finished (the Back button shows). */
     private fun awaitPage(rows: Int? = null) {
         val items = rows ?: runBlocking { lists.store.read(listId)?.items?.size ?: 0 }
-        rule.waitUntil(5_000) {
+        rule.waitUntil(UI_WAIT_MS) {
             (rule.onAllNodesWithText("Back to the list").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithText("read-only", substring = true).fetchSemanticsNodes().isNotEmpty()) &&
                 // every item row is on the screen: each row has one plus button
@@ -134,11 +134,11 @@ class InventoryPageTest {
     }
 
     private fun waitFor(text: String) {
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun waitGone(text: String) {
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun minusLabel(name: String) = "Subtract one from $name"
@@ -315,7 +315,7 @@ class InventoryPageTest {
         rule.onNodeWithText("Out").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("42")
         tester.emulateSavedInstanceStateRestore()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("42", rule.onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
@@ -347,7 +347,7 @@ class InventoryPageTest {
         waitFor("Put it back on the list?")
         rule.onNodeWithText("Put it back on the list?").assertIsDisplayed()
         rule.onNodeWithText("No").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Put it back on the list?").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Put it back on the list?").fetchSemanticsNodes().isEmpty() }
         assertEquals(0L, stockOf("Milk"))
         assertFalse(state().items.getValue(milk).toBuy.value)
     }

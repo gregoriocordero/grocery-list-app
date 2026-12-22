@@ -77,7 +77,7 @@ class JoinPageNoRelayTextTest {
         rule.waitForIdle()
         rule.onNodeWithText(context.getString(R.string.join_name)).performTextInput("Ana")
         rule.onNodeWithText(context.getString(R.string.join_request)).performClick()
-        rule.waitUntil(timeoutMillis = 5_000) { joins.results.value[listId] == JoinState.NoRelay }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { joins.results.value[listId] == JoinState.NoRelay }
         rule.waitForIdle()
         val text = context.getString(R.string.join_no_relay)
         assertEquals(1, rule.onAllNodesWithText(text).fetchSemanticsNodes().size)

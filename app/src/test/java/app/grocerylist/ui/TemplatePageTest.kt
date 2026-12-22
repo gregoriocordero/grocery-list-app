@@ -102,7 +102,7 @@ class TemplatePageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("  Milk  ")
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()[4]) == ("Milk") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()[4]) == ("Milk") }
         assertEquals("Milk", settings.template()[4])
         rule.onNodeWithText("Milk").assertIsDisplayed()
     }
@@ -114,7 +114,7 @@ class TemplatePageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("   ")
         rule.onNodeWithText("Save").performClick()
         rule.onNodeWithText("Enter a name.").assertIsDisplayed()
-        rule.waitUntil(5_000) { (settings.template()) == (originals) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals) }
         assertEquals(originals, settings.template())
     }
 
@@ -128,7 +128,7 @@ class TemplatePageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("a".repeat(100))
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()[4]) == ("a".repeat(100)) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()[4]) == ("a".repeat(100)) }
         assertEquals("a".repeat(100), settings.template()[4])
     }
 
@@ -140,7 +140,7 @@ class TemplatePageTest {
         rule.onNodeWithText("Delete this category?").assertIsDisplayed()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals) }
         assertEquals(originals, settings.template())
     }
 
@@ -151,7 +151,7 @@ class TemplatePageTest {
         rule.onNodeWithText("Delete").performClick()
         rule.onNodeWithText("Delete").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals - "Dairy") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals - "Dairy") }
         assertEquals(originals - "Dairy", settings.template())
     }
 
@@ -162,7 +162,7 @@ class TemplatePageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("Pet food")
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals + "Pet food") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals + "Pet food") }
         assertEquals(originals + "Pet food", settings.template())
     }
 
@@ -173,7 +173,7 @@ class TemplatePageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("Dairy")
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals + "Dairy") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals + "Dairy") }
         assertEquals(originals + "Dairy", settings.template())
         rule.onAllNodes(hasText("Dairy")).onFirst().assertIsDisplayed()
     }
@@ -194,7 +194,7 @@ class TemplatePageTest {
         reorderOn()
         actionOf("Toiletries", "Move down").action()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()[0]) == ("Frozen food") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()[0]) == ("Frozen food") }
         assertEquals("Frozen food", settings.template()[0])
         assertEquals("Toiletries", settings.template()[1])
     }
@@ -218,7 +218,7 @@ class TemplatePageTest {
         val action = actionOf("Dairy", "Move up")
         rule.runOnIdle { action.action() }
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()[3]) == ("Dairy") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()[3]) == ("Dairy") }
         assertEquals("Dairy", settings.template()[3])
         assertEquals("Canned food and condiments", settings.template()[4])
     }
@@ -256,7 +256,7 @@ class TemplatePageTest {
         rule.onNodeWithText("Reset to the 12 original names").performClick()
         rule.onNodeWithText("Keep my categories").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals + "Pet food") }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals + "Pet food") }
         assertEquals(originals + "Pet food", settings.template())
     }
 
@@ -267,7 +267,7 @@ class TemplatePageTest {
         rule.onNodeWithText("Reset to the 12 original names").performClick()
         rule.onNodeWithText("Remove my categories").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (originals) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (originals) }
         assertEquals(originals, settings.template())
     }
 
@@ -278,7 +278,7 @@ class TemplatePageTest {
         rule.onNodeWithText("Reset to the 12 original names").performClick()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (listOf("Pet food")) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (listOf("Pet food")) }
         assertEquals(listOf("Pet food"), settings.template())
     }
 
@@ -378,7 +378,7 @@ class TemplatePageItalianTest {
         rule.onNodeWithText("Reimposta i 12 nomi originali").performClick()
         rule.onNodeWithText("Togli le mie categorie").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()) == (italianNames(context)) }
+        rule.waitUntil(UI_WAIT_MS) { (settings.template()) == (italianNames(context)) }
         assertEquals(italianNames(context), settings.template())
         settings.resetTemplate()
     }

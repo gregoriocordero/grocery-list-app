@@ -65,7 +65,7 @@ class InventoryOffListTest {
     @Test
     fun `with inventory off a tick asks no quantity, only moves the item off the list, and keeps the stock`() {
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Bought: Oat drink").performClick()
         rule.onAllNodesWithText("How many did you buy?").assertCountEquals(0)
         rule.waitDb { !runBlocking { lists.store.read(listId)!! }.items.getValue(milk()).toBuy.value }
@@ -77,7 +77,7 @@ class InventoryOffListTest {
     @Test
     fun `with inventory off the buy number still shows on the List page`() {
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Buy 2").assertIsDisplayed()
     }
 }

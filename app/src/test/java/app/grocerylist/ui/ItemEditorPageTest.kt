@@ -101,17 +101,17 @@ class ItemEditorPageTest {
 
     /** The page has read its list: its "Name" label is on screen. The read happens on a background thread. */
     private fun awaitReady() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
     private fun awaitText(text: String) {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(text).assertIsDisplayed()
     }
 
     private fun awaitBacks(n: Int) {
-        rule.waitUntil(5_000) { backs >= n }
+        rule.waitUntil(UI_WAIT_MS) { backs >= n }
         rule.waitForIdle()
     }
 
@@ -193,7 +193,7 @@ class ItemEditorPageTest {
         save()
         awaitBacks(1)
         assertNull(read(listId).items.getValue(id).count)
-        rule.waitUntil(5_000) { (read(listId).items.getValue(id).name.value) == ("Plumbo") }
+        rule.waitUntil(UI_WAIT_MS) { (read(listId).items.getValue(id).name.value) == ("Plumbo") }
         assertEquals("Plumbo", read(listId).items.getValue(id).name.value)
     }
 
@@ -218,7 +218,7 @@ class ItemEditorPageTest {
         awaitText("This item is no longer on this list.")
         rule.onAllNodes(hasText("OK")).onLast().performClick()
         awaitBacks(1)
-        rule.waitUntil(5_000) { (read(listId).items.isEmpty()) }
+        rule.waitUntil(UI_WAIT_MS) { (read(listId).items.isEmpty()) }
         assertTrue(read(listId).items.isEmpty())
     }
 
@@ -291,7 +291,7 @@ class ItemEditorPageTest {
         typeInto(0, "Zorvik")
         save()
         awaitBacks(1)
-        rule.waitUntil(5_000) { read(listId).items.isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { read(listId).items.isNotEmpty() }
         val s = read(listId)
         val bakery = s.categories.entries.single { it.value.name.value == "Bakery" }.key
         assertEquals(bakery, s.items.values.single().categoryId.value)
@@ -305,7 +305,7 @@ class ItemEditorPageTest {
         rule.onNodeWithText("Save").performClick()
         rule.onNodeWithText("Save").performClick()
         awaitBacks(1)
-        rule.waitUntil(5_000) { (read(listId).items.size) == (1) }
+        rule.waitUntil(UI_WAIT_MS) { (read(listId).items.size) == (1) }
         assertEquals(1, read(listId).items.size)
     }
 
@@ -319,7 +319,7 @@ class ItemEditorPageTest {
         rule.onNodeWithText("It is removed from this list.").assertIsDisplayed()
         rule.onAllNodes(hasText("Cancel")).onLast().performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { (read(listId).items.size) == (1) }
+        rule.waitUntil(UI_WAIT_MS) { (read(listId).items.size) == (1) }
         assertEquals(1, read(listId).items.size)
     }
 

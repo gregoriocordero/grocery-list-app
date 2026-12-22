@@ -100,7 +100,7 @@ class ImportPageTest {
         showPage()
         rule.onNodeWithText("Create all lists").performClick()
         rule.onNodeWithText("Create all lists").performClick()
-        rule.waitUntil(5_000) { listCount() >= 2 }
+        rule.waitUntil(UI_WAIT_MS) { listCount() >= 2 }
         rule.waitForIdle()
         assertEquals(2, listCount())
     }
@@ -111,7 +111,7 @@ class ImportPageTest {
         showPage()
         rule.onNodeWithText("File: weekend.json").assertExists()
         rule.onNodeWithText("Create list").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         assertEquals(listOf("Weekend"), listNames())
         assertEquals(null, PendingImport(context).load())
     }
@@ -121,7 +121,7 @@ class ImportPageTest {
         keep("names.json", ListFile.Template(listOf("Fruit", "Bread")))
         showPage()
         rule.onNodeWithText("Replace template").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         assertEquals(listOf("Fruit", "Bread"), settings.template())
         assertEquals(0, listCount())
     }
@@ -135,7 +135,7 @@ class ImportPageTest {
         rule.onNodeWithText("Trip").assertExists()
         rule.onNodeWithText("Also replace the template").assertIsOff()
         rule.onNodeWithText("Create all lists").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         assertEquals(listOf("Trip", "Weekend"), listNames())
         assertEquals(listOf("Keep me"), settings.template())
     }
@@ -146,7 +146,7 @@ class ImportPageTest {
         showPage()
         rule.onNodeWithText("Also replace the template").performClick()
         rule.onNodeWithText("Create all lists").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         assertEquals(listOf("Dairy"), settings.template())
         assertEquals(2, listCount())
     }
@@ -167,7 +167,7 @@ class ImportPageTest {
         keep("backup.json", backup)
         showPage()
         rule.awaitNode(androidx.compose.ui.test.hasText("Cancel")).performScrollTo().performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         assertEquals(0, listCount())
         assertEquals(listOf("Keep me"), settings.template())
         assertEquals(null, PendingImport(context).load())
@@ -183,7 +183,7 @@ class ImportPageTest {
         rule.onNodeWithText("File: backup.json").assertExists()
         rule.onNodeWithText("Create all lists").performClick()
         rule.onNodeWithText("Create all lists").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         rule.waitForIdle()
         assertEquals(2, listCount())
         assertEquals(listOf("Dairy"), settings.template())
@@ -195,7 +195,7 @@ class ImportPageTest {
         val tester = StateRestorationTester(rule)
         tester.setContent(pageContent())
         rule.onNodeWithText("Create all lists").performClick()
-        rule.waitUntil(5_000) { backed }
+        rule.waitUntil(UI_WAIT_MS) { backed }
         // the new process: the file is gone, the page has nothing to apply
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()

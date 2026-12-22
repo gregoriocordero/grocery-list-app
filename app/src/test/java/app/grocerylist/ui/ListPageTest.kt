@@ -106,7 +106,7 @@ class ListPageTest {
 
     /** Page work runs on other threads: wait until the access check has finished (the Add item button shows). */
     private fun awaitPage() {
-        rule.waitUntil(5_000) {
+        rule.waitUntil(UI_WAIT_MS) {
             rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithText("read-only", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -252,7 +252,7 @@ class ListPageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("7")
         tester.emulateSavedInstanceStateRestore()
         // The list loads again from the database after the restore: wait for the dialog.
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("How many did you buy?").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("How many did you buy?").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("7", fieldText())
     }
@@ -271,7 +271,7 @@ class ListPageTest {
         seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")))
         showPage()
         rule.onNodeWithText("Milk").performClick()
-        rule.waitUntil(5_000) { (opened) == (listOf(Page.ItemEditor(listId, idOf("Milk")))) }
+        rule.waitUntil(UI_WAIT_MS) { (opened) == (listOf(Page.ItemEditor(listId, idOf("Milk")))) }
         assertEquals(listOf(Page.ItemEditor(listId, idOf("Milk"))), opened)
     }
 
@@ -280,7 +280,7 @@ class ListPageTest {
         seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")))
         showPage()
         rule.onNodeWithText("Dairy").performClick()
-        rule.waitUntil(5_000) { (opened) == (listOf(Page.CategoryEditor(listId, visibleCategories(state()).single()))) }
+        rule.waitUntil(UI_WAIT_MS) { (opened) == (listOf(Page.CategoryEditor(listId, visibleCategories(state()).single()))) }
         assertEquals(listOf(Page.CategoryEditor(listId, visibleCategories(state()).single())), opened)
     }
 
@@ -339,7 +339,7 @@ class ListPageTest {
         rule.onNodeWithText("Milk").assertIsDisplayed()
         val milk = idOf("Milk")
         runBlocking { lists.edit(listId) { s, key -> deleteItem(s, key, milk) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Milk").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Milk").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("Milk").assertIsNotDisplayed()
         rule.onNodeWithText("Cheese").assertIsDisplayed()
     }
@@ -367,7 +367,7 @@ class ListPageTest {
         rule.waitDb { visibleOrder() == listOf("Tea", "Milk") }
         rule.onNodeWithText("Done").performClick()
         rule.onNodeWithText("Tea").performClick()
-        rule.waitUntil(5_000) { (opened.last()) == (Page.ItemEditor(listId, idOf("Tea"))) }
+        rule.waitUntil(UI_WAIT_MS) { (opened.last()) == (Page.ItemEditor(listId, idOf("Tea"))) }
         assertEquals(Page.ItemEditor(listId, idOf("Tea")), opened.last())
     }
 
@@ -393,7 +393,7 @@ class ListPageTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("Party")
         tester.emulateSavedInstanceStateRestore()
         // The list loads again from the database after the restore: wait for the dialog's text.
-        rule.waitUntil(5_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Party", fieldText())
     }
 

@@ -74,7 +74,7 @@ class ItemEditorSaveFieldsTest {
                 AppTheme { ItemEditorPage(listId, itemId, lists, settings, onBack = { backs++ }) }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
@@ -87,7 +87,7 @@ class ItemEditorSaveFieldsTest {
 
     private fun save() {
         rule.onNodeWithText("Save").performClick()
-        rule.waitUntil(5_000) { backs >= 1 }
+        rule.waitUntil(UI_WAIT_MS) { backs >= 1 }
         rule.waitForIdle()
     }
 
@@ -114,7 +114,7 @@ class ItemEditorSaveFieldsTest {
         rule.onNode(isToggleable()).performClick()
         rule.waitForIdle()
         save()
-        rule.waitUntil(5_000) { (read().items.getValue(id).toBuy.value) == (false) }
+        rule.waitUntil(UI_WAIT_MS) { (read().items.getValue(id).toBuy.value) == (false) }
         assertEquals(false, read().items.getValue(id).toBuy.value)
     }
 }

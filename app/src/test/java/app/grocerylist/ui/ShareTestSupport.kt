@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,10 +18,11 @@ fun ComposeContentTestRule.button(text: String): SemanticsNodeInteraction = awai
 fun ComposeContentTestRule.shown(text: String, substring: Boolean = false): SemanticsNodeInteraction {
     // The page reads its list on a background thread: under load the first frame comes late.
     waitUntil(UI_WAIT_MS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
-    val node = onNode(hasText(text, substring = substring))
+    // A fresh lookup each time: an interaction keeps the node it found, and the page may have replaced it since.
+    fun node() = onNode(hasText(text, substring = substring))
     // Parts above that arrive later (members, relays, requests) push the text out of view again: scroll until it stays.
-    waitUntil(UI_WAIT_MS) { node.performScrollTo(); node.isDisplayed() }
-    return node.also { it.assertIsDisplayed() }
+    waitUntil(UI_WAIT_MS) { runCatching { node().performScrollTo(); node().assertIsDisplayed() }.isSuccess }
+    return node() // asserted above; a second look can come after the next part has pushed it away
 }
 
 fun ComposeContentTestRule.field(label: String): SemanticsNodeInteraction = awaitNode(hasSetTextAction() and hasText(label))

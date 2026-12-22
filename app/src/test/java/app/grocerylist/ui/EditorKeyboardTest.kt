@@ -73,7 +73,7 @@ class EditorKeyboardTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { AppTheme { page() } }
         }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot.bottom
         keyboardUp()
