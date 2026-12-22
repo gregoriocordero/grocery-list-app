@@ -22,6 +22,11 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
         get() = prefs.getBoolean(KEY_INVENTORY, true)
         set(value) = prefs.edit { putBoolean(KEY_INVENTORY, value) }
 
+    var autoUpdateOn: Boolean
+        // Off by default; a damaged value counts as off, so it never causes a request.
+        get() = runCatching { prefs.getBoolean(KEY_AUTO_UPDATE, false) }.getOrDefault(false)
+        set(value) = prefs.edit { putBoolean(KEY_AUTO_UPDATE, value) }
+
     var firstStartDone: Boolean
         get() = prefs.getBoolean(KEY_FIRST_START, false)
         set(value) = prefs.edit { putBoolean(KEY_FIRST_START, value) }
@@ -40,6 +45,11 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
     suspend fun setInventoryOn(value: Boolean): Boolean {
         val old = prefs.contains(KEY_INVENTORY).let { has -> if (has) prefs.getBoolean(KEY_INVENTORY, true) else null }
         return write({ putBoolean(KEY_INVENTORY, value) }, { if (old == null) remove(KEY_INVENTORY) else putBoolean(KEY_INVENTORY, old) })
+    }
+
+    suspend fun setAutoUpdateOn(value: Boolean): Boolean {
+        val old = autoUpdateOn
+        return write({ putBoolean(KEY_AUTO_UPDATE, value) }, { putBoolean(KEY_AUTO_UPDATE, old) })
     }
 
     suspend fun setFirstStartDone(value: Boolean): Boolean = write({ putBoolean(KEY_FIRST_START, value) }, { remove(KEY_FIRST_START) })
@@ -82,5 +92,6 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
         const val KEY_INVENTORY = "inventory_on"
         const val KEY_FIRST_START = "first_start_done"
         const val KEY_TEMPLATE = "template"
+        const val KEY_AUTO_UPDATE = "update_check"
     }
 }

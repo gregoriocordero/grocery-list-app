@@ -62,7 +62,7 @@ class ImportPageTest {
     fun tearDown() {
         PendingImport(context).clear()
         dir.deleteRecursively()
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private val backup = ListFile.Backup(

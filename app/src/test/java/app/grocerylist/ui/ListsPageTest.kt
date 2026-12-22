@@ -54,7 +54,7 @@ class ListsPageTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun seed(vararg names: String) = runBlocking {

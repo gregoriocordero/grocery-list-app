@@ -60,7 +60,7 @@ class ListPageBoughtCountTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun read(): ListState = runBlocking { lists.store.read(listId)!! }

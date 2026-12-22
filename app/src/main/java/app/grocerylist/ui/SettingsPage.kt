@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import app.grocerylist.GroceryApp
 import app.grocerylist.R
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.ui.components.ConfirmDialog
@@ -42,6 +43,7 @@ import app.grocerylist.ui.tour.TourOverlay
 import app.grocerylist.ui.tour.TourStop
 import app.grocerylist.ui.tour.rememberTour
 import app.grocerylist.ui.tour.tourStop
+import app.grocerylist.update.UpdateChecker
 
 /**
  * The Settings page (2.10). Phase 7 adds the relay list, Move to a new phone and Receive my lists in the
@@ -54,10 +56,12 @@ fun SettingsPage(
     onNavigate: (Page) -> Unit,
     onShowTour: () -> Unit,
     onBackup: () -> Unit = {},
+    updates: Updates = (LocalContext.current.applicationContext as GroceryApp).updates,
 ) {
     val context = LocalContext.current
     val tour = rememberTour()
     var inventory by rememberSaveable { mutableStateOf(settings.inventoryOn) }
+    var autoUpdate by rememberSaveable { mutableStateOf(settings.autoUpdateOn) }
     var licences by rememberSaveable { mutableStateOf(false) }
     var backupAsking by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -131,6 +135,33 @@ fun SettingsPage(
                         )
                         SectionHeader(stringResource(R.string.settings_head_about))
                         ListRow(label = stringResource(R.string.settings_version), supporting = version)
+                        Column(Modifier.tourStop(tour, "update")) {
+                            ListRow(
+                                label = stringResource(R.string.update_check),
+                                supporting = if (updates.checking) stringResource(R.string.update_checking) else null,
+                                onClick = updates::checkNow,
+                            )
+                            SwitchRow(
+                                label = stringResource(R.string.update_auto_title),
+                                supporting = stringResource(R.string.update_auto_supporting),
+                                checked = autoUpdate,
+                                onChange = { on ->
+                                    autoUpdate = on
+                                    writes.launch {
+                                        if (!settings.setAutoUpdateOn(on)) {
+                                            autoUpdate = settings.autoUpdateOn
+                                            problem = R.string.save_failed_setting
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        ListRow(
+                            label = stringResource(R.string.update_releases),
+                            supporting = UpdateChecker.RELEASES_PAGE.removePrefix("https://"),
+                            chevron = true,
+                            onClick = { openInBrowser(context, UpdateChecker.RELEASES_PAGE) },
+                        )
                         ListRow(
                             label = stringResource(R.string.settings_licences),
                             chevron = true,
@@ -252,6 +283,7 @@ private val SETTINGS_TOUR = listOf(
     TourStop("restore", R.string.tour_settings_restore_title, R.string.tour_settings_restore),
     TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
     TourStop("language", R.string.tour_settings_language_title, R.string.tour_settings_language),
+    TourStop("update", R.string.tour_settings_update_title, R.string.tour_settings_update),
     TourStop("licences", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
     TourStop("privacy", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy),
 )

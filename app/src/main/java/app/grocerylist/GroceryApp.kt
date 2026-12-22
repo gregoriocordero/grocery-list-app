@@ -29,6 +29,8 @@ class GroceryApp : Application() {
         }
     val settings: PhoneSettings by lazy { PhoneSettings(this) }
 
+    val updates by lazy { app.grocerylist.ui.Updates(this, writes) }
+
     override fun onCreate() {
         super.onCreate()
         // Export files older than a day are of no use any more: nothing should stay in the cache.

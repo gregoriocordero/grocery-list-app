@@ -56,7 +56,7 @@ class EditorKeyboardTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun keyboardUp() {

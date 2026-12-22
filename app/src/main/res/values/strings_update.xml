@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Update available</string>
+    <string name="update_text">Version %1$s is available. You have %2$s.</string>
+    <string name="update_data_note">Your data stays on the phone. The update keeps it.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_latest">You have the latest version</string>
+    <string name="update_failed">Could not check for updates. Check your connection.</string>
+    <string name="update_auto_title">Check for updates automatically</string>
+    <string name="update_auto_supporting">Once a day, when the app opens</string>
+    <string name="update_releases">Releases</string>
+    <string name="update_no_browser">No browser on this phone can open the page.</string>
+    <string name="update_reminder_title">Check for updates?</string>
+    <string name="update_reminder_text">A week has passed. This app checks for updates only when you ask it to.</string>
+    <string name="update_reminder_check">Check now</string>
+    <string name="tour_settings_update_title">Updates</string>
+    <string name="tour_settings_update">Check for updates looks on GitHub for a newer version. With the switch on, the app checks once a day, when you open it. It is off until you turn it on.</string>
+</resources>

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import android.widget.Toast
 import app.grocerylist.R
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleStartEffect
+import app.grocerylist.GroceryApp
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -136,6 +138,12 @@ fun AppNav(lists: Lists, settings: PhoneSettings) {
         while (nav.canGoBack) back()
         tourOnLists = true
     }
+    val updates = (backupContext.applicationContext as GroceryApp).updates
+    LifecycleStartEffect(Unit) {
+        updates.start(settings.autoUpdateOn, tour = !settings.firstStartDone)
+        onStopOrDispose { }
+    }
+    UpdateDialogs(updates)
     Box(Modifier.fillMaxSize().background(appColors().background)) {
         val entry = nav.currentEntry
         holder.SaveableStateProvider(entry.key) {

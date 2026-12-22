@@ -54,7 +54,7 @@ class ListPageDeleteListDoubleTapTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun showPage() {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Aggiornamento disponibile</string>
+    <string name="update_text">È disponibile la versione %1$s. Hai la versione %2$s.</string>
+    <string name="update_data_note">I tuoi dati restano sul telefono: l\'aggiornamento li conserva.</string>
+    <string name="update_download">Scarica</string>
+    <string name="update_later">Più tardi</string>
+    <string name="update_check">Controlla aggiornamenti</string>
+    <string name="update_checking">Controllo in corso…</string>
+    <string name="update_latest">Hai già l\'ultima versione</string>
+    <string name="update_failed">Impossibile controllare gli aggiornamenti. Controlla la connessione.</string>
+    <string name="update_auto_title">Controlla gli aggiornamenti automaticamente</string>
+    <string name="update_auto_supporting">Una volta al giorno, all\'apertura dell\'app</string>
+    <string name="update_releases">Versioni</string>
+    <string name="update_no_browser">Nessun browser su questo telefono può aprire la pagina.</string>
+    <string name="update_reminder_title">Controllare gli aggiornamenti?</string>
+    <string name="update_reminder_text">È passata una settimana. Questa app controlla gli aggiornamenti solo quando glielo chiedi tu.</string>
+    <string name="update_reminder_check">Controlla ora</string>
+    <string name="tour_settings_update_title">Aggiornamenti</string>
+    <string name="tour_settings_update">Controlla aggiornamenti cerca su GitHub una versione più recente. Con l\'interruttore acceso, l\'app controlla una volta al giorno, quando la apri. È spento finché non lo attivi.</string>
+</resources>

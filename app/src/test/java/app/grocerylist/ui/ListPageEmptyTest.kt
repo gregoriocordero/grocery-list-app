@@ -46,7 +46,7 @@ class ListPageEmptyTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun show(categories: List<String>) {

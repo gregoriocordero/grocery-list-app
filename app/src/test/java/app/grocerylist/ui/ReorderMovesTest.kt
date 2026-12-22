@@ -65,7 +65,7 @@ class ReorderMovesTest {
     @After
     fun tearDown() {
         settings.resetTemplate()
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun seed(categories: List<String>, items: Map<String, List<String>>) = runBlocking {

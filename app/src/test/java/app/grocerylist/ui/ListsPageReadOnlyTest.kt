@@ -46,7 +46,7 @@ class ListsPageReadOnlyTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun showPage() {

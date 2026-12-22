@@ -70,7 +70,7 @@ class ItemEditorPageTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     /** A list with the given categories; returns its id. */

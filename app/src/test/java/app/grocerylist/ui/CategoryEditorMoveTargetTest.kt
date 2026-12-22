@@ -56,7 +56,7 @@ class CategoryEditorMoveTargetTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun read(listId: String): ListState = runBlocking { lists.store.read(listId)!! }

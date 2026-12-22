@@ -96,8 +96,9 @@ class SettingsPageTest {
         showPage()
         rule.onNodeWithText("Privacy").performScrollTo()
         rule.onNodeWithText(
-            "No account, no ads, no analytics, no crash reporter and no update check. " +
-                "The app asks you for no permissions and has no internet access. Your lists stay on this phone. " +
+            "No account, no ads, no analytics and no crash reporter. The app has one permission, internet, used only to check for updates: " +
+                "when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, " +
+                "which sees your internet address and that the app is looking for a new version. Your lists stay on this phone. " +
                 "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
                 "Android's own backup and phone transfer skip the app's data.",
         ).performScrollTo().assertIsDisplayed()
@@ -178,9 +179,9 @@ class SettingsPageTest {
     fun `the tour shows every stop whose part is on screen`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 9").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 10").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 9").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 10").assertIsDisplayed()
     }
 }
 

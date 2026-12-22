@@ -50,7 +50,7 @@ class ImportScrollTest {
     fun tearDown() {
         PendingImport(context).clear()
         dir.deleteRecursively()
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun swipeAt(fraction: Float, withTour: Boolean = false) {

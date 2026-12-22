@@ -2,6 +2,7 @@ package app.grocerylist.ui
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -54,10 +55,15 @@ class InventoryPageItalianTest {
         }
     }
 
+    /** The bottom button is there before the items are read, so wait for the item's own button. */
+    private fun waitForItem() = rule.waitUntil(5_000) {
+        rule.onAllNodesWithContentDescription("Togli uno da Bevanda d'avena").fetchSemanticsNodes().isNotEmpty()
+    }
+
     @Test
     fun `the page shows its Italian texts, and an item at 0 says Esaurito`() {
         rule.setContent { AppTheme { InventoryPage(listId, lists, onBack = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Torna alla lista").fetchSemanticsNodes().isNotEmpty() }
+        waitForItem()
         rule.onNodeWithText("Inventario").assertIsDisplayed()
         rule.onNodeWithText("Esaurito").assertIsDisplayed()
         rule.onNodeWithText("Torna alla lista").assertIsDisplayed()
@@ -74,7 +80,7 @@ class InventoryPageItalianTest {
             lists.edit(listId) { s, key -> app.grocerylist.shared.tick(s, key, id, true, 0) }
         }
         rule.setContent { AppTheme { InventoryPage(listId, lists, onBack = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Torna alla lista").fetchSemanticsNodes().isNotEmpty() }
+        waitForItem()
         rule.onNodeWithContentDescription("Togli uno da Bevanda d'avena").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Rimettilo nella lista?").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rimettilo nella lista?").assertIsDisplayed()

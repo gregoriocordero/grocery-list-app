@@ -68,7 +68,7 @@ class CategoryEditorPageTest {
 
     @After
     fun tearDown() {
-        db.close()
+        rule.closeAfterPage(db)
     }
 
     private fun newList(vararg categories: String): String = runBlocking {
