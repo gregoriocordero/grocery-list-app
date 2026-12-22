@@ -61,6 +61,14 @@ class MoveTools(
     /** The move code typed on the new phone so far. Kept here, in memory, so a rotation keeps it; never saved to disk or to a page's saved state. */
     val typedCode = MutableStateFlow("")
 
+    /** A Move page was left for good (not rebuilt): what was on it does not come back when it is opened again. */
+    fun leftOld() { outGate.message.value = null }
+
+    fun leftNew() {
+        inGate.message.value = null
+        typedCode.value = ""
+    }
+
     /**
      * Runs [work] in the app's scope. [work] returns the string resource of its result, or null for none. Starts nothing
      * and returns false while [gate] is busy, so a second tap does nothing.

@@ -45,6 +45,8 @@
     <string name="tour_join_invitation">This is an invitation to a shared list. The list name stays hidden until a member approves you.</string>
     <string name="tour_join_code_title">List code</string>
     <string name="tour_join_code">The list code tells the members which list you asked for. It is not a password.</string>
+    <string name="tour_join_owncode_title">Your code</string>
+    <string name="tour_join_owncode">This code goes with your request. Give it to the member who approves you: they scan it, paste it or type it, and can then approve your request.</string>
     <string name="tour_join_expiry_title">Valid until</string>
     <string name="tour_join_expiry">After this time the invitation stops working. Ask a member for a new one.</string>
     <string name="tour_join_name_title">Your name</string>

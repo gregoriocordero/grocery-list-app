@@ -324,7 +324,7 @@ private val WAITING_TOUR = listOf(
     TourStop("help", R.string.tour_join_help_title, R.string.tour_join_help),
     TourStop("wait", R.string.tour_join_wait_title, R.string.tour_join_wait),
     TourStop("why", R.string.tour_join_why_title, R.string.tour_join_why),
-    TourStop("code", R.string.tour_join_code_title, R.string.tour_join_code),
+    TourStop("code", R.string.tour_join_owncode_title, R.string.tour_join_owncode),
     TourStop("expiry", R.string.tour_join_expiry_title, R.string.tour_join_expiry),
     TourStop("sendcode", R.string.tour_join_send_title, R.string.tour_join_send),
     TourStop("showqr", R.string.tour_join_qr_title, R.string.tour_join_qr),

@@ -59,6 +59,14 @@ class JoinRuns(
         arrivalWaits.value = false
     }
 
+    /** The list [listId] is being opened: an invitation to it that is still on screen has done its work. */
+    fun forget(listId: String) {
+        if (listIdOf(incomingText.value) != listId) return
+        incomingText.value = null
+        looked = null
+        resultMap.update { it - listId }
+    }
+
     /** Typed or pasted text. The page does not change. */
     fun draft(text: String?) {
         incomingText.value = text

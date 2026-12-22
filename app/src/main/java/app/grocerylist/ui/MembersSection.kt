@@ -78,6 +78,7 @@ internal fun MembersSection(
         return
     }
     val names = members.rows.associate { it.key to displayName(it) }
+    val creatorMark = stringResource(R.string.share_creator_mark)
     Text(pluralStringResource(R.plurals.share_members_count, members.rows.size, members.rows.size, members.limit), modifier = Modifier.tourStop(tour, "members"))
     val notSwitched = members.rows.count { it.notSwitched }
     if (isCreator && notSwitched > 0) {
@@ -92,7 +93,7 @@ internal fun MembersSection(
         Column(Modifier.fillMaxWidth().padding(top = 12.dp).then(if (i == 0) Modifier.tourStop(tour, "memberrow") else Modifier)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(names.getValue(m.key), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
-                if (m.creator) Text(stringResource(R.string.share_creator_mark), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp))
+                if (m.creator && names.getValue(m.key) != creatorMark) Text(creatorMark, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp))
                 if (me) Text(stringResource(R.string.share_you_mark), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 8.dp))
             }
             Text(stringResource(R.string.share_key_code, memberCode(m.key)), style = MaterialTheme.typography.bodySmall, color = appColors().textSecondary)

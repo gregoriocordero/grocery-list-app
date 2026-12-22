@@ -107,6 +107,18 @@ class SharePageTourTest {
     }
 
     @Test
+    fun `without an open invitation no stop speaks of a date that is not there`() {
+        val tools = world.tools(world.c.creatorPhone)
+        rule.setContent { AppTheme { SharePage(world.c.listId, tools, onBack = {}) } }
+        rule.waitDb { rule.count(s(R.string.share_no_invitation)) > 0 && rule.count(s(R.string.share_members_title)) > 0 }
+        rule.awaitNode(androidx.compose.ui.test.hasContentDescription(s(R.string.help_open))).performScrollTo().performClick()
+        rule.awaitNode(hasText(s(R.string.tour_next)) and hasAnyAncestor(hasTestTag("tour-card"))).performClick()
+        rule.waitForIdle()
+        assertEquals(0, rule.count(s(R.string.tour_share_expiry_title)))
+        rule.onNode(hasText(s(R.string.tour_share_single_title)) and hasAnyAncestor(hasTestTag("tour-card"))).assertExists()
+    }
+
+    @Test
     fun `a read-only copy has the Delete this copy stop`() {
         runBlocking { world.tools(world.c.phones[1]).leave.leave(world.c.listId) }
         val tools = world.tools(world.c.phones[1])

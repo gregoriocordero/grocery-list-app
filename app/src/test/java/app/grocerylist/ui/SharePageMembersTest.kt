@@ -1,5 +1,7 @@
 package app.grocerylist.ui
 
+import app.grocerylist.sync.createLocalList
+import app.grocerylist.sync.freshPhone
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -186,6 +188,17 @@ class SharePageMembersTest {
         assertFalse(listId in (p.keys.load() as KeyFile.Load.Ok).data.lists)
         rule.waitDb { rule.count(s(R.string.readonly_left)) > 0 }
         rule.shown(s(R.string.share_delete_copy))
+    }
+
+    @Test
+    fun `a creator without a name is called Creator once`() {
+        val p = world.c.freshPhone(tmp.newFolder("unnamed"), world.relays, 95)
+        val id = p.createLocalList("Weekend shop", world.c.rnd)
+        val tools = world.tools(p)
+        tools.shareList(id, "")
+        rule.setContent { AppTheme { SharePage(id, tools, onBack = {}) } }
+        rule.waitDb { rule.count(s(R.string.share_you_mark)) > 0 }
+        assertEquals(1, rule.count(s(R.string.share_creator_unnamed)))
     }
 
     @Test

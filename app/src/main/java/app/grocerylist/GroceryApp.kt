@@ -15,6 +15,7 @@ import app.grocerylist.messages.KeyFile
 import app.grocerylist.relay.RelayClient
 import app.grocerylist.sync.Join
 import app.grocerylist.ui.JoinRuns
+import app.grocerylist.ui.MoveTools
 import app.grocerylist.sync.MoveIn
 import app.grocerylist.sync.MoveOut
 import app.grocerylist.sync.NetRelays
@@ -71,6 +72,8 @@ class GroceryApp : Application(), Configuration.Provider {
             { settings.relays() }, ::inApp, ::sharingChanged, clock,
         )
     }
+    /** The two Move pages' objects: one per process, so a rebuilt activity finds the code, the typed text and the messages again. */
+    val moveTools: MoveTools by lazy { MoveTools(moveOut, moveIn, keys, ::inApp) }
     private val scheduler by lazy {
         SyncScheduler(appScope, { System.currentTimeMillis() }, { sharedLists(store, keys, settings.relays()) }) { id, relays ->
             // An open move confirmation goes on first; one key file read when nothing is open.

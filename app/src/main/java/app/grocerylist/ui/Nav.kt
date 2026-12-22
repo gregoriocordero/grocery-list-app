@@ -136,9 +136,19 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
     val backup: () -> Unit = {
         backupScope.launch { if (!exportBackup(backupContext, lists, settings)) Toast.makeText(backupContext, R.string.export_failed, Toast.LENGTH_LONG).show() }
     }
-    val back: () -> Unit = { nav.back()?.let { holder.removeState(it.key) } }
+    val back: () -> Unit = {
+        nav.back()?.let {
+            holder.removeState(it.key)
+            if (it.page == Page.MoveOld) moves.leftOld()
+            if (it.page == Page.MoveNew) moves.leftNew()
+        }
+    }
     BackHandler(enabled = nav.canGoBack, onBack = back)
-    val open: (Page) -> Unit = { nav.open(it) }
+    val open: (Page) -> Unit = {
+        // An invitation whose list is opened is used up: the Join page shows its paste field again.
+        if (it is Page.List) joins.forget(it.listId)
+        nav.open(it)
+    }
     // "Show the tour" in Settings: back to the Lists page, which starts its tour once.
     var tourOnLists by rememberSaveable { mutableStateOf(false) }
     val showTour: () -> Unit = {
@@ -177,7 +187,7 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
                 is Page.Join -> JoinPage(page.listId, joins, onBack = back, onOpenList = { back(); open(Page.List(it)) })
                 Page.MoveOld -> MoveOutPage(lists, settings, moves, onBack = back, onBackup = backup)
                 Page.MoveNew -> MoveInPage(settings, moves, onBack = back)
-                is Page.Share -> if (shares != null) SharePage(page.listId, shares, onBack = back) else ListsPage(lists, settings, onNavigate = open)
+                is Page.Share -> if (shares != null) SharePage(page.listId, shares, onBack = back, onDeleted = { while (nav.canGoBack) back() }) else ListsPage(lists, settings, onNavigate = open)
             }
         }
     }

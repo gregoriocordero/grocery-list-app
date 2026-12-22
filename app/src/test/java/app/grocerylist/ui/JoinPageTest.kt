@@ -287,4 +287,18 @@ class JoinPageTest {
         rule.waitForIdle()
         rule.onNodeWithText("Ana").assertIsDisplayed()
     }
+
+    @Test
+    fun `the tour stop on the own join code speaks of that code, not of the list code`() {
+        joins.arrive(link)
+        showPage()
+        rule.waitForIdle()
+        rule.onNodeWithText(s(R.string.join_name)).performTextInput("Ana")
+        requestAndWait()
+        rule.onNodeWithContentDescription(s(R.string.help_open)).performClick()
+        repeat(3) { rule.onNodeWithText(s(R.string.tour_next)).performClick() }
+        rule.waitForIdle()
+        rule.onNodeWithText("member who approves you", substring = true).assertExists()
+        assertTrue(rule.onAllNodesWithText(s(R.string.tour_join_code)).fetchSemanticsNodes().isEmpty())
+    }
 }

@@ -45,6 +45,8 @@
     <string name="tour_join_invitation">Questo è un invito a una lista condivisa. Il nome della lista resta nascosto finché un membro non ti approva.</string>
     <string name="tour_join_code_title">Codice della lista</string>
     <string name="tour_join_code">Il codice della lista dice ai membri a quale lista hai chiesto di partecipare. Non è una password.</string>
+    <string name="tour_join_owncode_title">Il tuo codice</string>
+    <string name="tour_join_owncode">Questo codice accompagna la tua richiesta. Dallo al membro che ti approva: lo scansiona, lo incolla o lo digita, e a quel punto può approvare la tua richiesta.</string>
     <string name="tour_join_expiry_title">Valido fino al</string>
     <string name="tour_join_expiry">Dopo quest\'ora l\'invito smette di funzionare. Chiedi a un membro di mandartene uno nuovo.</string>
     <string name="tour_join_name_title">Il tuo nome</string>

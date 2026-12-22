@@ -110,6 +110,7 @@ fun MoveInPage(settings: PhoneSettings, moves: MoveTools, onBack: () -> Unit) {
             when (moves.inn.receive(picked)) {
                 is MoveIn.Receive.Ready -> {
                     moves.inHosts.value = picked
+                    moves.typedCode.value = ""
                     null
                 }
                 // Refused while a clean-up is open: try it once more now; when that fails the page offers the way out.

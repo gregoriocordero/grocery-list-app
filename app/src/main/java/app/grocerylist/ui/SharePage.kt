@@ -90,7 +90,7 @@ import java.time.format.FormatStyle
  * of the recent-apps picture.
  */
 @Composable
-fun SharePage(listId: String, tools: ShareTools, onBack: () -> Unit) {
+fun SharePage(listId: String, tools: ShareTools, onBack: () -> Unit, onDeleted: () -> Unit = onBack) {
     SecureWhileOpen()
     val state by produceState<ListState?>(null, listId) { tools.store.observe(listId).collect { value = it } }
     val local by tools.store.observeLocal(listId).collectAsState(initial = null)
@@ -306,7 +306,7 @@ fun SharePage(listId: String, tools: ShareTools, onBack: () -> Unit) {
             confirm = stringResource(R.string.share_delete_copy_confirm),
             onConfirm = {
                 deletingCopy = false
-                writes.launch { val r = tools.deleteShared(listId); if (r == null) onBack() else deleteProblem = r }
+                writes.launch { val r = tools.deleteShared(listId); if (r == null) onDeleted() else deleteProblem = r }
             },
             onDismiss = { deletingCopy = false },
         )
@@ -398,7 +398,7 @@ private fun InvitationSection(
         Spacer(Modifier.size(8.dp))
         PillButton(stringResource(R.string.share_send_link), onClick = { onSend(shown) }, style = PillStyle.TONAL, modifier = Modifier.tourStop(tour, "send"))
     } else {
-        Text(stringResource(R.string.share_no_invitation), modifier = Modifier.tourStop(tour, "expiry"))
+        Text(stringResource(R.string.share_no_invitation))
     }
     Spacer(Modifier.size(8.dp))
     SwitchRow(stringResource(R.string.share_single), single, onSingle, modifier = Modifier.tourStop(tour, "single"))

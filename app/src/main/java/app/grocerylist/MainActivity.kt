@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import app.grocerylist.ui.AppNav
 import app.grocerylist.ui.AppTheme
 import app.grocerylist.ui.JoinRuns
-import app.grocerylist.ui.MoveTools
 import app.grocerylist.ui.StartGate
 
 class MainActivity : ComponentActivity() {
@@ -27,7 +26,7 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 // Nothing of the sharing code is touched before the database is open: the objects are built inside the gate.
                 StartGate(open = { app.open().also { if (it is OpenResult.Opened) deliverLink(app) } }, lists = { app.lists }) { lists ->
-                    AppNav(lists, app.settings, app.joinRuns, MoveTools(app.moveOut, app.moveIn, app.keys, app::inApp), app.shareTools)
+                    AppNav(lists, app.settings, app.joinRuns, app.moveTools, app.shareTools)
                 }
             }
         }
