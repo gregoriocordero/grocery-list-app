@@ -24,7 +24,7 @@ class SmallFixesTest {
     private fun launch(): ActivityScenario<MainActivity> {
         PhoneSettings(app).apply { firstStartDone = true; autoUpdateOn = false }
         val scenario = ActivityScenario.launch(MainActivity::class.java)
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(app.getString(R.string.lists_settings))).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasContentDescription(app.getString(R.string.lists_settings))).fetchSemanticsNodes().isNotEmpty() }
         return scenario
     }
 
@@ -35,7 +35,7 @@ class SmallFixesTest {
             rule.waitForIdle()
             rule.onNode(hasTestTag("tour-card")).assertExists()
             scenario.recreate()
-            rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText(app.getString(R.string.lists_settings))).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasContentDescription(app.getString(R.string.lists_settings))).fetchSemanticsNodes().isNotEmpty() }
             rule.waitForIdle()
             rule.onNode(hasTestTag("tour-card")).assertExists()
         }

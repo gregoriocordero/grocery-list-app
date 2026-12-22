@@ -8,7 +8,9 @@
     <string name="settings_inventory_off">When off, the Inventory page is hidden. Stock numbers are kept and show again when you turn it on.</string>
     <string name="settings_template">Template</string>
     <string name="settings_language">Language</string>
-    <string name="settings_language_note">The app uses the language of this phone.</string>
+    <string name="language_phone">Phone language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_italian" translatable="false">Italiano</string>
     <string name="settings_version">Version</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_privacy_head">Privacy</string>
@@ -20,7 +22,7 @@
     <string name="tour_settings_template_title">Template</string>
     <string name="tour_settings_template">Opens the categories that every new list starts with.</string>
     <string name="tour_settings_language_title">Language</string>
-    <string name="tour_settings_language">The app follows the language of this phone. There is no language choice in the app.</string>
+    <string name="tour_settings_language">Choose the phone language, English or Italiano. Names of lists, categories and items stay as you wrote them.</string>
     <string name="tour_settings_showtour_title">Show the tour</string>
     <string name="tour_settings_showtour">Goes back to the Lists page and starts the tour there.</string>
     <string name="tour_settings_licences_title">Licences</string>

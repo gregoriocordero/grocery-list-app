@@ -56,11 +56,11 @@ class ListsButtonsTest {
     }
 
     @Test
-    fun `the four buttons are shown full width and no word breaks at font scale 2 in Italian`() {
+    fun `the three buttons are shown full width and no word breaks at font scale 2 in Italian`() {
         val context: Context = ApplicationProvider.getApplicationContext()
         showPage(context)
         rule.waitForIdle()
-        for (id in listOf(R.string.lists_new, R.string.lists_join, R.string.lists_import, R.string.lists_settings)) {
+        for (id in listOf(R.string.lists_new, R.string.lists_join, R.string.lists_import)) {
             val label = context.getString(id)
             rule.onNodeWithText(label).assertIsDisplayed()
             // Full width: the labels have the whole row, not a sixth of a 320 dp screen.

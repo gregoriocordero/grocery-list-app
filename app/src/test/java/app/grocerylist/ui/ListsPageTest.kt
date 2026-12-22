@@ -88,7 +88,7 @@ class ListsPageTest {
         seed("Weekend shop")
         showPage(fontScale = 2f)
         rule.onNodeWithText("New list").assertIsDisplayed()
-        rule.onNodeWithText("Settings").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Settings").assertIsDisplayed()
     }
 
     @Test

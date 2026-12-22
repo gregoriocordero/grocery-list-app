@@ -86,9 +86,13 @@ class SettingsPageTest {
     }
 
     @Test
-    fun `the language note says the app follows the phone`() {
+    fun `the language row shows the choice and offers three`() {
         showPage()
-        rule.onNodeWithText("The app uses the language of this phone.").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Phone language").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Language").performClick()
+        rule.onNodeWithText("English").assertIsDisplayed()
+        rule.onNodeWithText("Italiano").assertIsDisplayed()
+        rule.onAllNodesWithText("Phone language").assertCountEquals(2)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.grocerylist
 
 import android.content.Context
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.test.onAllNodesWithText
@@ -66,7 +67,7 @@ class UpdateStartTest {
         aDayPasses()
         scenario.recreate()
         // Looking for a node lets the new page compose.
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty() && calls == 3 }
+        rule.waitUntil(5_000) { rule.onAllNodesWithContentDescription("Settings").fetchSemanticsNodes().isNotEmpty() && calls == 3 }
     }
 
     @Test

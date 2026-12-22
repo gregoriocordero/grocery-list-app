@@ -9,7 +9,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: app documentation]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.0 for Android]
+  #text(size: 12pt)[Version 0.3.1 for Android]
   #v(1cm)
 ]
 #outline(title: [Contents], depth: 2)
@@ -20,12 +20,12 @@ Every page and rule of the app. For steps, see the manual "How to use it". Butto
 = Rules for every page
 #idx("Tour")
 
-The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app follows the phone's language (English or Italian) and light or dark theme. After an update the first start shows once what changed, from the store changelogs packed in the app; a first install shows nothing. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
+The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app is in the language chosen under *Language* in *Settings*, by default the phone's (English or Italian), and follows the phone's light or dark theme. After an update the first start shows once what changed, from the store changelogs packed in the app; a first install shows nothing. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
 
 = Lists
 #idx("Lists page")
 
-Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Settings*, *Search*.
+Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Search*, and the gear at the top right, which opens *Settings*.
 
 Rules: list names have 1 to 100 characters. *New list* starts from the template (preselected) or empty. A list shows whether it is shared, read-only, or no longer yours; a request you sent shows *Waiting for approval* or *Invitation expired*.
 
@@ -74,7 +74,9 @@ Shows the file name, list names and counts. *Create list*, or *Replace template*
 = Settings
 #idx("Settings")
 
-Three groups and *About*. *Lists*: *Inventory*, *Template*, *Back up all lists*, *Automatic backup*, *Restore backup*, *Relays* and *Relays used by your shared lists*, *Move to a new phone*, *Receive my lists*. *App*: *Button vibration* (on by default; the drag grip always vibrates), the language note. *Help*: *Show the tour*, *User manual* (in the phone's language), *App documentation*; the last two open the PDF of the installed version in the browser. *About*: the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+Three groups and *About*. *Lists*: *Inventory*, *Template*, *Back up all lists*, *Automatic backup*, *Restore backup*, *Relays* and *Relays used by your shared lists*, *Move to a new phone*, *Receive my lists*. *App*: *Button vibration* (on by default; the drag grip always vibrates), *Language* (*Phone language*, *English*, *Italiano*). *Help*: *Show the tour*, *User manual* (in the app's language), *App documentation*; the last two open the PDF of the installed version in the browser. *About*: the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+
+*Language*: the change shows at once. It covers the texts of the app, dates, the text shown after an update and the manual that *Settings* opens. Names of lists, categories and items stay as written, and a new list from the template takes the names as before. On Android 13 and later the choice is the app language of the phone's settings; on older versions the app keeps it. It is not in a backup file or a shared list.
 
 *Automatic backup*: *Off* (default), *Every day*, *Every week*, *Every month*. You pick one file; each run replaces its content with the same content as *Back up all lists* (no keys, no members, not encrypted). If the picked file already holds a backup with lists, the app asks before the first run whether to replace it. An app without lists never replaces such a file, and Settings says so. Settings shows the last success and the last failure. A run that fails leaves the old content as whole as the system allows and does not stop the app.
 
@@ -108,7 +110,7 @@ Full screen camera with a frame, *Cancel*, *Type or paste instead* (not on the o
 
 - Lists: a Room (SQLite) database, version 1, in the app's private storage.
 - Member keys and list keys: one key file outside the database, written atomically. A list whose keys are missing is read-only; the app never makes new keys for it.
-- Phone settings (inventory, template, relays, update check): shared preferences.
+- Phone settings (inventory, template, relays, update check, and below Android 13 the language): shared preferences.
 - Android backup and phone-to-phone transfer exclude all app data.
 - Safety copy: before a newer version opens the database, its files are copied to `db-backups` in the app's storage. At most three copies are kept, without the key file. Deleting a list removes them all. A copy that fails is not tried again.
 

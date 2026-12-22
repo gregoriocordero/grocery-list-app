@@ -22,7 +22,7 @@ This is version 0.3.0. It is not in any app store; you install the APK from the 
 - Settings has a switch for the button vibration and opens the manual and the app documentation in your browser.
 - After an update the app shows once what changed. Before a newer version opens your database, the app keeps a safety copy of it, at most three.
 - The ? button on each page starts a tour of its parts.
-- The app is in English and Italian. It follows the language of your phone.
+- The app is in English and Italian. It follows the language of your phone, or you can choose one in Settings.
 
 ## Screenshots
 

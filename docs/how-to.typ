@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: how to use it]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.0 for Android]
+  #text(size: 12pt)[Version 0.3.1 for Android]
   #v(1cm)
 ]
 
@@ -74,7 +74,7 @@ To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. 
 
 #shot("inventory", [The Inventory page.])
 
-To stop counting, open *Settings* and turn *Inventory* off. The numbers are kept.
+To stop counting, open *Settings* (the gear at the top right of the *Lists* page) and turn *Inventory* off. The numbers are kept.
 
 = Template
 #idx("Template")
@@ -225,6 +225,9 @@ It cannot read the list name, the items, the numbers or the names of members. It
 = Settings and help
 #idx("Vibration")
 #idx("Manual")
+#idx("Language")
+
+The gear at the top right of the *Lists* page opens *Settings*. To change the language of the app, tap *Language* and choose *Phone language*, *English* or *Italiano*. Names of lists, categories and items stay as you wrote them.
 
 In *Settings*, *Button vibration* turns off the short vibration of the buttons. Under *Help*, *Show the tour* starts the tour again, and *User manual* and *App documentation* open the PDF in your browser. The app itself downloads nothing.
 

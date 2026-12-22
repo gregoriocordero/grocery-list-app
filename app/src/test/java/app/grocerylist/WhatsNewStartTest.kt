@@ -58,7 +58,7 @@ class WhatsNewStartTest {
             assertEquals(code(), prefs.getLong("versionCode", 0))
         }
         ActivityScenario.launch(MainActivity::class.java).use {
-            await(app.getString(R.string.lists_settings))
+            await(app.getString(R.string.lists_new))
             assertEquals(0, count(title))
         }
     }

@@ -65,6 +65,7 @@ fun ScreenTitle(
     modifier: Modifier = Modifier,
     helpModifier: Modifier = Modifier,
     trailing: @Composable (() -> Unit)? = null,
+    afterHelp: @Composable (() -> Unit)? = null,
 ) {
     Row(
         modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 16.dp),
@@ -82,6 +83,7 @@ fun ScreenTitle(
                 Icon(HelpIcon, contentDescription = stringResource(R.string.help_open), tint = appColors().textPrimary)
             }
         }
+        afterHelp?.invoke()
     }
 }
 

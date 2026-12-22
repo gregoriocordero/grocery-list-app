@@ -1,6 +1,7 @@
 package app.grocerylist.ui
 
 import app.grocerylist.ui.components.SearchIcon
+import app.grocerylist.ui.components.SettingsIcon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.activity.compose.BackHandler
@@ -126,6 +127,13 @@ fun ListsPage(
                         }
                     }
                 },
+                afterHelp = {
+                    if (query == null) {
+                        IconButton(onClick = { onNavigate(Page.Settings) }, modifier = Modifier.size(48.dp).tourStop(tour, "settings")) {
+                            Icon(SettingsIcon, contentDescription = stringResource(R.string.lists_settings), tint = appColors().textPrimary)
+                        }
+                    }
+                },
             )
             val typed = query
             if (typed != null) {
@@ -210,7 +218,7 @@ fun ListsPage(
                         }
                     }
                 }
-                // New list has a row of its own. The other three go two per row while both labels fit on one line, else one per row.
+                // New list has a row of its own. The other two go two per row while both labels fit on one line, else one per row.
                 BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                     val measurer = rememberTextMeasurer()
                     val density = LocalDensity.current
@@ -222,7 +230,6 @@ fun ListsPage(
                     val others = listOf(
                         Triple(stringResource(R.string.lists_join), "join") { onNavigate(Page.Join(null)) },
                         Triple(stringResource(R.string.lists_import), "import") { pickFile() },
-                        Triple(stringResource(R.string.lists_settings), "settings") { onNavigate(Page.Settings) },
                     )
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
                         PillButton(
@@ -322,9 +329,9 @@ private class KeyCheck(val damaged: Boolean, val tokens: Set<String>)
 private val LISTS_TOUR = listOf(
     TourStop("help", R.string.tour_lists_help_title, R.string.tour_lists_help),
     TourStop("search", R.string.tour_search_title, R.string.tour_lists_search),
+    TourStop("settings", R.string.tour_lists_settings_title, R.string.tour_lists_settings),
     TourStop("row", R.string.tour_lists_row_title, R.string.tour_lists_row),
     TourStop("new", R.string.tour_lists_new_title, R.string.tour_lists_new),
     TourStop("join", R.string.tour_lists_join_title, R.string.tour_lists_join),
     TourStop("import", R.string.tour_lists_import_title, R.string.tour_lists_import),
-    TourStop("settings", R.string.tour_lists_settings_title, R.string.tour_lists_settings),
 )

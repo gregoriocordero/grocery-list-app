@@ -30,10 +30,14 @@ class MainActivityMoveTest {
         rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
         return rule.onNode(m)
     }
-    private fun tap(id: Int, scroll: Boolean = id != R.string.lists_settings && id != R.string.move_in_show) {
+    private fun tap(id: Int, scroll: Boolean = id != R.string.move_in_show) {
         val node = await(hasText(s(id)))
         if (scroll) node.performScrollTo()
         node.performClick()
+        rule.waitForIdle()
+    }
+    private fun openSettings() {
+        await(hasContentDescription(s(R.string.lists_settings))).performClick()
         rule.waitForIdle()
     }
     private fun field(): SemanticsNodeInteraction = await(hasSetTextAction())
@@ -43,7 +47,7 @@ class MainActivityMoveTest {
     fun `rotation keeps the QR code and the typed code, a stop leaves nothing behind`() {
         PhoneSettings(app).apply { firstStartDone = true; autoUpdateOn = false }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            tap(R.string.lists_settings)
+            openSettings()
             tap(R.string.settings_move_in)
             tap(R.string.move_in_show)
             qr()
@@ -67,7 +71,7 @@ class MainActivityMoveTest {
     fun `a half typed code is gone after the page was left`() {
         PhoneSettings(app).apply { firstStartDone = true; autoUpdateOn = false }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            tap(R.string.lists_settings)
+            openSettings()
             tap(R.string.settings_move_in)
             tap(R.string.move_in_show)
             field().performScrollTo().performTextInput("ABCD2345")

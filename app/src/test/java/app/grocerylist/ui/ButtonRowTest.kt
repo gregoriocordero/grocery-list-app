@@ -46,6 +46,8 @@ import org.robolectric.annotation.GraphicsMode
 abstract class ButtonRowChecks(
     private val first: Pair<String, String>,
     private val second: Pair<String, String>,
+    /** False where the first pair is too long for one line: then each button has a row. */
+    private val firstSideBySide: Boolean = true,
 ) {
     @get:Rule
     val rule = createComposeRule()
@@ -95,7 +97,7 @@ abstract class ButtonRowChecks(
 
     private fun check(buttons: Pair<String, String>) {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText(buttons.first)).fetchSemanticsNodes().isNotEmpty() }
-        assertTrue("not side by side at 411 dp, 1.0", bounds(buttons.first).right <= bounds(buttons.second).left)
+        if (buttons != first || firstSideBySide) assertTrue("not side by side at 411 dp, 1.0", bounds(buttons.first).right <= bounds(buttons.second).left)
         val failures = mutableListOf<String>()
         for (w in listOf(320, 360, 411)) for (s in listOf(1f, 1.15f, 1.3f, 2f)) {
             width = w
@@ -146,4 +148,4 @@ class ButtonRowTest : ButtonRowChecks("Join a list" to "Import file", "Add categ
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "it-w411dp-h640dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ButtonRowItalianTest : ButtonRowChecks("Importa file" to "Impostazioni", "Aggiungi categoria" to "Aggiungi elemento")
+class ButtonRowItalianTest : ButtonRowChecks("Partecipa a una lista" to "Importa file", "Aggiungi categoria" to "Aggiungi elemento", firstSideBySide = false)

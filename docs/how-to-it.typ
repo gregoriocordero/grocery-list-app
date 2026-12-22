@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
   #v(0.4cm)
-  #text(size: 12pt)[Versione 0.3.0 per Android]
+  #text(size: 12pt)[Versione 0.3.1 per Android]
   #v(1cm)
 ]
 
@@ -74,7 +74,7 @@ Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocc
 
 #shot("inventory", [La pagina Inventario.])
 
-Per non contare più, apri *Impostazioni* e disattiva *Inventario*. I numeri restano.
+Per non contare più, apri *Impostazioni* (l'ingranaggio in alto a destra nella pagina *Liste*) e disattiva *Inventario*. I numeri restano.
 
 = Il modello
 #idx("Modello")
@@ -224,6 +224,9 @@ Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei memb
 = Impostazioni e aiuto
 #idx("Vibrazione")
 #idx("Manuale")
+#idx("Lingua")
+
+L'ingranaggio in alto a destra nella pagina *Liste* apre le *Impostazioni*. Per cambiare la lingua dell'app, tocca *Lingua* e scegli *Lingua del telefono*, *English* o *Italiano*. I nomi di liste, categorie ed elementi restano come li hai scritti.
 
 Nelle *Impostazioni*, *Vibrazione dei pulsanti* toglie la breve vibrazione dei pulsanti. Sotto *Aiuto*, *Mostra il tour* riavvia il tour, mentre *Manuale d’uso* e *Documentazione dell’app* aprono il PDF nel browser. L'app da sé non scarica nulla.
 

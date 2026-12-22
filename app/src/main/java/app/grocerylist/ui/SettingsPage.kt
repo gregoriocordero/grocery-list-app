@@ -152,11 +152,7 @@ fun SettingsPage(
                             },
                             modifier = Modifier.tourStop(tour, "vibration"),
                         )
-                        ListRow(
-                            label = stringResource(R.string.settings_language),
-                            supporting = stringResource(R.string.settings_language_note),
-                            modifier = Modifier.tourStop(tour, "language"),
-                        )
+                        LanguageRow(Modifier.tourStop(tour, "language")) { problem = R.string.save_failed_setting }
                         SectionHeader(stringResource(R.string.settings_head_help))
                         ListRow(
                             label = stringResource(R.string.welcome_tour),

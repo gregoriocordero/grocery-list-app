@@ -8,7 +8,7 @@
     <string name="settings_inventory_off">Se è disattivato, la pagina Inventario è nascosta. I numeri di scorta restano e tornano visibili quando lo riattivi.</string>
     <string name="settings_template">Modello</string>
     <string name="settings_language">Lingua</string>
-    <string name="settings_language_note">L\'app usa la lingua di questo telefono.</string>
+    <string name="language_phone">Lingua del telefono</string>
     <string name="settings_version">Versione</string>
     <string name="settings_licences">Licenze open source</string>
     <string name="settings_privacy_head">Privacy</string>
@@ -20,7 +20,7 @@
     <string name="tour_settings_template_title">Modello</string>
     <string name="tour_settings_template">Apre le categorie con cui inizia ogni nuova lista.</string>
     <string name="tour_settings_language_title">Lingua</string>
-    <string name="tour_settings_language">L\'app segue la lingua di questo telefono. Nell\'app non c\'è una scelta della lingua.</string>
+    <string name="tour_settings_language">Scegli la lingua del telefono, English o Italiano. I nomi di liste, categorie ed elementi restano come li hai scritti.</string>
     <string name="tour_settings_showtour_title">Mostra il tour</string>
     <string name="tour_settings_showtour">Torna alla pagina delle liste e avvia lì il tour.</string>
     <string name="tour_settings_licences_title">Licenze</string>

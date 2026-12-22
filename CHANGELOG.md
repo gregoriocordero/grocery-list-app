@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-22)
+
+- A language choice in Settings: phone language (default), English or Italiano.
+- A gear at the top right of the Lists page opens Settings, in place of the button at the bottom.
+
 ## 0.3.0 (2026-12-22)
 
 - Search for items by name, on the Lists page (all lists) and on the List page.

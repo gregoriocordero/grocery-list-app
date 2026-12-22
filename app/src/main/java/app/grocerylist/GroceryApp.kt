@@ -2,6 +2,8 @@ package app.grocerylist
 
 import android.app.Application
 import android.app.Activity
+import android.content.res.Configuration as PhoneConfiguration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.work.Configuration
 import app.grocerylist.backup.AutoBackup
@@ -51,6 +53,22 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** WorkManager takes its configuration from here too: unit tests run no content providers, so they start it from this. */
 class GroceryApp : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration = Configuration.Builder().build()
+
+    private var localized: Pair<Language.Choice, Resources>? = null
+
+    /** Texts asked of the app, not of a page (toasts, the template's names), follow the chosen language too. */
+    override fun getResources(): Resources {
+        val choice = Language.kept(baseContext)
+        if (choice == null || choice == Language.Choice.PHONE) return super.getResources()
+        localized?.let { if (it.first == choice) return it.second }
+        return Language.wrap(baseContext).resources.also { localized = choice to it }
+    }
+
+    override fun onConfigurationChanged(newConfig: PhoneConfiguration) {
+        super.onConfigurationChanged(newConfig)
+        // Android puts the phone's language back as the default.
+        Language.wrap(baseContext)
+    }
 
     val keys: KeyFile by lazy { KeyFile.inDirectory(noBackupFilesDir) }
     @Volatile private var opened: Lists? = null
@@ -116,6 +134,9 @@ class GroceryApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        Language.handOver(this)
+        // The background work has no page that would set it.
+        Language.wrap(baseContext)
         registerActivityLifecycleCallbacks(Visibility())
         // Export files older than a day are of no use any more: nothing should stay in the cache.
         writes.launch(Dispatchers.IO) { runCatching { ExportFiles(this@GroceryApp).deleteOld() } }
