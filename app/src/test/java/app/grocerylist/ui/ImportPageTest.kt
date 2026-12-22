@@ -166,7 +166,7 @@ class ImportPageTest {
         settings.saveTemplate(listOf("Keep me"))
         keep("backup.json", backup)
         showPage()
-        rule.onNodeWithText("Cancel").performScrollTo().performClick()
+        rule.awaitNode(androidx.compose.ui.test.hasText("Cancel")).performScrollTo().performClick()
         rule.waitUntil(5_000) { backed }
         assertEquals(0, listCount())
         assertEquals(listOf("Keep me"), settings.template())

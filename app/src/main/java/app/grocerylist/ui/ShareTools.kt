@@ -18,6 +18,8 @@ import app.grocerylist.sync.Share
 import app.grocerylist.sync.isDiskFailure
 import app.grocerylist.sync.usable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -47,6 +49,8 @@ class ShareTools(
         /** The last read of the requests; null before the first. */
         val open = MutableStateFlow<OpenRequests?>(null)
         val checking = MutableStateFlow(false)
+        /** Reads of the requests go one after another: an older one that ended last would put back what was hidden or approved. */
+        val reading = Mutex()
         /** The code from the new person, as typed, scanned or pasted. */
         val typedCode = MutableStateFlow("")
         /** Counts finished works. */
@@ -108,6 +112,10 @@ class ShareTools(
 
     private suspend fun load(listId: String) {
         val w = work(listId)
+        w.reading.withLock { read(listId, w) }
+    }
+
+    private suspend fun read(listId: String, w: Work) {
         when (val r = requests.requests(listId, ownRelays())) {
             is Requests.Listed.Ok -> w.open.value = r.open
             is Requests.Listed.Refused -> { w.open.value = null; if (w.notice.value == null) w.notice.value = r.reason.notice() }
@@ -139,7 +147,7 @@ class ShareTools(
 
     fun remove(listId: String, member: String, keep: Set<String>, shown: Set<String>): Boolean = run(listId) { w ->
         when (val r = remove.remove(listId, member, keep, shown, ownRelays())) {
-            is Remove.Made.Ok -> { w.open.value = null; Notice(if (r.round.notice() == null) R.string.share_removed else R.string.share_removed_waiting) }
+            is Remove.Made.Ok -> { w.reading.withLock { w.open.value = null }; Notice(if (r.round.notice() == null) R.string.share_removed else R.string.share_removed_waiting) }
             is Remove.Made.Refused -> Notice(r.reason.textRes())
         }
     }

@@ -53,7 +53,7 @@ class SharePageRequestsTest {
         rule.waitForIdle()
         rule.awaitShareLoaded(rule.activity.getString(R.string.share_loading))
         // The page's own first read of the requests must finish before a test puts its requests in: a read that ends later replaces them.
-        rule.waitUntil(UI_WAIT_MS) { !tools.work(listId).checking.value && tools.work(listId).open.value != null }
+        rule.awaitRequestsRead(tools, listId)
     }
 
     private fun approveFor(name: String) = rule.awaitNode(hasContentDescription(rule.activity.getString(R.string.share_approve_for, name)))
@@ -204,7 +204,7 @@ class SharePageRequestsTest {
         world.invite()
         show()
         // The page's own first check must finish first; it would replace what the test puts in.
-        rule.waitUntil(5_000) { !tools.work(listId).checking.value && tools.work(listId).open.value != null }
+        rule.awaitRequestsRead(tools, listId)
         val reqA = listOf(PendingRequest("inv-a", "%064x".format(1), "Guest1", 60), PendingRequest("inv-a", "%064x".format(2), "Guest2", 60))
         val hiddenA = listOf(PendingRequest("inv-a", "%064x".format(4), "Hidden4", 60))
         val reqB = listOf(PendingRequest("inv-b", "%064x".format(3), "Guest3", 60))

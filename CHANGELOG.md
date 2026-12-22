@@ -4,6 +4,7 @@
 
 - A language choice in Settings: phone language (default), English or Italiano.
 - A gear at the top right of the Lists page opens Settings, in place of the button at the bottom.
+- Fixed: a join request that was just hidden or approved could show up again on the Share page.
 
 ## 0.3.0 (2026-12-22)
 

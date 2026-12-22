@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -18,7 +19,10 @@ fun ComposeContentTestRule.button(text: String): SemanticsNodeInteraction = awai
 fun ComposeContentTestRule.shown(text: String, substring: Boolean = false): SemanticsNodeInteraction {
     // The page reads its list on a background thread: under load the first frame comes late.
     waitUntil(UI_WAIT_MS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
-    return onNode(hasText(text, substring = substring)).also { it.performScrollTo(); it.assertIsDisplayed() }
+    val node = onNode(hasText(text, substring = substring))
+    // Parts above that arrive later (members, relays, requests) push the text out of view again: scroll until it stays.
+    waitUntil(UI_WAIT_MS) { node.performScrollTo(); node.isDisplayed() }
+    return node.also { it.assertIsDisplayed() }
 }
 
 fun ComposeContentTestRule.field(label: String): SemanticsNodeInteraction = awaitNode(hasSetTextAction() and hasText(label))
@@ -52,7 +56,7 @@ internal fun ShareWorld.fullCreatorPage(rule: androidx.compose.ui.test.junit4.Co
     }
     rule.waitForIdle()
     // The page's first check of the requests must finish first: it would replace the requests put in below.
-    rule.waitUntil(UI_WAIT_MS) { !tools.work(c.listId).checking.value && tools.work(c.listId).open.value != null }
+    rule.awaitRequestsRead(tools, c.listId)
     val inv = runBlocking { c.creatorPhone.store.read(c.listId)!!.invitations.values.single() }
     val reqs = (1..11).map { app.grocerylist.sync.PendingRequest(inv.id, "%064x".format(it), "Guest$it", 90) }
     val hidden = listOf(app.grocerylist.sync.PendingRequest(inv.id, "%064x".format(99), "Quiet", 400))
@@ -70,4 +74,14 @@ internal fun ShareWorld.fullCreatorPage(rule: androidx.compose.ui.test.junit4.Co
 fun ComposeContentTestRule.awaitShareLoaded(loading: String) {
     waitUntil(UI_WAIT_MS) { onAllNodes(hasText(loading)).fetchSemanticsNodes().isEmpty() }
     waitForIdle()
+}
+
+/**
+ * Waits until the page's own reads of the requests are over: a read that ends later replaces what a test puts in. A page
+ * reads twice when it opens (on resume and by its timer), and the second read may start only after the first has ended.
+ */
+internal fun ComposeContentTestRule.awaitRequestsRead(tools: ShareTools, listId: String) {
+    waitUntil(UI_WAIT_MS) { !tools.work(listId).checking.value && tools.work(listId).open.value != null }
+    waitForIdle()
+    waitUntil(UI_WAIT_MS) { !tools.work(listId).checking.value }
 }

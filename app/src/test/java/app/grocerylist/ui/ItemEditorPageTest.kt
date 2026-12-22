@@ -117,6 +117,8 @@ class ItemEditorPageTest {
 
     /** The text fields in order: name, unit, buy number, stock (when inventory is on). */
     private fun typeInto(index: Int, text: String) {
+        // "Name" is on the page before the fields are: they come once the access has been read too.
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size > index }
         rule.onAllNodes(hasSetTextAction())[index].performTextClearance()
         rule.onAllNodes(hasSetTextAction())[index].performTextInput(text)
         rule.waitForIdle()
