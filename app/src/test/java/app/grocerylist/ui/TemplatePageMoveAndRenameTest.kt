@@ -67,7 +67,7 @@ class TemplatePageMoveAndRenameTest {
         rule.onNodeWithText("Reorder").performClick()
         talkBack("Toiletries", "Move down")
         talkBack("Cereals and bakery", "Move down")
-        rule.waitUntil(5_000) { settings.template()[0] == "Frozen food" }
+        rule.waitDb { settings.template().take(5) == listOf("Frozen food", "Toiletries", "Canned food and condiments", "Cereals and bakery", "Dairy") }
         val t = settings.template()
         assertEquals("Frozen food", t[0])
         assertEquals("Toiletries", t[1])

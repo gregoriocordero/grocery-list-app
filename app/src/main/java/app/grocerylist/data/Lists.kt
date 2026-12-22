@@ -5,7 +5,6 @@ import app.grocerylist.crypto.Derive
 import app.grocerylist.crypto.Hex
 import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Schnorr
-import app.grocerylist.messages.KeyData
 import app.grocerylist.messages.KeyFile
 import app.grocerylist.messages.ListKeys
 import app.grocerylist.shared.Field
@@ -31,12 +30,16 @@ sealed interface EditResult {
     data class Done(val state: ListState) : EditResult
     data class Refused(val reason: Refusal) : EditResult
     data object ReadOnly : EditResult
+    /** The write failed (a full disk, an I/O error): the transaction rolled back, nothing was changed. */
+    data object SaveFailed : EditResult
 }
 
 sealed interface CreateResult {
     data class Created(val listId: String) : CreateResult
     /** The key file could not be written or is damaged. Nothing was created. */
     data object KeyFileFailed : CreateResult
+    /** The rows could not be written; the new key was removed again. Nothing was created. */
+    data object Failed : CreateResult
 }
 
 sealed interface CreateAllResult {
@@ -50,6 +53,8 @@ sealed interface DeleteResult {
     data object Deleted : DeleteResult
     /** Shared lists are not deleted here yet: they have relays. */
     data object Shared : DeleteResult
+    /** The rows could not be removed (a full disk, an I/O error): the list is still there. */
+    data object Failed : DeleteResult
 }
 
 enum class NameError { EMPTY, TOO_LONG }
@@ -107,7 +112,7 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
         // From the first key write to the end: a cancelled caller must not leave a key whose rows were written.
         withContext(NonCancellable) {
             val written = keys.update { d ->
-                KeyData(d.lists + (token to ListKeys(pair.secret.bytes(), 0, mapOf(0L to listKey))), d.move)
+                d.copy(lists = d.lists + (token to ListKeys(pair.secret.bytes(), 0, mapOf(0L to listKey))))
             }
             if (written !is KeyFile.Outcome.Written) return@withContext CreateResult.KeyFileFailed
             val me = Hex.encode(pair.publicKey)
@@ -129,8 +134,8 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
                 )
                 CreateResult.Created(token)
             } catch (e: Exception) {
-                keys.update { d -> KeyData(d.lists - token, d.move) }
-                throw e
+                keys.update { d -> d.copy(lists = d.lists - token) }
+                CreateResult.Failed
             }
         }
     } }
@@ -151,7 +156,7 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
         // From the first key write to the end: a cancelled caller must not leave keys without rows, or rows without keys.
         withContext(NonCancellable) {
             val written = keys.update { d ->
-                KeyData(d.lists + plans.associate { it.token to ListKeys(it.pair.secret.bytes(), 0, mapOf(0L to it.listKey)) }, d.move)
+                d.copy(lists = d.lists + plans.associate { it.token to ListKeys(it.pair.secret.bytes(), 0, mapOf(0L to it.listKey)) })
             }
             if (written !is KeyFile.Outcome.Written) return@withContext CreateAllResult.KeyFileFailed
             try {
@@ -162,7 +167,7 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
                 })
                 CreateAllResult.Created(plans.map { it.token })
             } catch (e: Exception) {
-                keys.update { d -> KeyData(d.lists - plans.map { it.token }.toSet(), d.move) }
+                keys.update { d -> d.copy(lists = d.lists - plans.map { it.token }.toSet()) }
                 CreateAllResult.Failed
             }
         }
@@ -172,22 +177,36 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
 
     /** Deletes a list that is not shared: rows first, then its keys. */
     suspend fun delete(listId: String): DeleteResult = withContext(Dispatchers.IO) {
-        val state = store.read(listId) ?: return@withContext DeleteResult.Deleted
-        if (state.relays.isNotEmpty()) return@withContext DeleteResult.Shared
-        store.deleteList(listId)
-        keys.update { d -> KeyData(d.lists - listId, d.move) }
+        try {
+            val state = store.read(listId) ?: return@withContext DeleteResult.Deleted
+            if (state.relays.isNotEmpty()) return@withContext DeleteResult.Shared
+            store.deleteList(listId)
+        } catch (e: android.database.sqlite.SQLiteException) {
+            return@withContext DeleteResult.Failed
+        }
+        keys.update { d -> d.copy(lists = d.lists - listId) }
         DeleteResult.Deleted
     }
 
     /** Runs one edit from Edits.kt as this phone's member. [change] gets the state and the phone's member key. */
     suspend fun edit(listId: String, change: (ListState, String) -> Outcome): EditResult {
-        if (access(listId) != Access.WRITABLE) return EditResult.ReadOnly
-        val local = store.local(listId) ?: return EditResult.ReadOnly
         var outcome: Outcome? = null
-        store.update(listId) { s ->
-            val o = change(s, local.ownMemberPub)
-            outcome = o
-            (o as? Outcome.Done)?.state ?: s
+        try {
+            if (access(listId) != Access.WRITABLE) return EditResult.ReadOnly
+            val local = store.local(listId) ?: return EditResult.ReadOnly
+            store.update(listId) { s ->
+                val o = change(s, local.ownMemberPub)
+                outcome = o
+                (o as? Outcome.Done)?.state ?: s
+            }
+        } catch (e: ListLocked) {
+            // The list started to move to a new phone after the check above.
+            return EditResult.ReadOnly
+        } catch (e: ListGone) {
+            return EditResult.ReadOnly
+        } catch (e: android.database.sqlite.SQLiteException) {
+            // Storage full or the file unwritable: the transaction rolled back. The page shows "Could not save the list."
+            return EditResult.SaveFailed
         }
         return when (val o = outcome) {
             is Outcome.Done -> EditResult.Done(o.state)

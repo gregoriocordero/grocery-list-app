@@ -35,10 +35,15 @@ data class AddRecord(
     val approver: String,
     val signature: String,
     val invitation: String,
-)
+) {
+    /** The name of a person is not printed (sharing B1, point 6). */
+    override fun toString(): String = "AddRecord(member=$member, approver=$approver, invitation=$invitation)"
+}
 
 /** [secret] is 22 base64url characters. [created] is seconds since 1970 (UTC). The map key is [id]. */
-data class Invitation(val id: String, val secret: String, val created: Long, val closed: Boolean)
+data class Invitation(val id: String, val secret: String, val created: Long, val closed: Boolean, val single: Boolean) {
+    override fun toString(): String = "Invitation(id=$id, created=$created, closed=$closed, single=$single, secret=redacted)"
+}
 
 data class ListState(
     val id: String,
@@ -52,4 +57,8 @@ data class ListState(
     val adds: Set<AddRecord>,
     val invitations: Map<String, Invitation>,
     val relays: Set<String>,
-)
+) {
+    /** Counts and the id only: no names, keys or secrets (point 6). */
+    override fun toString(): String =
+        "ListState(id=$id, hi=$hi, adds=${adds.size}, items=${items.size}, categories=${categories.size}, invitations=${invitations.size})"
+}

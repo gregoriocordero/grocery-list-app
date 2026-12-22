@@ -295,7 +295,7 @@ class ListStoreTest {
             creatorName = Field(Stamp(1, members[0]), "Creator"), categories = categories, items = items,
             deletedItems = marks,
             adds = members.drop(1).map { AddRecord(it, "Member", members[0], "%0128x".format(rnd.nextLong() and Long.MAX_VALUE), "BBBBBBBB") }.toSet(),
-            invitations = mapOf("CCCCCCCC" to Invitation("CCCCCCCC", "A".repeat(22), 1000, false)),
+            invitations = mapOf("CCCCCCCC" to Invitation("CCCCCCCC", "A".repeat(22), 1000, false, false)),
             relays = setOf("relay.example", "nos.example"),
         )
         val t0 = System.nanoTime()
@@ -350,7 +350,7 @@ class ListStoreTest {
             items = mapOf(A to a, "BBBBBBBB" to b) + extra,
             deletedItems = setOf("DDDDDDDD"),
             adds = setOf(AddRecord(other, "Ann", member, "1".repeat(128), "EEEEEEEE")),
-            invitations = mapOf("EEEEEEEE" to Invitation("EEEEEEEE", "B".repeat(22), 1000, false)),
+            invitations = mapOf("EEEEEEEE" to Invitation("EEEEEEEE", "B".repeat(22), 1000, false, false)),
             relays = setOf("relay.example"),
         )
     }

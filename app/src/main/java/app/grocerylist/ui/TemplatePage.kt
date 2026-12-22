@@ -29,7 +29,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import android.widget.Toast
 import app.grocerylist.data.exportTemplate
+import app.grocerylist.ui.components.MessageDialog
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -108,9 +111,20 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
     val reorder = remember { ReorderController(listState, writes, haptic, edgePx = with(density) { 96.dp.toPx() }) }
     val positionFormat = stringResource(R.string.list_position_category)
 
+    // The page shows the new names at once, so a second quick move counts. Writes run one after the other, off the main
+    // thread; a write that fails puts the stored names back on the page and says so.
+    val turns = remember { Mutex() }
+    var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     fun commit(new: List<String>) {
-        settings.saveTemplate(new)
         stored = new
+        writes.launch {
+            turns.withLock {
+                if (!settings.setTemplate(new)) {
+                    stored = settings.template()
+                    problem = R.string.save_failed_setting
+                }
+            }
+        }
     }
 
     // Moves the row with [rowKey] to the place [target] gives for where it is now, so a second quick move counts.
@@ -139,7 +153,11 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
             override fun shown(isCategory: Boolean, categoryId: String?): List<String> = keys
             override fun rowKey(isCategory: Boolean, id: String): String = id
             override suspend fun move(isCategory: Boolean, categoryId: String?, id: String, to: Int) {
+                // The lazy list follows the first visible row by key; a row moved above it would shift the view by one row.
+                val index = listState.firstVisibleItemIndex
+                val offset = listState.firstVisibleItemScrollOffset
                 moveRow(id) { to }
+                listState.requestScrollToItem(index, offset)
             }
         }
     }
@@ -169,7 +187,7 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
             if (names.isEmpty()) {
                 Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.template_empty)) }
             } else {
-                LazyColumn(Modifier.weight(1f), state = listState) {
+                LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState) {
                     itemsIndexed(names, key = { index, _ -> keys[index] }) { index, name ->
                         CategoryRow(
                             name = name,
@@ -281,6 +299,7 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
             onDismiss = { deleting = false },
         )
     }
+    problem?.let { MessageDialog(stringResource(it)) { problem = null } }
     if (resetting) {
         ResetDialog(
             onKeepOwn = {
@@ -293,8 +312,11 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
             onRemoveOwn = {
                 once.run("reset") {
                     resetting = false
-                    settings.resetTemplate()
-                    stored = settings.template()
+                    writes.launch {
+                        turns.withLock {
+                            if (settings.setTemplate(null)) stored = settings.template() else problem = R.string.save_failed_setting
+                        }
+                    }
                 }
             },
             onDismiss = { resetting = false },

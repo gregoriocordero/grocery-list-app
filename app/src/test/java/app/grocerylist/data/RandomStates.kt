@@ -30,7 +30,7 @@ object RandomStates {
         private val used = HashSet<String>()
 
         fun state(): ListState {
-            val invitations = (0 until count(2)).associate { val id = id(); id to Invitation(id, token(), number(), flag()) }
+            val invitations = (0 until count(2)).associate { val id = id(); id to Invitation(id, token(), number(), flag(), flag()) }
             val categories = (0 until count(5)).associate { id() to CategoryRecord(field { text() }, field { position() }, field { flag() }) }
             val categoryIds = categories.keys.toList()
             val items = (0 until count(12)).associate { id() to item(categoryIds) }

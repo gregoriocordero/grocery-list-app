@@ -74,6 +74,9 @@ fun ListsPage(
         }
     }
     var firstStart by rememberSaveable { mutableStateOf(!settings.firstStartDone) }
+    val writes = rememberWrites()
+    // Off the main thread. When the write fails, the welcome shows again at the next start: nothing is lost.
+    fun markStarted() { writes.launch { settings.setFirstStartDone(true) } }
     var newOpen by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
@@ -97,7 +100,7 @@ fun ListsPage(
             if (rows.isEmpty()) {
                 Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
             } else {
-                LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
                     itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
                         val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
                         ListRow(
@@ -111,29 +114,31 @@ fun ListsPage(
                     }
                 }
             }
-            Row(
+            // New list has a row of its own, so its text never wraps (Italian labels are long).
+            Column(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PillButton(
                     stringResource(R.string.lists_new),
                     onClick = { newOpen = true },
-                    modifier = Modifier.weight(1f).tourStop(tour, "new"),
+                    modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
                 )
-                PillButton(
-                    stringResource(R.string.lists_settings),
-                    onClick = { onNavigate(Page.Settings) },
-                    modifier = Modifier.tourStop(tour, "settings"),
-                    style = PillStyle.TONAL,
-                )
-                PillButton(
-                    stringResource(R.string.lists_import),
-                    onClick = { pickFile() },
-                    modifier = Modifier.tourStop(tour, "import"),
-                    style = PillStyle.TONAL,
-                )
-                // Phase 7: "Join a list" goes in this row.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillButton(
+                        stringResource(R.string.lists_settings),
+                        onClick = { onNavigate(Page.Settings) },
+                        modifier = Modifier.weight(1f).tourStop(tour, "settings"),
+                        style = PillStyle.TONAL,
+                    )
+                    PillButton(
+                        stringResource(R.string.lists_import),
+                        onClick = { pickFile() },
+                        modifier = Modifier.weight(1f).tourStop(tour, "import"),
+                        style = PillStyle.TONAL,
+                    )
+                }
+                // Phase 7: "Join a list" goes in the second row.
             }
         }
         TourOverlay(stops = LISTS_TOUR, tour = tour)
@@ -141,16 +146,16 @@ fun ListsPage(
 
     if (firstStart) {
         AlertDialog(
-            onDismissRequest = { firstStart = false; settings.firstStartDone = true },
+            onDismissRequest = { firstStart = false; markStarted() },
             title = { Text(stringResource(R.string.welcome_title)) },
             text = { Text(stringResource(R.string.welcome_text)) },
             confirmButton = {
-                DialogButton(stringResource(R.string.welcome_start)) { firstStart = false; settings.firstStartDone = true }
+                DialogButton(stringResource(R.string.welcome_start)) { firstStart = false; markStarted() }
             },
             dismissButton = {
                 DialogButton(stringResource(R.string.welcome_tour)) {
                     firstStart = false
-                    settings.firstStartDone = true
+                    markStarted()
                     tour.start()
                 }
             },
@@ -179,7 +184,7 @@ fun ListsPage(
                 scope.launch {
                     when (val result = lists.create(name, names)) {
                         is CreateResult.Created -> onNavigate(Page.List(result.listId))
-                        CreateResult.KeyFileFailed -> problem = R.string.save_failed
+                        CreateResult.KeyFileFailed, CreateResult.Failed -> problem = R.string.save_failed
                     }
                 }
             },

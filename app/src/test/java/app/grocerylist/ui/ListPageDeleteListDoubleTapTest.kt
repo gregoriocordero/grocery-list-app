@@ -79,7 +79,7 @@ class ListPageDeleteListDoubleTapTest {
                 if (n.fetchSemanticsNodes().isNotEmpty()) n.onLast().performClick()
             }
         }
-        rule.waitUntil(5_000) { backs >= 1 }
+        rule.waitDb { backs >= 1 }
         rule.waitForIdle()
         assertEquals(1, backs)
     }

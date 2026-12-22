@@ -53,15 +53,26 @@ class ExportFiles(context: Context) {
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
         val target = File(dir, name)
-        target.writeBytes(ListFile.encode(file).toByteArray(Charsets.UTF_8))
-        if (!ListFile.readsBack(file, target.readBytes())) {
-            target.delete()
-            return null
+        try {
+            target.writeBytes(ListFile.encode(file).toByteArray(Charsets.UTF_8))
+            if (ListFile.readsBack(file, target.readBytes())) {
+                return FileProvider.getUriForFile(app, "${app.packageName}.files", target)
+            }
+        } catch (e: java.io.IOException) {
+            // A full disk: the half-written file goes, and the caller reports that nothing was exported.
         }
-        return FileProvider.getUriForFile(app, "${app.packageName}.files", target)
+        target.delete()
+        return null
+    }
+
+    /** Deletes every export older than [maxAgeMillis] (one day). Run at the start of the app: nothing should linger in the cache. */
+    fun deleteOld(now: Long = System.currentTimeMillis(), maxAgeMillis: Long = DAY_MILLIS) {
+        dir.listFiles()?.forEach { if (now - it.lastModified() > maxAgeMillis) it.delete() }
     }
 
     companion object {
+        const val DAY_MILLIS = 24L * 60 * 60 * 1000
+
         fun share(context: Context, uri: Uri, title: String) {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
@@ -84,6 +95,8 @@ class PendingImport(context: Context) {
         data class Ok(val displayName: String) : Taken
         data class Refused(val problem: ListFile.Problem) : Taken
         data object Unreadable : Taken
+        /** The file reads, but this phone could not keep it (a full disk). Nothing is kept. */
+        data object NotKept : Taken
     }
 
     /** Reads [uri] (at most [ListFile.MAX_BYTES] plus one byte) and keeps it when it reads. Blocking: call off the main thread. */
@@ -102,8 +115,14 @@ class PendingImport(context: Context) {
         val shown = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         } ?: uri.lastPathSegment ?: "file.json"
-        body.writeBytes(bytes)
-        name.writeText(shown.take(200), Charsets.UTF_8)
+        try {
+            body.writeBytes(bytes)
+            name.writeText(shown.take(200), Charsets.UTF_8)
+        } catch (e: java.io.IOException) {
+            // A full disk: nothing half written stays, and the page says that the file could not be kept.
+            clear()
+            return Taken.NotKept
+        }
         return Taken.Ok(shown.take(200))
     }
 
@@ -134,9 +153,16 @@ class PendingImport(context: Context) {
         Claimed(shown, bytes, file)
     }
 
-    fun restore(claimed: Claimed) = synchronized(LOCK) {
-        body.writeBytes(claimed.bytes)
-        name.writeText(claimed.name, Charsets.UTF_8)
+    /** Puts a claimed file back. False when that failed (a full disk): then nothing is kept and the caller still holds [claimed]. */
+    fun restore(claimed: Claimed): Boolean = synchronized(LOCK) {
+        try {
+            body.writeBytes(claimed.bytes)
+            name.writeText(claimed.name, Charsets.UTF_8)
+            true
+        } catch (e: java.io.IOException) {
+            clear()
+            false
+        }
     }
 
     private companion object {
@@ -158,8 +184,8 @@ class PendingImport(context: Context) {
 /** Writes one list as a file and opens the share sheet. False when the list is gone or the file cannot be written. */
 suspend fun exportList(context: Context, lists: Lists, listId: String): Boolean {
     val uri = withContext(Dispatchers.IO) {
-        val state = lists.store.read(listId) ?: return@withContext null
         runCatching {
+            val state = lists.store.read(listId) ?: return@runCatching null
             ExportFiles(context).write(exportFileName(state.name.value, LocalDate.now()), ListFile.One(state.toListData()))
         }.getOrNull()
     } ?: return false
@@ -178,14 +204,15 @@ suspend fun exportTemplate(context: Context, names: List<String>): Boolean {
     return true
 }
 
+/** Writes every list on this phone and the template as one backup file. Null when the file cannot be written. Blocking. */
+fun writeBackup(context: Context, lists: Lists, settings: PhoneSettings): Uri? = runCatching {
+    val all = kotlinx.coroutines.runBlocking { lists.store.readAll() }.map { it.toListData() }
+    ExportFiles(context).write(exportFileName("grocery-lists-backup", LocalDate.now()), ListFile.Backup(settings.template(), all))
+}.getOrNull()
+
 /** Writes every list on this phone and the template as one backup file, then opens the share sheet. False when the file cannot be written. */
 suspend fun exportBackup(context: Context, lists: Lists, settings: PhoneSettings): Boolean {
-    val uri = withContext(Dispatchers.IO) {
-        runCatching {
-            val all = lists.store.readAll().map { it.toListData() }
-            ExportFiles(context).write(exportFileName("grocery-lists-backup", LocalDate.now()), ListFile.Backup(settings.template(), all))
-        }.getOrNull()
-    } ?: return false
+    val uri = withContext(Dispatchers.IO) { writeBackup(context, lists, settings) } ?: return false
     ExportFiles.share(context, uri, context.getString(R.string.backup_share_title))
     return true
 }

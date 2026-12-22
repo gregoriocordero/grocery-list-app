@@ -147,7 +147,7 @@ class ListPageTest {
 
     @Test
     fun `an empty list says what to do first`() {
-        seed(listOf("Dairy"))
+        seed(emptyList())
         showPage()
         rule.onNodeWithText("This list is empty. Tap Add category, then Add item.").assertIsDisplayed()
     }

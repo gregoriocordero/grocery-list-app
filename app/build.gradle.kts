@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Release signing comes only from these env vars. There is no fallback to the debug key.
+// Without them the release APK is unsigned, as F-Droid needs.
+val releaseSigningVars = listOf("RELEASE_KEYSTORE_FILE", "RELEASE_KEYSTORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
+val missingReleaseVars = releaseSigningVars.filter { System.getenv(it).isNullOrEmpty() }
+
 android {
     namespace = "app.grocerylist"
     compileSdk = 36
@@ -27,12 +32,24 @@ android {
         includeInBundle = false
     }
 
+    signingConfigs {
+        if (missingReleaseVars.isEmpty()) {
+            create("release") {
+                storeFile = file(System.getenv("RELEASE_KEYSTORE_FILE"))
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // No R8 yet. No signing config either: the release APK is unsigned until Phase 6b.
+            // No R8 yet, as the spec says nothing about it.
             isMinifyEnabled = false
             // Git state would make the APK differ between two builds of the same source.
             vcsInfo.include = false
+            if (missingReleaseVars.isEmpty()) signingConfig = signingConfigs.getByName("release")
         }
     }
 

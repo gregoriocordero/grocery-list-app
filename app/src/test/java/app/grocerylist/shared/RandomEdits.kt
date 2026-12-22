@@ -50,7 +50,7 @@ object RandomEdits {
                 val target = any(rng, cats.filter { it != cat })
                 deleteCategoryMovingItems(s, k, cat, target, itemsOf(s, cat))
             } else none
-            19 -> addInvitation(s, k, Invitation(Ids.next(known, rng), "Zz9_-aB0cD1eF2gH3iJ4kA", rng.nextInt(1_000_000).toLong(), false))
+            19 -> addInvitation(s, k, Invitation(Ids.next(known, rng), "Zz9_-aB0cD1eF2gH3iJ4kA", rng.nextInt(1_000_000).toLong(), false, false))
             20 -> s.invitations.keys.takeIf { it.isNotEmpty() }?.let { closeInvitation(s, k, any(rng, it.toList())) } ?: none
             21 -> addRelay(s, k, any(rng, hosts))
             22 -> addAdd(s, k, AddRecord(key(rng), any(rng, names), key(rng), key(rng) + key(rng), Ids.next(known, rng)))

@@ -161,7 +161,7 @@ class ChecksTest {
 
     // ---- KeyFile (point 5 and 2): version; old keys and a removed list leave the file
 
-    private fun data() = KeyData(mapOf(token to ListKeys(bob.secret.bytes(), 1, mapOf(0L to k0, 1L to k1))), null)
+    private fun data() = KeyData(mapOf(token to ListKeys(bob.secret.bytes(), 1, mapOf(0L to k0, 1L to k1))), null, emptyMap())
 
     @Test
     fun keyFileVersion() {

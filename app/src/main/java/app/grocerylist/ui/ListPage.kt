@@ -142,7 +142,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         reorder.source = s?.let { ListReorderSource(ReorderEnv(it, toBuyOnly, keptNow.toSet()), lists, listId) { p -> problem.value = p } }
     }
     val preview = reorder.preview
-    LaunchedEffect(s) { reorder.cancel() }
+    LaunchedEffect(s) { reorder.cancel(); reorder.restoreScroll() }
     LaunchedEffect(preview != null) {
         if (preview != null) while (reorder.dragging) {
             reorder.autoScroll()
@@ -156,10 +156,15 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val toBuy = s?.items?.values?.count { it.toBuy.value } ?: 0
     val emptyText = when {
         s == null -> null
+        s.items.isEmpty() && visibleCategories(s).isNotEmpty() -> stringResource(R.string.list_no_items)
         s.items.isEmpty() -> stringResource(R.string.list_empty)
         lines.none { it is ItemLine } -> stringResource(R.string.list_nothing_to_buy)
         else -> null
     }
+
+    // The empty text is one row with a fixed key. Switching To buy and All adds or removes the headings above it, and a
+    // lazy list follows a key: without this the text would end up scrolled out of view.
+    LaunchedEffect(toBuyOnly) { if (emptyText != null) listState.scrollToItem(0) }
 
     fun go(page: Page) {
         if (!leaving) {
@@ -172,7 +177,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         writes.launch {
             when (val r = lists.edit(listId, edit)) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
-                EditResult.ReadOnly -> problem.value = R.string.save_failed
+                EditResult.ReadOnly, EditResult.SaveFailed -> problem.value = R.string.save_failed
                 is EditResult.Done -> Unit
             }
         }
@@ -189,7 +194,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         writes.launch {
             when (val r = lists.edit(listId) { x, key -> moveItem(x, key, line.id, to) }) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
-                EditResult.ReadOnly -> problem.value = R.string.save_failed
+                EditResult.ReadOnly, EditResult.SaveFailed -> problem.value = R.string.save_failed
                 is EditResult.Done -> view.announceForAccessibility(String.format(positionFormat, to + 1, all.size, category))
             }
         }
@@ -204,7 +209,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         writes.launch {
             when (val r = lists.edit(listId) { x, key -> moveCategory(x, key, categoryId, to) }) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
-                EditResult.ReadOnly -> problem.value = R.string.save_failed
+                EditResult.ReadOnly, EditResult.SaveFailed -> problem.value = R.string.save_failed
                 is EditResult.Done -> view.announceForAccessibility(String.format(positionCategoryFormat, to + 1, all.size))
             }
         }
@@ -300,7 +305,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
             val firstItem = lines.firstOrNull { it is ItemLine }?.key
             val firstBuy = lines.firstOrNull { it is ItemLine && it.buy != null }?.key
             val firstGrip = lines.firstOrNull { it is ItemLine }?.key
-            LazyColumn(Modifier.weight(1f).navigationBarsPadding(), state = listState) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding(), state = listState) {
                 items(lines, key = { it.key }) { line ->
                     when (line) {
                         is HeadingLine -> HeadingRow(
@@ -434,6 +439,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     when (lists.delete(listId)) {
                         app.grocerylist.data.DeleteResult.Deleted -> onBack()
                         app.grocerylist.data.DeleteResult.Shared -> problem.value = R.string.list_delete_shared
+                        app.grocerylist.data.DeleteResult.Failed -> problem.value = R.string.save_failed
                     }
                 }
             },
@@ -634,7 +640,7 @@ private class ListReorderSource(
         else lists.edit(listId) { x, key -> moveItem(x, key, id, to) }
         when (r) {
             is EditResult.Refused -> onProblem(r.reason.textRes())
-            EditResult.ReadOnly -> onProblem(R.string.save_failed)
+            EditResult.ReadOnly, EditResult.SaveFailed -> onProblem(R.string.save_failed)
             is EditResult.Done -> Unit
         }
     }

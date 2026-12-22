@@ -67,7 +67,7 @@ class SizeReportTest {
             adds = (0 until members).map { AddRecord(keys[it], "Name$it", keys[0], "d".repeat(128), Ids.next(known, rng)) }.toSet(),
             invitations = (0 until 3).associate {
                 val k = Ids.next(known, rng)
-                k to Invitation(k, "A".repeat(21) + "A", 1798000000L + it, false)
+                k to Invitation(k, "A".repeat(21) + "A", 1798000000L + it, false, false)
             },
             relays = setOf("relay.damus.io", "nos.lol", "relay.primal.net", "nostr.bitcoiner.social"),
         )

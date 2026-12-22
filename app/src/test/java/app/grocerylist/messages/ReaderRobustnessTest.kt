@@ -101,7 +101,7 @@ class ReaderRobustnessTest {
         .put("relays", JSONArray(relays)).put("lists", JSONArray()).toString()
 
     private fun keyFileText(): String = String(
-        KeyFile.encode(KeyData(mapOf(Derive.listIdToken(listId) to ListKeys(bob.secret.bytes(), 1, mapOf(0L to k0, 1L to k1))), null)), UTF_8,
+        KeyFile.encode(KeyData(mapOf(Derive.listIdToken(listId) to ListKeys(bob.secret.bytes(), 1, mapOf(0L to k0, 1L to k1))), null, emptyMap())), UTF_8,
     )
 
     private val linkText = InviteLink.make(listId, j, 2_000_000_000L, listOf("nos.lol"))

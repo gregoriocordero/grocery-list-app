@@ -1,7 +1,7 @@
 androidx.activity:activity 1.13.0 | Apache-2.0 | The Android Open Source Project
 androidx.activity:activity-compose 1.13.0 | Apache-2.0 | The Android Open Source Project
 androidx.activity:activity-ktx 1.13.0 | Apache-2.0 | The Android Open Source Project
-androidx.annotation:annotation 1.9.1 | Apache-2.0 | The Android Open Source Project
+androidx.annotation:annotation 1.10.0 | Apache-2.0 | The Android Open Source Project
 androidx.annotation:annotation-experimental 1.5.0 | Apache-2.0 | The Android Open Source Project
 androidx.arch.core:core-common 2.2.0 | Apache-2.0 | The Android Open Source Project
 androidx.arch.core:core-runtime 2.2.0 | Apache-2.0 | The Android Open Source Project
@@ -60,13 +60,16 @@ androidx.savedstate:savedstate-compose 1.3.2 | Apache-2.0 | The Android Open Sou
 androidx.savedstate:savedstate-ktx 1.3.2 | Apache-2.0 | The Android Open Source Project
 androidx.sqlite:sqlite 2.6.2 | Apache-2.0 | The Android Open Source Project
 androidx.sqlite:sqlite-framework 2.6.2 | Apache-2.0 | The Android Open Source Project
-androidx.startup:startup-runtime 1.1.1 | Apache-2.0 | The Android Open Source Project
+androidx.startup:startup-runtime 1.2.0 | Apache-2.0 | The Android Open Source Project
 androidx.tracing:tracing 1.2.0 | Apache-2.0 | The Android Open Source Project
 androidx.transition:transition 1.6.0 | Apache-2.0 | The Android Open Source Project
 androidx.versionedparcelable:versionedparcelable 1.1.1 | Apache-2.0 | The Android Open Source Project
 androidx.window:window 1.5.0 | Apache-2.0 | The Android Open Source Project
 androidx.window:window-core 1.5.0 | Apache-2.0 | The Android Open Source Project
 com.google.guava:listenablefuture 1.0 | Apache-2.0 | The Guava Authors
+com.squareup.okhttp3:okhttp 5.4.0 | Apache-2.0 | Square, Inc.
+com.squareup.okhttp3:okhttp-android 5.4.0 | Apache-2.0 | Square, Inc.
+com.squareup.okio:okio 3.17.0 | Apache-2.0 | Square, Inc.
 org.bouncycastle:bcprov-jdk18on 1.87 | Bouncy Castle licence | The Legion of the Bouncy Castle Inc.
 org.jetbrains.kotlin:kotlin-stdlib 2.5.0 | Apache-2.0 | JetBrains
 org.jetbrains.kotlinx:kotlinx-coroutines-android 1.9.0 | Apache-2.0 | JetBrains

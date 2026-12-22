@@ -28,11 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import app.grocerylist.R
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.ui.components.ConfirmDialog
 import app.grocerylist.ui.components.HelpButton
 import app.grocerylist.ui.components.ListRow
+import app.grocerylist.ui.components.MessageDialog
 import app.grocerylist.ui.components.SectionHeader
 import app.grocerylist.ui.components.SwitchRow
 import app.grocerylist.ui.components.TopBarBack
@@ -58,6 +60,8 @@ fun SettingsPage(
     var inventory by rememberSaveable { mutableStateOf(settings.inventoryOn) }
     var licences by rememberSaveable { mutableStateOf(false) }
     var backupAsking by rememberSaveable { mutableStateOf(false) }
+    var problem by rememberSaveable { mutableStateOf<Int?>(null) }
+    val writes = rememberWrites()
     val pickRestore = rememberImportPicker { onNavigate(Page.Import) }
     val version = remember { versionName(context) }
     // Kept here, not in the column, so the scroll position survives the licences page.
@@ -82,9 +86,15 @@ fun SettingsPage(
                             label = stringResource(R.string.settings_inventory),
                             supporting = stringResource(R.string.settings_inventory_off),
                             checked = inventory,
-                            onChange = {
-                                inventory = it
-                                settings.inventoryOn = it
+                            onChange = { on ->
+                                inventory = on
+                                // The write runs off the main thread. When it fails, the page shows the stored value again.
+                                writes.launch {
+                                    if (!settings.setInventoryOn(on)) {
+                                        inventory = settings.inventoryOn
+                                        problem = R.string.save_failed_setting
+                                    }
+                                }
                             },
                             modifier = Modifier.tourStop(tour, "inventory"),
                         )
@@ -140,6 +150,7 @@ fun SettingsPage(
             TourOverlay(stops = SETTINGS_TOUR, tour = tour)
         }
     }
+    problem?.let { MessageDialog(stringResource(it)) { problem = null } }
     if (backupAsking) {
         ConfirmDialog(
             title = stringResource(R.string.backup_warn_title),
@@ -160,7 +171,7 @@ private fun LicencesScreen(onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(appColors().background)) {
         Column(Modifier.fillMaxSize()) {
             TopBarBack(title = stringResource(R.string.licences_title), onBack = onClose)
-            LazyColumn(Modifier.weight(1f).navigationBarsPadding()) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()) {
                 item { SectionHeader(stringResource(R.string.licences_head_app), top = 8.dp) }
                 item { BodyText(stringResource(R.string.licences_app)) }
                 item { BodyText(texts.gpl) }

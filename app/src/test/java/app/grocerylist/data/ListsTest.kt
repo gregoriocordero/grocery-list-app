@@ -3,8 +3,10 @@ package app.grocerylist.data
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import app.grocerylist.crypto.Derive
 import app.grocerylist.messages.KeyData
 import app.grocerylist.messages.KeyFile
+import app.grocerylist.messages.PendingJoin
 import app.grocerylist.shared.Refusal
 import app.grocerylist.shared.addRelay
 import app.grocerylist.shared.renameItem
@@ -137,5 +139,29 @@ class ListsTest {
         lists.edit(id) { s, key -> addRelay(s, key, "relay.example") }
         assertEquals(DeleteResult.Shared, lists.delete(id))
         requireNotNull(lists.store.read(id))
+    }
+
+    @Test
+    fun `creating and deleting a list keeps a pending join`() = runBlocking<Unit> {
+        val join = PendingJoin(ByteArray(16) { 1 }, 2_000_000_000, listOf("relay.example"), ByteArray(32) { 2 }, "Bob", 1, "{}")
+        val token = Derive.listIdToken(ByteArray(16) { 3 })
+        lists.keys.update { it.copy(joins = mapOf(token to join)) }
+        fun joins() = (lists.keys.load() as KeyFile.Load.Ok).data.joins.keys
+        val id = (lists.create("Weekend", emptyList()) as CreateResult.Created).listId
+        assertEquals(setOf(token), joins())
+        assertEquals(DeleteResult.Deleted, lists.delete(id))
+        assertEquals(setOf(token), joins())
+    }
+
+    @Test
+    fun `an edit on a list that starts to move meanwhile is read only`() = runBlocking<Unit> {
+        val id = (lists.create("Weekend", emptyList()) as CreateResult.Created).listId
+        // The key file is read between the check of the list's state and the write: the move starts right there.
+        val late = Lists(lists.store, KeyFile(
+            read = { runBlocking { lists.store.changeLocal(id) { it.copy(state = LocalState.MOVING) } }; file },
+            write = { file = it },
+        ))
+        assertEquals(EditResult.ReadOnly, late.edit(id) { s, me -> renameList(s, me, "Other") })
+        assertEquals("Weekend", requireNotNull(lists.store.read(id)).name.value)
     }
 }

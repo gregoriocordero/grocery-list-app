@@ -44,6 +44,9 @@ interface ListDao {
     @Query("SELECT * FROM local_lists WHERE listId = :listId")
     fun local(listId: String): LocalList?
 
+    @Query("SELECT * FROM local_lists")
+    fun allLocal(): List<LocalList>
+
     @Query(
         """
         SELECT l.listId AS id, l.name AS name, lc.state AS state,

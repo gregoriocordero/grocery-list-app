@@ -12,7 +12,7 @@
     <string name="settings_version">Versione</string>
     <string name="settings_licences">Licenze open source</string>
     <string name="settings_privacy_head">Privacy</string>
-    <string name="settings_privacy">Nessun account, nessuna pubblicità, nessuna analisi, nessuno strumento di segnalazione degli errori. Le tue liste restano su questo telefono, salvo quando le condividi. Una lista condivisa viaggia cifrata attraverso relay pubblici. Un relay vede il tuo indirizzo internet. Il relay, e chiunque gli chieda i messaggi conservati, può vedere quando sincronizzi, la dimensione della lista, il numero dei membri e un nome dall\'aspetto casuale per ogni membro e lista. Solo i membri possono leggere il nome della lista, i nomi degli elementi, i numeri e i nomi dei membri. Chi possiede un link di invito può leggere i nomi delle persone che chiedono di entrare con quel link.</string>
+    <string name="settings_privacy">Nessun account, nessuna pubblicità, nessuna analisi, nessuno strumento di segnalazione degli errori e nessun controllo di aggiornamenti. L\'app non chiede alcun permesso e non ha accesso a internet. Le tue liste restano su questo telefono. I file esportati e i backup non sono cifrati. Vanno dove li mandi tu, e chiunque ne abbia uno può leggere le tue liste. Neppure il backup di Android e il trasferimento tra telefoni copiano i dati dell\'app.</string>
     <string name="tour_settings_help_title">Aiuto</string>
     <string name="tour_settings_help">Tocca questo pulsante in qualsiasi momento per vedere cosa fa questa pagina.</string>
     <string name="tour_settings_inventory_title">Inventario</string>
@@ -26,7 +26,7 @@
     <string name="tour_settings_licences_title">Licenze</string>
     <string name="tour_settings_licences">Mostra la licenza di questa app e delle librerie che usa, con le righe di copyright.</string>
     <string name="tour_settings_privacy_title">Privacy</string>
-    <string name="tour_settings_privacy">Le tue liste restano su questo telefono, salvo quando le condividi. Leggi questo testo per sapere cosa vedono i relay.</string>
+    <string name="tour_settings_privacy">Le tue liste restano su questo telefono. Escono solo i file che esporti o salvi, e non sono cifrati.</string>
     <string name="licences_title">Licenze open source</string>
     <string name="licences_head_app">Questa app</string>
     <string name="licences_app">Questa app è distribuita con la GNU General Public License, versione 3 soltanto (GPL-3.0-only). Il testo completo è qui sotto.</string>

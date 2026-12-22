@@ -57,12 +57,13 @@ private fun mergeItem(a: ItemRecord, b: ItemRecord) = ItemRecord(
 /** Closed wins; otherwise the larger serialised form (same text as the codec writes) decides. */
 private fun mergeInvitation(a: Invitation, b: Invitation): Invitation {
     val closed = a.closed || b.closed
-    val x = a.copy(closed = closed)
-    val y = b.copy(closed = closed)
+    val single = a.single || b.single // the flag is set at creation and never changed; true wins if records ever differ
+    val x = a.copy(closed = closed, single = single)
+    val y = b.copy(closed = closed, single = single)
     return if (compareUnsigned(invitationJson(x).toByteArray(UTF_8), invitationJson(y).toByteArray(UTF_8)) >= 0) x else y
 }
 
-private fun invitationJson(i: Invitation) = "{\"s\":\"${i.secret}\",\"t\":${i.created},\"c\":${i.closed}}"
+private fun invitationJson(i: Invitation) = "{\"s\":\"${i.secret}\",\"t\":${i.created},\"c\":${i.closed},\"o\":${i.single}}"
 
 /**
  * Every counter in the state: field stamps and count record stamps of the live items and of the list fields.

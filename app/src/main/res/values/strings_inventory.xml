@@ -3,7 +3,7 @@
     <string name="inventory_title">Inventory</string>
     <string name="inventory_empty">No stock counted yet. Tick items on the List page, or use plus here.</string>
     <string name="inventory_out">Out</string>
-    <string name="inventory_minus">Take one away from %1$s</string>
+    <string name="inventory_minus">Subtract one from %1$s</string>
     <string name="inventory_plus">Add one to %1$s</string>
     <string name="inventory_type_title">Type the stock</string>
     <string name="inventory_type_label">Stock</string>
@@ -24,7 +24,7 @@
     <string name="tour_inventory_unit_title">Unit</string>
     <string name="tour_inventory_unit">If the item has a unit, it is shown after the number.</string>
     <string name="tour_inventory_minus_title">Minus</string>
-    <string name="tour_inventory_minus">Takes one away. It stops at 0. When the stock reaches 0, you can put the item back on the list.</string>
+    <string name="tour_inventory_minus">Subtracts one. It stops at 0. When the stock reaches 0, you can put the item back on the list.</string>
     <string name="tour_inventory_plus_title">Plus</string>
     <string name="tour_inventory_plus">Adds one.</string>
     <string name="tour_inventory_out_title">Out</string>

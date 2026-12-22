@@ -110,9 +110,16 @@ fun SectionHeader(text: String, top: androidx.compose.ui.unit.Dp = 28.dp) {
     )
 }
 
-/** "CEREALI E DERIVATI" becomes "Cereali e derivati" (Italian rules for lower case and accents). */
+/**
+ * "CEREALI E DERIVATI" becomes "Cereali e derivati" (Italian rules for lower case and accents). Only a name that is all
+ * capital letters changes: "USB cables" and "iPhone case" stay as typed.
+ */
 fun sentenceCase(text: String, locale: Locale = Locale.getDefault()): String =
-    text.lowercase(locale).replaceFirstChar { it.titlecase(locale) }
+    if (text == text.uppercase(locale) && text != text.lowercase(locale)) {
+        text.lowercase(locale).replaceFirstChar { it.titlecase(locale) }
+    } else {
+        text
+    }
 
 /** Row of 56 dp minimum height; the whole row is the target. [chevron] adds the arrow at the end. */
 @Composable

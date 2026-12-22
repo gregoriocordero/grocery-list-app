@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lists_title">Liste</string>
-    <string name="lists_empty">Non ci sono ancora liste. Tocca Nuova lista, partecipa a una lista condivisa o importa un file.</string>
+    <string name="lists_empty">Non ci sono ancora liste. Tocca Nuova lista oppure importa un file.</string>
     <string name="lists_new">Nuova lista</string>
     <string name="lists_settings">Impostazioni</string>
     <string name="lists_read_only">Sola lettura su questo telefono</string>
@@ -19,7 +19,7 @@
     <string name="name_empty">Inserisci un nome.</string>
     <string name="name_too_long">Usa al massimo 100 caratteri.</string>
     <string name="welcome_title">Benvenuto</string>
-    <string name="welcome_text">Una lista resta su questo telefono, a meno che tu non la condivida. Tocca Mostra il tour per vedere a cosa serve ogni parte, oppure Inizia per cominciare.</string>
+    <string name="welcome_text">Le tue liste restano su questo telefono. Tocca Mostra il tour per vedere a cosa serve ogni parte, oppure Inizia per cominciare.</string>
     <string name="lists_keys_damaged">Il file delle chiavi non si può leggere, quindi qui tutte le liste sono in sola lettura.</string>
     <string name="welcome_tour">Mostra il tour</string>
     <string name="welcome_start">Inizia</string>
@@ -30,5 +30,5 @@
     <string name="tour_lists_new_title">Nuova lista</string>
     <string name="tour_lists_new">Dai un nome alla lista, poi scegli se partire dal modello o da una lista vuota.</string>
     <string name="tour_lists_settings_title">Impostazioni</string>
-    <string name="tour_lists_settings">Le impostazioni contengono l\'interruttore dell\'inventario e il modello.</string>
+    <string name="tour_lists_settings">Le impostazioni contengono l\'interruttore dell\'inventario e il modello. Da qui puoi anche salvare un backup di tutte le liste e ripristinarne uno.</string>
 </resources>

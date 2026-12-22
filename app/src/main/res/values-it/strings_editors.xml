@@ -51,7 +51,7 @@
     <string name="item_tour_save_title">Salva</string>
     <string name="item_tour_save">Salva le modifiche e torna alla lista.</string>
     <string name="item_tour_delete_title">Elimina</string>
-    <string name="item_tour_delete">Rimuove l\'elemento. In una lista condivisa viene rimosso per tutti i membri.</string>
+    <string name="item_tour_delete">Rimuove l\'elemento da questa lista.</string>
     <string name="category_tour_help_title">Aiuto</string>
     <string name="category_tour_help">Tocca questo pulsante in qualsiasi momento per vedere cosa fa questa pagina.</string>
     <string name="category_tour_name_title">Nome</string>
@@ -59,5 +59,5 @@
     <string name="category_tour_save_title">Salva</string>
     <string name="category_tour_save">Salva il nome e torna alla lista. Una nuova categoria va in fondo.</string>
     <string name="category_tour_delete_title">Elimina</string>
-    <string name="category_tour_delete">Una categoria vuota si conferma e basta. Altrimenti scegli: spostare i suoi elementi in un\'altra categoria, oppure eliminarli. Gli elementi che altri aggiungono nel frattempo fanno tornare la categoria.</string>
+    <string name="category_tour_delete">Una categoria vuota si conferma e basta. Altrimenti scegli: spostare i suoi elementi in un\'altra categoria, oppure eliminarli.</string>
 </resources>

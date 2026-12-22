@@ -212,7 +212,7 @@ class EditsTest {
 
     @Test
     fun invitationsCloseOnce() {
-        val s = done(addInvitation(empty(), ALICE, Invitation("NVT00001", "Zz9_-aB0cD1eF2gH3iJ4kA", 1798000000, false)))
+        val s = done(addInvitation(empty(), ALICE, Invitation("NVT00001", "Zz9_-aB0cD1eF2gH3iJ4kA", 1798000000, false, false)))
         val closed = done(closeInvitation(s, ALICE, "NVT00001"))
         assertTrue(closed.invitations.getValue("NVT00001").closed)
         assertSame(closed, done(closeInvitation(closed, BOB, "NVT00001")))
@@ -254,9 +254,9 @@ class EditsTest {
         val s = empty()
         val secret = "Zz9_-aB0cD1eF2gH3iJ4kA"
         assertTrue(runCatching { addRelay(s, ALICE, "Relay.example") }.isFailure)
-        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("NVT00001", "Zz9_-aB0cD1eF2gH3iJ4kB", 1, false)) }.isFailure)
-        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("NVT00001", secret, -1, false)) }.isFailure)
-        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("nvt00001", secret, 1, false)) }.isFailure)
+        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("NVT00001", "Zz9_-aB0cD1eF2gH3iJ4kB", 1, false, false)) }.isFailure)
+        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("NVT00001", secret, -1, false, false)) }.isFailure)
+        assertTrue(runCatching { addInvitation(s, ALICE, Invitation("nvt00001", secret, 1, false, false)) }.isFailure)
         assertTrue(runCatching { addAdd(s, ALICE, AddRecord(Lists.BOB, "Name", Lists.ALICE, "ab", "NVT00001")) }.isFailure)
         assertTrue(runCatching { addAdd(s, ALICE, AddRecord(Lists.BOB, "Name", Lists.ALICE, "a".repeat(128), "nvt00001")) }.isFailure)
         assertEquals(setOf("relay.example"), done(addRelay(s, ALICE, "relay.example")).relays)

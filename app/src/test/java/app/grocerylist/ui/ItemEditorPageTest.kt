@@ -207,13 +207,13 @@ class ItemEditorPageTest {
     }
 
     @Test
-    fun `when the item was deleted on another phone the page says so, goes back and never creates it again`() {
+    fun `when the item was deleted meanwhile the page says so, goes back and never creates it again`() {
         val listId = newList("Dairy")
         val id = seedItem(listId, "Plimbo")
         show(listId, id)
         runBlocking { lists.edit(listId) { s, key -> app.grocerylist.shared.deleteItem(s, key, id) } }
         rule.waitForIdle()
-        awaitText("This item was deleted on another phone.")
+        awaitText("This item is no longer on this list.")
         rule.onAllNodes(hasText("OK")).onLast().performClick()
         awaitBacks(1)
         rule.waitUntil(5_000) { (read(listId).items.isEmpty()) }

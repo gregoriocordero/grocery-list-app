@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.defaultMinSize
@@ -123,6 +124,10 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
                     // An item that is gone is shown by the gone dialog below.
                     if (result.reason != Refusal.ITEM_GONE) problem = result.reason.textRes()
                 }
+                EditResult.SaveFailed -> {
+                    busy = false
+                    problem = R.string.save_failed
+                }
                 EditResult.ReadOnly -> {
                     busy = false
                     problem = access?.readOnlyTextRes() ?: R.string.readonly_no_keys
@@ -229,7 +234,7 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
             }
             if (writable && state != null && initialized) {
                 Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 24.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

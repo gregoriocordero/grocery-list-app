@@ -50,7 +50,7 @@
     <string name="item_tour_save_title">Save</string>
     <string name="item_tour_save">Saves what you changed and goes back to the list.</string>
     <string name="item_tour_delete_title">Delete</string>
-    <string name="item_tour_delete">Removes the item. In a shared list, it is removed for all members.</string>
+    <string name="item_tour_delete">Removes the item from this list.</string>
     <string name="category_tour_help_title">Help</string>
     <string name="category_tour_help">Tap this button at any time to see what this page does.</string>
     <string name="category_tour_name_title">Name</string>
@@ -58,5 +58,5 @@
     <string name="category_tour_save_title">Save</string>
     <string name="category_tour_save">Saves the name and goes back to the list. A new category goes at the end.</string>
     <string name="category_tour_delete_title">Delete</string>
-    <string name="category_tour_delete">An empty category is only confirmed. Otherwise you choose: move its items to another category, or delete them too. Items that others add meanwhile bring the category back.</string>
+    <string name="category_tour_delete">An empty category is only confirmed. Otherwise you choose: move its items to another category, or delete them too.</string>
 </resources>

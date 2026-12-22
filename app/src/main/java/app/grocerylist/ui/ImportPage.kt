@@ -67,6 +67,7 @@ fun rememberImportPicker(onOpened: () -> Unit): () -> Unit {
                 is PendingImport.Taken.Ok -> opened()
                 is PendingImport.Taken.Refused -> message = taken.problem.textRes()
                 PendingImport.Taken.Unreadable -> message = R.string.import_unreadable
+                PendingImport.Taken.NotKept -> message = R.string.save_failed_setting
             }
         }
     }
@@ -116,6 +117,8 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
             }
         }
     }
+    // A file taken out whose putting back failed: the next tap uses it, so a full disk loses nothing.
+    var held by remember { mutableStateOf<PendingImport.Claimed?>(null) }
     var failed by rememberSaveable { mutableStateOf(false) }
     var replaceTemplate by rememberSaveable { mutableStateOf(false) }
 
@@ -131,21 +134,25 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
     fun apply(alsoTemplate: Boolean) {
         scope.launch {
             withContext(NonCancellable) {
-                val claimed = withContext(Dispatchers.IO) { pending.claim() } ?: return@withContext
+                val claimed = held ?: withContext(Dispatchers.IO) { pending.claim() } ?: return@withContext
+                held = null
+                // The template goes first and is put back when the lists fail, so nothing stays half done.
+                val before = settings.savedTemplate()
                 val done = when (val file = claimed.file) {
                     is ListFile.One -> lists.createAll(listOf(file.list)) is CreateAllResult.Created
-                    is ListFile.Template -> {
-                        settings.saveTemplate(file.names)
-                        true
-                    }
-                    is ListFile.Backup -> (lists.createAll(file.lists) is CreateAllResult.Created).also {
-                        if (it && alsoTemplate) settings.saveTemplate(file.template)
+                    is ListFile.Template -> settings.setTemplate(file.names)
+                    is ListFile.Backup -> {
+                        val templateOk = !alsoTemplate || settings.setTemplate(file.template)
+                        templateOk && (lists.createAll(file.lists) is CreateAllResult.Created).also {
+                            if (!it && alsoTemplate) settings.setTemplate(before)
+                        }
                     }
                 }
                 if (done) {
                     onBack()
                 } else {
-                    withContext(Dispatchers.IO) { pending.restore(claimed) }
+                    // The kept file goes back; when even that fails the page still holds it for the next tap.
+                    if (!withContext(Dispatchers.IO) { pending.restore(claimed) }) held = claimed
                     failed = true
                 }
             }
@@ -161,7 +168,7 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
         when (val s = shown) {
             Shown.Loading -> Unit
             Shown.Missing -> EmptyState(stringResource(R.string.import_unreadable))
-            is Shown.Ready -> LazyColumn(Modifier.weight(1f).navigationBarsPadding()) {
+            is Shown.Ready -> LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()) {
                 item {
                     Text(
                         stringResource(R.string.import_file, s.name),

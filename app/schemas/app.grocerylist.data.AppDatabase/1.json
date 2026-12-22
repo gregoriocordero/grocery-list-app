@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "2e404cd227f560c0304ae36786afbea1",
+    "identityHash": "4eefb2858ef41ae54d8371b253df76fb",
     "entities": [
       {
         "tableName": "lists",
@@ -541,7 +541,7 @@
       },
       {
         "tableName": "invitations",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`listId` TEXT NOT NULL, `id` TEXT NOT NULL, `secret` TEXT NOT NULL, `created` INTEGER NOT NULL, `closed` INTEGER NOT NULL, PRIMARY KEY(`listId`, `id`), FOREIGN KEY(`listId`) REFERENCES `lists`(`listId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`listId` TEXT NOT NULL, `id` TEXT NOT NULL, `secret` TEXT NOT NULL, `created` INTEGER NOT NULL, `closed` INTEGER NOT NULL, `single` INTEGER NOT NULL, PRIMARY KEY(`listId`, `id`), FOREIGN KEY(`listId`) REFERENCES `lists`(`listId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "listId",
@@ -570,6 +570,12 @@
           {
             "fieldPath": "closed",
             "columnName": "closed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "single",
+            "columnName": "single",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -635,7 +641,7 @@
       },
       {
         "tableName": "local_lists",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`listId` TEXT NOT NULL, `creatorPub` TEXT NOT NULL, `nonce` TEXT NOT NULL, `ownMemberPub` TEXT NOT NULL, `epoch` INTEGER NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`listId`), FOREIGN KEY(`listId`) REFERENCES `lists`(`listId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`listId` TEXT NOT NULL, `creatorPub` TEXT NOT NULL, `nonce` TEXT NOT NULL, `ownMemberPub` TEXT NOT NULL, `epoch` INTEGER NOT NULL, `state` TEXT NOT NULL, `publishedHash` TEXT, `pendingEvent` TEXT, `pendingHash` TEXT, `lastEvent` TEXT, `bundle` TEXT, `pendingBundle` TEXT, `pendingWelcomes` TEXT NOT NULL, `noticesTaken` TEXT NOT NULL, `hiddenRequests` TEXT NOT NULL, `lastCreatedAt` INTEGER NOT NULL, `heard` TEXT NOT NULL, `syncedAt` INTEGER NOT NULL, `acceptedRelays` INTEGER NOT NULL, `relayReport` TEXT NOT NULL, `lastSize` INTEGER NOT NULL, `notInList` INTEGER NOT NULL, `unheard` TEXT NOT NULL, `impossibleFrom` TEXT NOT NULL, `stoppedRelays` TEXT NOT NULL, `movedAck` TEXT, `moveCode` TEXT, PRIMARY KEY(`listId`), FOREIGN KEY(`listId`) REFERENCES `lists`(`listId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "listId",
@@ -672,6 +678,124 @@
             "columnName": "state",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "publishedHash",
+            "columnName": "publishedHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingEvent",
+            "columnName": "pendingEvent",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingHash",
+            "columnName": "pendingHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastEvent",
+            "columnName": "lastEvent",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bundle",
+            "columnName": "bundle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingBundle",
+            "columnName": "pendingBundle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingWelcomes",
+            "columnName": "pendingWelcomes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noticesTaken",
+            "columnName": "noticesTaken",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hiddenRequests",
+            "columnName": "hiddenRequests",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastCreatedAt",
+            "columnName": "lastCreatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heard",
+            "columnName": "heard",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncedAt",
+            "columnName": "syncedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "acceptedRelays",
+            "columnName": "acceptedRelays",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relayReport",
+            "columnName": "relayReport",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSize",
+            "columnName": "lastSize",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notInList",
+            "columnName": "notInList",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unheard",
+            "columnName": "unheard",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "impossibleFrom",
+            "columnName": "impossibleFrom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stoppedRelays",
+            "columnName": "stoppedRelays",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "movedAck",
+            "columnName": "movedAck",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "moveCode",
+            "columnName": "moveCode",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -697,7 +821,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2e404cd227f560c0304ae36786afbea1')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4eefb2858ef41ae54d8371b253df76fb')"
     ]
   }
 }

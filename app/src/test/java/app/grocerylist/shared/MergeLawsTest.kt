@@ -140,7 +140,7 @@ class MergeLawsTest {
             adds = (0 until r.nextInt(3)).map {
                 AddRecord(hex(r), names[r.nextInt(names.size)], hex(r), hex(r) + hex(r), invIds[r.nextInt(invIds.size)])
             }.toSet(),
-            invitations = invIds.shuffled(r).take(r.nextInt(3)).associateWith { Invitation(it, secret, num(r), r.nextBoolean()) },
+            invitations = invIds.shuffled(r).take(r.nextInt(3)).associateWith { Invitation(it, secret, num(r), r.nextBoolean(), r.nextBoolean()) },
             relays = hosts.shuffled(r).take(r.nextInt(4)).toSet(),
         )
         // hi raised to cover the counters, so that most states are accepted; the rest stay hostile

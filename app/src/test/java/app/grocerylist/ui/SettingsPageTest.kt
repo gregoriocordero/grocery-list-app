@@ -92,16 +92,14 @@ class SettingsPageTest {
     }
 
     @Test
-    fun `the privacy note states the relay limits without promising more`() {
+    fun `the privacy note says what leaves the phone and what does not`() {
         showPage()
         rule.onNodeWithText("Privacy").performScrollTo()
         rule.onNodeWithText(
-            "No account, no ads, no analytics, no crash reporter. Your lists stay on this phone unless you share them. " +
-                "A shared list is sent encrypted through public relays. A relay sees your internet address. " +
-                "The relay, and anyone who asks it for the stored messages, can see when you sync, the size of the list, " +
-                "the number of members, and a random-looking name for each member and list. " +
-                "Only the members can read the list name, the item names, the numbers and the member names. " +
-                "Anyone who holds an invitation link can read the names of the people who ask to join with it.",
+            "No account, no ads, no analytics, no crash reporter and no update check. " +
+                "The app asks you for no permissions and has no internet access. Your lists stay on this phone. " +
+                "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
+                "Android's own backup and phone transfer skip the app's data.",
         ).performScrollTo().assertIsDisplayed()
     }
 

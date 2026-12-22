@@ -21,14 +21,14 @@
     <string name="template_add_title">Nuova categoria</string>
     <string name="template_reorder">Riordina</string>
     <string name="template_done">Fine</string>
-    <string name="template_reset">Ripristina i 12 nomi originali</string>
+    <string name="template_reset">Reimposta i 12 nomi originali</string>
     <string name="template_rename_title">Rinomina categoria</string>
     <string name="template_name_label">Nome della categoria</string>
     <string name="template_delete">Elimina</string>
     <string name="template_delete_title">Eliminare questa categoria?</string>
     <string name="template_delete_text">%1$s viene tolta dal modello. Le liste esistenti mantengono le loro categorie.</string>
     <string name="template_delete_confirm">Elimina</string>
-    <string name="template_reset_title">Ripristinare il modello?</string>
+    <string name="template_reset_title">Reimpostare il modello?</string>
     <string name="template_reset_text">Il modello torna ai 12 nomi originali. Le tue categorie restano solo se lo scegli.</string>
     <string name="template_reset_keep">Tieni le mie categorie</string>
     <string name="template_reset_drop">Togli le mie categorie</string>
@@ -40,6 +40,6 @@
     <string name="tour_template_add">Aggiunge una categoria in fondo al modello.</string>
     <string name="tour_template_reorder_title">Riordina</string>
     <string name="tour_template_reorder">Trascina la maniglia di una categoria per cambiare l\'ordine. TalkBack può usare anche Sposta su e Sposta giù.</string>
-    <string name="tour_template_reset_title">Ripristina</string>
+    <string name="tour_template_reset_title">Reimposta</string>
     <string name="tour_template_reset">Torna ai 12 nomi originali. Scegli tu se restano le tue categorie.</string>
 </resources>

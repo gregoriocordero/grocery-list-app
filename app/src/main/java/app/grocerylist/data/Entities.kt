@@ -113,7 +113,10 @@ data class AddRow(
     val approverKey: String,
     val invitationId: String,
     val signature: String,
-)
+) {
+    /** The name of a person is not printed (point 6). */
+    override fun toString(): String = "AddRow(listId=$listId, invitationId=$invitationId, name=redacted)"
+}
 
 @Entity(
     tableName = "invitations",
@@ -126,7 +129,10 @@ data class InvitationRow(
     val secret: String,
     val created: Long,
     val closed: Boolean,
-)
+    val single: Boolean,
+) {
+    override fun toString(): String = "InvitationRow(listId=$listId, id=$id, created=$created, secret=redacted)"
+}
 
 @Entity(
     tableName = "relays",
@@ -165,4 +171,50 @@ data class LocalList(
     val ownMemberPub: String,
     val epoch: Long,
     val state: LocalState,
-)
+    /** Sync record (sharing B6, B3): sha-256 of the last state this phone's relays accepted; null before the first upload. */
+    val publishedHash: String? = null,
+    /** The sealed state event waiting for an upload, and the hash of the state it holds. */
+    val pendingEvent: String? = null,
+    val pendingHash: String? = null,
+    /** The last accepted state event, re-sent to relays that do not return it. */
+    val lastEvent: String? = null,
+    /** The bundle of [epoch] as published (null at epoch 0), and a creator's bundle still to upload. */
+    val bundle: String? = null,
+    val pendingBundle: String? = null,
+    /** JSON object: joiner member key to the Welcome event this phone made for that person and no relay has accepted yet (B2.6). */
+    val pendingWelcomes: String = "{}",
+    /** JSON object: closed invitation id to the hosts that took its closed notice (B1a). */
+    val noticesTaken: String = "{}",
+    /** JSON array: member keys of join requests this phone's owner hid (B2.7). Hide is local; nothing is sent. */
+    val hiddenRequests: String = "[]",
+    /** created_at of the last accepted own event (L1). */
+    val lastCreatedAt: Long = 0,
+    /** JSON object: member key to the created_at of the newest valid snapshot heard from them. */
+    val heard: String = "{}",
+    /** Seconds since 1970 of the last round that reached a relay; 0 before the first. */
+    val syncedAt: Long = 0,
+    /** Relays that accepted the last upload. */
+    val acceptedRelays: Int = 0,
+    /** JSON object: relay URL to "STATUS message" of the last upload. */
+    val relayReport: String = "{}",
+    /** Bytes of the last event this phone sent (sharing B6 levels). */
+    val lastSize: Int = 0,
+    /** The newest bundle did not hold our key (L6). */
+    val notInList: Boolean = false,
+    /** JSON array: members of the current roster whose snapshot of this epoch was not read yet. */
+    val unheard: String = "[]",
+    /** JSON array: members whose snapshot was ignored because of an impossible counter (B5). */
+    val impossibleFrom: String = "[]",
+    /** JSON array: relay hosts this phone stopped using for this list (sharing B6). Never sent to anyone. */
+    val stoppedRelays: String = "[]",
+    /** 16 hex characters: the 8-byte move acknowledgement (B4.4). Every snapshot of this phone carries it once set. */
+    val movedAck: String? = null,
+    /** The 16-character move code of a list that is moving (B4.3); null until the code is made. */
+    val moveCode: String? = null,
+) {
+    /** The move code is not printed (point 6). */
+    override fun toString(): String = "LocalList(listId=$listId, epoch=$epoch, state=$state, moveCode=redacted)"
+}
+
+/** The bundle of the present epoch: while a removal waits to be sent, the bundle it wrote (B3, L12). */
+fun LocalList.bundleOfEpoch(): String? = pendingBundle ?: bundle

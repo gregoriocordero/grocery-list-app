@@ -104,6 +104,7 @@ internal class ReorderController(
         val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == rowKey } ?: return
         val shown = src.shown(isCategory, if (isCategory) null else categoryId ?: return)
         anchor = rowKey
+        scrollToRestore = null
         startOffset = info.offset.toFloat()
         height = info.size.toFloat()
         dy = 0f
@@ -172,11 +173,23 @@ internal class ReorderController(
             p.k,
         )
         if (from == to) return run { preview = null }
+        // The lazy list follows its first visible row by key: a row moved above it would shift the view by one row.
+        // The page calls [restoreScroll] when the new state has arrived.
+        scrollToRestore = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         scope.launch {
             // The new state clears the preview too (see cancel). This keeps the dragged order until the write is done.
             src.move(p.isCategory, category, p.id, to)
             preview = null
         }
+    }
+
+    private var scrollToRestore: Pair<Int, Int>? = null
+
+    /** Puts the view back where it was before the last drop, once. Pages with a stored state call it after the state changed. */
+    fun restoreScroll() {
+        val (index, offset) = scrollToRestore ?: return
+        scrollToRestore = null
+        listState.requestScrollToItem(index, offset)
     }
 
     /** Ends a drag without writing: a change from outside, or the gesture was cancelled. */

@@ -206,7 +206,7 @@ class TemplatePageTest {
         reorderOn()
         val action = actionOf("Frozen food", "Move to top")
         rule.runOnIdle { action.action() }
-        rule.waitUntil(5_000) { settings.template().first() == "Frozen food" }
+        rule.waitDb { settings.template().first() == "Frozen food" }
         rule.waitForIdle()
         assertEquals("Toiletries", settings.template()[1])
     }
@@ -233,8 +233,7 @@ class TemplatePageTest {
             action.action()
             action.action()
         }
-        rule.waitForIdle()
-        rule.waitUntil(5_000) { (settings.template()[0]) == ("Frozen food") }
+        rule.waitDb { settings.template().take(3) == listOf("Frozen food", "Cereals and bakery", "Toiletries") }
         assertEquals("Frozen food", settings.template()[0])
         assertEquals("Cereals and bakery", settings.template()[1])
         assertEquals("Toiletries", settings.template()[2])
@@ -367,7 +366,7 @@ class TemplatePageItalianTest {
         rule.setContent { AppTheme { TemplatePage(settings, onBack = {}) } }
         rule.onNodeWithText("Modello").assertIsDisplayed()
         rule.onNodeWithText("Profumeria").assertIsDisplayed()
-        rule.onNodeWithText("Ripristina i 12 nomi originali").assertIsDisplayed()
+        rule.onNodeWithText("Reimposta i 12 nomi originali").assertIsDisplayed()
         settings.resetTemplate()
     }
 
@@ -377,7 +376,7 @@ class TemplatePageItalianTest {
         val settings = PhoneSettings(context)
         settings.saveTemplate(listOf("Toiletries", "Pet food"))
         rule.setContent { AppTheme { TemplatePage(settings, onBack = {}) } }
-        rule.onNodeWithText("Ripristina i 12 nomi originali").performClick()
+        rule.onNodeWithText("Reimposta i 12 nomi originali").performClick()
         rule.onNodeWithText("Togli le mie categorie").performClick()
         rule.waitForIdle()
         rule.waitUntil(5_000) { (settings.template()) == (italianNames(context)) }

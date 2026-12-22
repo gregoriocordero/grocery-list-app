@@ -48,7 +48,7 @@ sealed interface Decoded {
  *            t: tallies, k: count record or null}}, each value except t and k a field
  *   dead    [itemId, ...] deleted items
  *   adds    [[member, name, approver, signature, invitationId], ...]
- *   inv     {invitationId: {s: secret, t: creation time in seconds, c: closed}}
+ *   inv     {invitationId: {s: secret, t: creation time in seconds, c: closed, o: one person only}}
  *   relays  ["host", ...]
  * Decoding: a nesting deeper than 8 is Malformed, checked before parsing. Integers must be Int or Long
  * (org.json gives Double for overflow and for 1e400, which is ImpossibleCounter when positive and
@@ -154,7 +154,7 @@ object ListCodec {
     private fun addJson(a: AddRecord) =
         "[${str(a.member)},${str(a.name)},${str(a.approver)},${str(a.signature)},${str(a.invitation)}]"
 
-    private fun invitationJson(i: Invitation) = "{\"s\":${str(i.secret)},\"t\":${i.created},\"c\":${i.closed}}"
+    private fun invitationJson(i: Invitation) = "{\"s\":${str(i.secret)},\"t\":${i.created},\"c\":${i.closed},\"o\":${i.single}}"
 
     private fun value(v: Any?): String = when (v) {
         null -> "null"
@@ -246,8 +246,8 @@ object ListCodec {
     }
 
     private fun invitation(id: String, x: Any?): Invitation {
-        val o = obj(x, "s", "t", "c")
-        return Invitation(id, token(o.get("s")), integer(o.get("t")), flag(o.get("c")))
+        val o = obj(x, "s", "t", "c", "o")
+        return Invitation(id, token(o.get("s")), integer(o.get("t")), flag(o.get("c")), flag(o.get("o")))
     }
 
     private fun add(x: Any?): AddRecord {

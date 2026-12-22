@@ -23,5 +23,5 @@ fun Access.readOnlyTextRes(): Int? = when (this) {
     Access.KEYS_DAMAGED -> R.string.keyfile_damaged
     Access.LEFT -> R.string.readonly_left
     Access.MOVING -> R.string.readonly_moving
-    Access.GONE -> R.string.readonly_no_keys
+    Access.GONE -> R.string.editor_list_gone
 }

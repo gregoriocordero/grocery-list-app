@@ -107,7 +107,7 @@ class ListCodecDecodeTest {
         assertMalformed(mutate("\"id\":\"Ab3dE5fG7hJ9kLmN2pQrSA\"", "\"id\":\"Ab3dE5fG7hJ9kLmN2pQrS+\""))
         assertMalformed(mutate("\"id\":\"Ab3dE5fG7hJ9kLmN2pQrSA\"", "\"id\":\"Ab3dE5fG7hJ9kLmN2pQrS\""))
         assertMalformed(mutate("\"s\":\"Zz9_-aB0cD1eF2gH3iJ4kA\"", "\"s\":\"Zz9_-aB0cD1eF2gH3iJ4k\""))
-        assertMalformed(mutate("\"c\":false}", "\"c\":\"false\"}"))
+        assertMalformed(mutate("\"o\":false}", "\"o\":\"false\"}"))
         assertMalformed(mutate("[7,\"$K1\",true]", "[7,\"$K1\",1]"))
     }
 
@@ -246,7 +246,7 @@ class ListCodecDecodeTest {
                 }.toSet(),
                 invitations = (0 until random.nextInt(3)).associate {
                     val k = id(known)
-                    k to Invitation(k, token(), long(), random.nextBoolean())
+                    k to Invitation(k, token(), long(), random.nextBoolean(), random.nextBoolean())
                 },
                 relays = (0 until random.nextInt(4)).map { "h${random.nextInt(1000)}.example.org" }.toSet(),
             )

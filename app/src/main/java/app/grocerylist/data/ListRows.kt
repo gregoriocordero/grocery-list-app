@@ -58,7 +58,7 @@ fun ListState.toRows(): ListRows {
         },
         deleted = deletedItems.map { DeletedRow(listId, it) },
         adds = adds.map { AddRow(listId, it.member, it.name, it.approver, it.invitation, it.signature) },
-        invitations = invitations.map { (k, v) -> InvitationRow(listId, k, v.secret, v.created, v.closed) },
+        invitations = invitations.map { (k, v) -> InvitationRow(listId, k, v.secret, v.created, v.closed, v.single) },
         relays = relays.map { RelayRow(listId, it) },
     )
 }
@@ -100,7 +100,7 @@ fun ListRows.toState(): ListState {
         },
         deletedItems = deleted.map { it.itemId }.toSet(),
         adds = adds.map { AddRecord(it.memberKey, it.name, it.approverKey, it.signature, it.invitationId) }.toSet(),
-        invitations = invitations.associate { it.id to Invitation(it.id, it.secret, it.created, it.closed) },
+        invitations = invitations.associate { it.id to Invitation(it.id, it.secret, it.created, it.closed, it.single) },
         relays = relays.map { it.host }.toSet(),
     )
 }

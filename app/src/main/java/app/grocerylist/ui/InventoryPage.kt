@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import app.grocerylist.data.Access
@@ -98,7 +99,7 @@ fun InventoryPage(listId: String, lists: Lists, onBack: () -> Unit) {
     fun report(r: EditResult) {
         when (r) {
             is EditResult.Refused -> problem.value = r.reason.textRes()
-            EditResult.ReadOnly -> problem.value = R.string.save_failed
+            EditResult.ReadOnly, EditResult.SaveFailed -> problem.value = R.string.save_failed
             is EditResult.Done -> Unit
         }
     }
@@ -161,7 +162,7 @@ fun InventoryPage(listId: String, lists: Lists, onBack: () -> Unit) {
                 )
             }
 
-            LazyColumn(Modifier.weight(1f).navigationBarsPadding()) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()) {
                 if (s != null && !anyStock) {
                     item(key = "empty") { EmptyState(stringResource(R.string.inventory_empty)) }
                 }
@@ -313,7 +314,6 @@ private fun StockItemRow(
             ) { Icon(MinusIcon, contentDescription = stringResource(R.string.inventory_minus, line.name)) }
             Row(
                 Modifier
-                    .weight(1f, fill = false)
                     .sizeIn(minWidth = 72.dp, minHeight = 48.dp)
                     .then(if (writable) Modifier.clickable(role = Role.Button, onClick = onType).tapHaptics() else Modifier)
                     .then(if (isFirstItem) Modifier.tourStop(tour, "stock") else Modifier),
@@ -332,6 +332,7 @@ private fun StockItemRow(
                         line.shown.toString(),
                         style = MaterialTheme.typography.headlineSmall,
                         color = t.textPrimary,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(min = 48.dp),
                     )
                     line.unit?.let {

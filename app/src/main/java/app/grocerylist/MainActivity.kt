@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.grocerylist.ui.AppNav
 import app.grocerylist.ui.AppTheme
+import app.grocerylist.ui.StartGate
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,7 +15,7 @@ class MainActivity : ComponentActivity() {
         val app = application as GroceryApp
         setContent {
             AppTheme {
-                AppNav(app.lists, app.settings)
+                StartGate(open = { app.open() }, lists = { app.lists }) { lists -> AppNav(lists, app.settings) }
             }
         }
     }

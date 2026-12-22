@@ -12,7 +12,7 @@
     <string name="settings_version">Version</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_privacy_head">Privacy</string>
-    <string name="settings_privacy">No account, no ads, no analytics, no crash reporter. Your lists stay on this phone unless you share them. A shared list is sent encrypted through public relays. A relay sees your internet address. The relay, and anyone who asks it for the stored messages, can see when you sync, the size of the list, the number of members, and a random-looking name for each member and list. Only the members can read the list name, the item names, the numbers and the member names. Anyone who holds an invitation link can read the names of the people who ask to join with it.</string>
+    <string name="settings_privacy">No account, no ads, no analytics, no crash reporter and no update check. The app asks you for no permissions and has no internet access. Your lists stay on this phone. Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. Android\'s own backup and phone transfer skip the app\'s data.</string>
     <string name="tour_settings_help_title">Help</string>
     <string name="tour_settings_help">Tap this button at any time to see what this page does.</string>
     <string name="tour_settings_inventory_title">Inventory</string>
@@ -26,7 +26,7 @@
     <string name="tour_settings_licences_title">Licences</string>
     <string name="tour_settings_licences">Shows the licence of this app and of the libraries it uses, with their copyright lines.</string>
     <string name="tour_settings_privacy_title">Privacy</string>
-    <string name="tour_settings_privacy">Your lists stay on this phone unless you share them. Read this text for what the relays can see.</string>
+    <string name="tour_settings_privacy">Your lists stay on this phone. Only the files you export or back up leave it, and those files are not encrypted.</string>
     <string name="licences_title">Open-source licences</string>
     <string name="licences_head_app">This app</string>
     <string name="licences_app">This app is licensed under the GNU General Public License, version 3 only (GPL-3.0-only). The full text is below.</string>

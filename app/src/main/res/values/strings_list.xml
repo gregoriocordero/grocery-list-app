@@ -5,6 +5,7 @@
     <string name="list_filter_all">All</string>
     <string name="list_nothing_to_buy">Nothing left to buy.</string>
     <string name="list_empty">This list is empty. Tap Add category, then Add item.</string>
+    <string name="list_no_items">No items yet. Tap Add item.</string>
     <string name="list_add_item_first">Add a category first.</string>
     <string name="list_other_items">Other items</string>
     <string name="list_buy_number">Buy %1$d</string>

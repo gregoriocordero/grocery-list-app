@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="list_export">Esporta</string>
-    <string name="export_share_title">Condividi il file della lista</string>
+    <string name="export_share_title">Esporta il file della lista</string>
     <string name="template_export">Esporta modello</string>
     <string name="template_import">Importa modello</string>
     <string name="lists_import">Importa file</string>
-    <string name="settings_backup">Salva copia di tutte le liste</string>
-    <string name="settings_restore">Ripristina copia</string>
-    <string name="export_failed">Non è stato possibile creare il file. Non è stato condiviso nulla.</string>
+    <string name="settings_backup">Salva backup di tutte le liste</string>
+    <string name="settings_restore">Ripristina backup</string>
+    <string name="export_failed">Non è stato possibile creare il file. Non è stato esportato nulla.</string>
     <string name="import_title">Importa</string>
     <string name="import_file">File: %1$s</string>
     <plurals name="import_categories">
@@ -38,10 +38,10 @@
     <string name="problem_shape">Una parte del file manca o non è quella attesa.</string>
     <string name="problem_text">Un nome nel file è vuoto o troppo lungo.</string>
     <string name="problem_number">Un numero nel file è fuori dai limiti.</string>
-    <string name="backup_warn_title">Salvare una copia di tutte le liste?</string>
-    <string name="backup_warn_text">Il file della copia non è cifrato. Chi lo ha può leggere tutte le tue liste. Conservalo in un posto sicuro.</string>
-    <string name="backup_confirm">Salva copia</string>
-    <string name="backup_share_title">Condividi il file della copia</string>
+    <string name="backup_warn_title">Salvare un backup di tutte le liste?</string>
+    <string name="backup_warn_text">Il file del backup non è cifrato. Chi lo ha può leggere tutte le tue liste. Conservalo in un posto sicuro.</string>
+    <string name="backup_confirm">Salva backup</string>
+    <string name="backup_share_title">Esporta il file del backup</string>
     <string name="tour_import_help_title">Aiuto</string>
     <string name="tour_import_help">Riapre questo tour.</string>
     <string name="tour_import_read_title">Cosa è stato letto</string>
@@ -49,17 +49,17 @@
     <string name="tour_import_buttons_title">I pulsanti</string>
     <string name="tour_import_buttons">Crea lista, Sostituisci modello o Crea tutte le liste fanno la modifica. Annulla lascia tutto com\'è.</string>
     <string name="tour_import_template_title">Sostituisci anche il modello</string>
-    <string name="tour_import_template">Solo per una copia. È disattivato di default, quindi il modello resta finché non lo spunti.</string>
+    <string name="tour_import_template">Solo per un backup. È disattivato per impostazione predefinita, quindi il modello resta finché non lo spunti.</string>
     <string name="tour_import_none_title">Ancora nulla cambia</string>
     <string name="tour_import_none">Aprire un file non cambia nulla. Solo un pulsante che tocchi scrive nelle tue liste.</string>
     <string name="tour_lists_import_title">Importa file</string>
     <string name="tour_lists_import">Apre un file salvato da questa app. Vedi cosa contiene prima che cambi qualcosa.</string>
     <string name="tour_template_export_title">Esporta modello</string>
-    <string name="tour_template_export">Condivide il modello come file da conservare o inviare.</string>
+    <string name="tour_template_export">Esporta il modello come file da conservare o inviare.</string>
     <string name="tour_template_import_title">Importa modello</string>
     <string name="tour_template_import">Apre un file e mostra cosa contiene. Non cambia nulla finché non tocchi un pulsante.</string>
-    <string name="tour_settings_backup_title">Salva copia di tutte le liste</string>
+    <string name="tour_settings_backup_title">Salva backup di tutte le liste</string>
     <string name="tour_settings_backup">Salva in un unico file tutte le liste di questo telefono e il modello. Il file non è cifrato.</string>
-    <string name="tour_settings_restore_title">Ripristina copia</string>
-    <string name="tour_settings_restore">Apre un file di copia. Ripristinare aggiunge nuove liste e non sostituisce mai quelle che hai.</string>
+    <string name="tour_settings_restore_title">Ripristina backup</string>
+    <string name="tour_settings_restore">Apre un file di backup. Ripristinare aggiunge nuove liste e non sostituisce mai quelle che hai.</string>
 </resources>

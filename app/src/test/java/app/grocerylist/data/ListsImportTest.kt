@@ -138,7 +138,7 @@ class ListsImportTest {
         val kept = (lists.create("Trip", emptyList()) as CreateResult.Created).listId
         // Join and Move write the key first; its rows come later. Nothing here removes that key.
         val early = Derive.listIdToken(Derive.listId(ByteArray(32) { 7 }, ByteArray(16) { 9 }))
-        lists.keys.update { d -> KeyData(d.lists + (early to ListKeys(ByteArray(32) { 1 }, 0, mapOf(0L to ByteArray(32) { 2 }))), d.move) }
+        lists.keys.update { d -> d.copy(lists = d.lists + (early to ListKeys(ByteArray(32) { 1 }, 0, mapOf(0L to ByteArray(32) { 2 })))) }
         assertTrue(lists.createAll(listOf(weekend)) is CreateAllResult.Created)
         assertEquals(setOf(kept, early) + (lists.store.readAll().map { it.id }.toSet() - kept), lists.readableTokens())
     }

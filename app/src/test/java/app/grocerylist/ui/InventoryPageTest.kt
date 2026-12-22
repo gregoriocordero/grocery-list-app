@@ -142,7 +142,7 @@ class InventoryPageTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
     }
 
-    private fun minusLabel(name: String) = "Take one away from $name"
+    private fun minusLabel(name: String) = "Subtract one from $name"
     private fun plusLabel(name: String) = "Add one to $name"
 
     @Test

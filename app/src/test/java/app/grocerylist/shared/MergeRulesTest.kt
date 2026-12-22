@@ -53,7 +53,7 @@ class MergeRulesTest {
 
     @Test
     fun invitationsClosedWinsAndTheLargerFormOtherwise() {
-        val open = Invitation("INV00001", "Zz9_-aB0cD1eF2gH3iJ4kA", 1798000000, false)
+        val open = Invitation("INV00001", "Zz9_-aB0cD1eF2gH3iJ4kA", 1798000000, false, false)
         val closed = open.copy(closed = true)
         val other = open.copy(secret = "Zz9_-aB0cD1eF2gH3iJ4kB")
         val a = base.copy(invitations = mapOf("INV00001" to open))

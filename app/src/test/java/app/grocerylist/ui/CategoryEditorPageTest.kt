@@ -257,7 +257,7 @@ class CategoryEditorPageTest {
         runBlocking { lists.edit(listId) { s, key -> deleteCategoryWithItems(s, key, bakery, itemsOf(s, bakery)) } }
         rule.waitForIdle()
         tapDialog("Bakery")
-        awaitText("This category was deleted on another phone.")
+        awaitText("This category is no longer on this list.")
         tapDialog("OK")
         rule.onNodeWithText("Move the items to").assertIsDisplayed()
         rule.onAllNodes(hasText("Bakery")).assertCountEquals(0)
@@ -265,13 +265,13 @@ class CategoryEditorPageTest {
     }
 
     @Test
-    fun `a category deleted on another phone while the page is open says so and goes back`() {
+    fun `a category deleted meanwhile while the page is open says so and goes back`() {
         val listId = newList("Dairy", "Bakery")
         val dairy = categoryNamed(read(listId), "Dairy")
         show(listId, dairy)
         runBlocking { lists.edit(listId) { s, key -> deleteCategoryWithItems(s, key, dairy, itemsOf(s, dairy)) } }
         rule.waitForIdle()
-        awaitText("This category was deleted on another phone.")
+        awaitText("This category is no longer on this list.")
         tapDialog("OK")
         awaitBacks(1)
     }

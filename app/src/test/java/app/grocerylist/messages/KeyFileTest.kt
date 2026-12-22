@@ -26,6 +26,7 @@ class KeyFileTest {
     private fun sample(): KeyData = KeyData(
         mapOf(token to ListKeys(member, 1, mapOf(0L to ByteArray(32) { 4 }, 1L to ByteArray(32) { 5 }))),
         MoveSlot.Ack(ByteArray(8) { 6 }),
+        emptyMap(),
     )
 
     private fun file(): File = File(tmp.root, KeyFile.FILE_NAME)
@@ -49,7 +50,7 @@ class KeyFileTest {
     @Test
     fun ephemeralSlotRoundTrips() {
         val k = keys()
-        k.update { KeyData(emptyMap(), MoveSlot.Ephemeral(ByteArray(32) { 8 })) }
+        k.update { d -> d.copy(move = MoveSlot.Ephemeral(ByteArray(32) { 8 })) }
         val move = (k.load() as KeyFile.Load.Ok).data.move as MoveSlot.Ephemeral
         assertArrayEquals(ByteArray(32) { 8 }, move.secret)
     }
@@ -107,12 +108,70 @@ class KeyFileTest {
             pool.execute {
                 for (i in 0 until 25) {
                     val tok = Base64Text.encodeUrl(ByteArray(16) { b -> (t * 25 + i + b).toByte() })
-                    k.update { old -> KeyData(old.lists + (tok to ListKeys(member, 0, mapOf(0L to ByteArray(32)))), old.move) }
+                    k.update { old -> old.copy(lists = old.lists + (tok to ListKeys(member, 0, mapOf(0L to ByteArray(32))))) }
                 }
             }
         }
         pool.shutdown()
         assertTrue(pool.awaitTermination(50, TimeUnit.SECONDS))
         assertEquals(200, (k.load() as KeyFile.Load.Ok).data.lists.size)
+    }
+
+    @Test
+    fun aPendingJoinSurvivesTheFileAndACopyKeepsIt() {
+        val join = PendingJoin(ByteArray(16) { 7 }, 1_800_086_400L, listOf("relay-a.example", "relay-b.example"), member, "Bob \"B\" Ü", 1_800_000_000L, "{\"id\":\"x/y\"}")
+        val k = keys()
+        k.update { it.copy(joins = mapOf(token to join)) }
+        k.update { it.copy(lists = it.lists + (token to ListKeys(member, 0, mapOf(0L to ByteArray(32))))) }
+        val back = (keys().load() as KeyFile.Load.Ok).data.joins.getValue(token)
+        assertEquals("Bob \"B\" Ü", back.name)
+        assertEquals("{\"id\":\"x/y\"}", back.request)
+        assertEquals(listOf("relay-a.example", "relay-b.example"), back.hosts)
+        assertEquals(1_800_086_400L, back.expiry)
+        assertTrue(back.joinKey.contentEquals(join.joinKey) && back.member.contentEquals(member))
+        assertEquals("PendingJoin(redacted)", back.toString())
+    }
+
+    private fun received(n: Int, stored: Boolean) = Received(
+        Move.Entry(ByteArray(16) { n.toByte() }, Fixture.key(n).secret, ByteArray(32) { (n + 1).toByte() }, n.toLong(), ByteArray(32) { (n + 2).toByte() }, ByteArray(16) { (n + 3).toByte() }),
+        stored,
+    )
+
+    private fun open(): KeyData = sample().copy(
+        move = MoveSlot.Ack(ByteArray(8) { 6 }, listOf("relay-a.example", "relay-b.example"),
+            mapOf(Base64Text.encodeUrl(ByteArray(16) { 1 }) to received(1, true), Base64Text.encodeUrl(ByteArray(16) { 2 }) to received(2, false))),
+    )
+
+    @Test
+    fun anOpenConfirmationWithItsListsRoundTripsAndStaysRedacted() {
+        val k = keys()
+        k.update { open() }
+        val back = (keys().load() as KeyFile.Load.Ok).data
+        assertArrayEquals(KeyFile.encode(open()), KeyFile.encode(back))
+        val slot = back.move as MoveSlot.Ack
+        assertEquals(listOf("relay-a.example", "relay-b.example"), slot.relays)
+        val r = slot.lists.getValue(Base64Text.encodeUrl(ByteArray(16) { 2 }))
+        assertEquals(false, r.stored)
+        assertEquals(2L, r.entry.epoch)
+        assertArrayEquals(ByteArray(32) { 4 }, r.entry.creatorPub)
+        assertArrayEquals(ByteArray(16) { 5 }, r.entry.nonce16)
+        assertArrayEquals(ByteArray(16) { 2 }, r.entry.listId16)
+        assertEquals("Ack(redacted)", slot.toString())
+        assertEquals("Received(redacted)", r.toString())
+    }
+
+    @Test
+    fun anOpenConfirmationWithABadFieldIsRefused() {
+        val good = String(KeyFile.encode(open()), Charsets.UTF_8)
+        for (bad in listOf(
+            good.replaceFirst("\"stored\":true", "\"stored\":1"),
+            good.replaceFirst("\"nonce\":\"04", "\"nonce\":\"4"),
+            good.replaceFirst("\"epoch\":1", "\"epoch\":-1"),
+            good.replaceFirst("\"relays\":[\"relay-a.example\",\"relay-b.example\"]", "\"relays\":[1]"),
+            good.replaceFirst(",\"stored\":true", ""),
+        )) {
+            file().writeText(bad)
+            assertTrue(bad, keys().load() is KeyFile.Load.Damaged)
+        }
     }
 }

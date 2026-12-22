@@ -5,6 +5,7 @@
     <string name="list_filter_all">Tutti</string>
     <string name="list_nothing_to_buy">Non resta niente da comprare.</string>
     <string name="list_empty">Questa lista è vuota. Tocca Aggiungi categoria, poi Aggiungi elemento.</string>
+    <string name="list_no_items">Ancora nessun elemento. Tocca Aggiungi elemento.</string>
     <string name="list_add_item_first">Aggiungi prima una categoria.</string>
     <string name="list_other_items">Altri elementi</string>
     <string name="list_buy_number">Compra %1$d</string>
@@ -41,8 +42,8 @@
     <string name="tour_list_tick_title">Spunta</string>
     <string name="tour_list_tick">Tocca il cerchio quando hai comprato un elemento. Con l\'inventario attivo ti viene chiesto quanti ne hai comprati. Toccalo di nuovo per rimettere l\'elemento nella lista.</string>
     <string name="tour_list_row_title">Elemento</string>
-    <string name="tour_list_row">Tocca un elemento per cambiarne nome, categoria, unità o quantità da comprare.</string>
-    <string name="tour_list_buy_title">Quantità da comprare</string>
+    <string name="tour_list_row">Tocca un elemento per cambiarne nome, categoria, unità o numero da comprare.</string>
+    <string name="tour_list_buy_title">Numero da comprare</string>
     <string name="tour_list_buy">Il numero dopo un elemento indica quanti ne vanno comprati.</string>
     <string name="tour_list_add_item_title">Aggiungi elemento</string>
     <string name="tour_list_add_item">Aggiungi un elemento a una categoria. Se la lista non ne ha, aggiungi prima una categoria.</string>
