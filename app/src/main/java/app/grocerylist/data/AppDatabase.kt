@@ -96,6 +96,8 @@ fun openChecked(context: Context, name: String = "lists.db"): OpenResult {
             Peek.Fine -> Unit
         }
     }
+    // Only a file that passed the check above, and before Room touches it.
+    DatabaseBackup.backupBeforeUpdate(context.applicationContext, file)
     val db = openAppDatabase(context, name)
     return try {
         db.openHelper.writableDatabase

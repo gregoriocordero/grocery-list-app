@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vibration">Vibrazione dei pulsanti</string>
+    <string name="settings_vibration_note">Una breve vibrazione quando tocchi un pulsante.</string>
+    <string name="tour_settings_vibration_title">Vibrazione dei pulsanti</string>
+    <string name="tour_settings_vibration">Attiva o disattiva la vibrazione dei pulsanti. La maniglia per trascinare in modalità Riordina vibra sempre.</string>
+</resources>

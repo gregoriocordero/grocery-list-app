@@ -4,6 +4,9 @@ import android.app.Application
 import android.app.Activity
 import android.os.Bundle
 import androidx.work.Configuration
+import app.grocerylist.backup.AutoBackup
+import app.grocerylist.data.AppDatabase
+import app.grocerylist.data.DatabaseBackup
 import app.grocerylist.data.ExportFiles
 import app.grocerylist.data.ListStore
 import app.grocerylist.data.Lists
@@ -73,7 +76,14 @@ class GroceryApp : Application(), Configuration.Provider {
         )
     }
     /** The two Move pages' objects: one per process, so a rebuilt activity finds the code, the typed text and the messages again. */
-    val moveTools: MoveTools by lazy { MoveTools(moveOut, moveIn, keys, ::inApp) }
+    val moveTools: MoveTools get() = moveToolsLazy.value
+    private val moveToolsLazy = lazy { MoveTools(moveOut, moveIn, keys, ::inApp) }
+    /** A new start of the screen: what was typed or said on the Move pages goes. Builds nothing: the database may not be open yet. */
+    fun forgetMovePages() {
+        if (!moveToolsLazy.isInitialized()) return
+        moveTools.leftOld()
+        moveTools.leftNew()
+    }
     private val scheduler by lazy {
         SyncScheduler(appScope, { System.currentTimeMillis() }, { sharedLists(store, keys, settings.relays()) }) { id, relays ->
             // An open move confirmation goes on first; one key file read when nothing is open.
@@ -96,10 +106,11 @@ class GroceryApp : Application(), Configuration.Provider {
     /** The lists, once [open] has given [OpenResult.Opened]. Without it, the database opens here, unchecked (tests). */
     val lists: Lists
         get() = opened ?: synchronized(this) {
-            opened ?: newLists(ListStore(openAppDatabase(this))).also { opened = it }
+            opened ?: newLists(openAppDatabase(this)).also { opened = it }
         }
 
-    private fun newLists(store: ListStore) = Lists(store, keys, onEdited = { scheduler.edited(it) })
+    private fun newLists(db: AppDatabase) =
+        Lists(ListStore(db, beforeListDelete = { DatabaseBackup.deleteCopies(this) }), keys, onEdited = { scheduler.edited(it) })
 
     val updates by lazy { app.grocerylist.ui.Updates(this, writes) }
 
@@ -108,6 +119,7 @@ class GroceryApp : Application(), Configuration.Provider {
         registerActivityLifecycleCallbacks(Visibility())
         // Export files older than a day are of no use any more: nothing should stay in the cache.
         writes.launch(Dispatchers.IO) { runCatching { ExportFiles(this@GroceryApp).deleteOld() } }
+        writes.launch(Dispatchers.IO) { runCatching { AutoBackup.ensureScheduled(this@GroceryApp) } }
     }
 
     /**
@@ -119,7 +131,7 @@ class GroceryApp : Application(), Configuration.Provider {
             synchronized(this@GroceryApp) {
                 opened?.let { return@synchronized OpenResult.Opened(it.store.database()) }
                 val r = openChecked(this@GroceryApp)
-                if (r is OpenResult.Opened) opened = newLists(ListStore(r.db))
+                if (r is OpenResult.Opened) opened = newLists(r.db)
                 r
             }
         }

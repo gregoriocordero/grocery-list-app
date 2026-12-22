@@ -105,12 +105,14 @@ class SharePageInvitationTest {
     @Test
     fun `the creator can close the invitation and the QR code goes`() {
         world.invite()
-        show()
+        val tools = show()
         rule.waitDb { qrCount() > 0 }
         rule.button(s(R.string.share_close)).performScrollTo().performClick()
         rule.onAllNodes(androidx.compose.ui.test.hasText(s(R.string.share_close_title))).fetchSemanticsNodes().also { assertEquals(1, it.size) }
         rule.onAllNodes(androidx.compose.ui.test.hasText(s(R.string.share_close)) and androidx.compose.ui.test.hasClickAction()).let { it[it.fetchSemanticsNodes().size - 1] }.performClick()
         rule.waitDb { qrCount() == 0 }
+        // The QR code goes before the work ends, and the closing notice then scrolls the page to itself.
+        rule.waitDb { !tools.work(world.c.listId).busy.value }
         assertTrue(runBlocking { world.c.creatorPhone.store.read(world.c.listId)!!.invitations.values.single().closed })
         rule.shown(s(R.string.share_no_invitation))
     }

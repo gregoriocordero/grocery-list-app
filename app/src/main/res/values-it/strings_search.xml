@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_open">Cerca</string>
+    <string name="search_hint">Cerca elementi</string>
+    <string name="search_close">Chiudi la ricerca</string>
+    <string name="search_no_results">Nessun elemento corrisponde.</string>
+    <string name="tour_search_title">Cerca</string>
+    <string name="tour_lists_search">Trova un elemento per nome in tutte le tue liste. Tocca un risultato per aprire la sua lista su quell\'elemento. Il cerchio lo spunta, come nella pagina della lista.</string>
+    <string name="tour_list_search">Trova un elemento di questa lista per nome, anche se \"Da comprare\" lo nasconde. Tocca un risultato per vederlo nella lista. Il cerchio lo spunta.</string>
+</resources>

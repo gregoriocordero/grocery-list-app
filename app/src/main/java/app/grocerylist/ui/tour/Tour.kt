@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -121,7 +122,11 @@ fun TourOverlay(stops: List<TourStop>, tour: TourState) {
     if (!tour.open.value) return
     val visible = stops.filter { it.id in tour.rects }
     if (visible.isEmpty()) {
-        tour.close()
+        // After a rotation the parts have not reported their place yet: close only if none has a frame later.
+        LaunchedEffect(tour) {
+            withFrameNanos { }
+            if (stops.none { it.id in tour.rects }) tour.close()
+        }
         return
     }
     // The step counts in all [stops]: a lazy list may drop an earlier part while it scrolls to this one.

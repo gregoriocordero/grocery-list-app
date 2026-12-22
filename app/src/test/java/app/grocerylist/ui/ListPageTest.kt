@@ -1,5 +1,11 @@
 package app.grocerylist.ui
 
+import org.robolectric.annotation.Config
+import org.junit.Assert.assertFalse
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -142,6 +148,24 @@ class ListPageTest {
         showPage(fontScale = 2f)
         rule.onNodeWithText("Add item").assertIsDisplayed()
         rule.onNodeWithText("Add category").assertIsDisplayed()
+    }
+
+    /** 360 dp wide, font 1.3: the search icon is in the filter row, so the name keeps the room it had in 0.2.0. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `search is at the end of the filter row and leaves the name and the filters whole`() {
+        seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")))
+        showPage(fontScale = 1.3f)
+        val search = rule.onNodeWithContentDescription("Search").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).fetchSemanticsNode().boundsInRoot
+        val filter = rule.onNodeWithText("All").fetchSemanticsNode().boundsInRoot
+        val help = rule.onNodeWithContentDescription("Show help").fetchSemanticsNode().boundsInRoot
+        assertTrue("search is in the top bar", search.top >= help.bottom)
+        assertTrue("search is not after the filters", search.left >= filter.right && search.top < filter.bottom && search.bottom > filter.top)
+        for (label in listOf("To buy", "All")) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            rule.onNodeWithText(label).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
+            assertFalse("$label is cut", layouts.single().isLineEllipsized(0))
+        }
     }
 
     @Test
@@ -306,7 +330,6 @@ class ListPageTest {
         rule.onNodeWithText("This list is read-only on this phone. Its keys are not on this phone, so it cannot be changed here.")
             .assertIsDisplayed()
         rule.onAllNodes(hasText("Add item")).assertCountEquals(0)
-        rule.onAllNodes(hasContentDescription("Menu")).assertCountEquals(0)
     }
 
     @Test
@@ -353,9 +376,9 @@ class ListPageTest {
         seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")))
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 8").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 10").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 8").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 10").assertIsDisplayed()
     }
 
     @Test

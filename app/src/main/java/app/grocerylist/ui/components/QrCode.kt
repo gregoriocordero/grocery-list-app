@@ -4,12 +4,14 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
@@ -63,16 +65,18 @@ object QrCodes {
 }
 
 /**
- * A QR code for [text]. Black on white in both themes, because a code must read the same everywhere; at least 240 dp.
+ * A QR code for [text]. Black on white in both themes, because a code must read the same everywhere; at least 240 dp,
+ * and no taller than the screen leaves room for (landscape).
  * [contentDescription] says what the code is for. The text itself is never read out.
  */
 @Composable
 fun QrCode(text: String, contentDescription: String, modifier: Modifier = Modifier) {
     val image = remember(text) { QrCodes.bitmap(text) }
+    val most = (LocalConfiguration.current.screenHeightDp - 96).coerceAtLeast(240).dp
     Image(
         bitmap = image,
         contentDescription = contentDescription,
         filterQuality = FilterQuality.None,
-        modifier = modifier.sizeIn(minWidth = 240.dp, minHeight = 240.dp).aspectRatio(1f),
+        modifier = modifier.wrapContentWidth().sizeIn(minWidth = 240.dp, minHeight = 240.dp, maxWidth = most, maxHeight = most).aspectRatio(1f),
     )
 }

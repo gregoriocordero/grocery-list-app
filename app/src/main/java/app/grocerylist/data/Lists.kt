@@ -179,6 +179,20 @@ class Lists(
         }
     } }
 
+    /**
+     * A new list with the live categories and items of [listId] under [name], every item to buy and stock 0. New
+     * keys and ids, not shared: nothing of the original's members, relays or stamps comes along.
+     */
+    suspend fun copy(listId: String, name: String): CreateAllResult {
+        val data = try {
+            store.read(listId)?.toListData()
+        } catch (e: android.database.sqlite.SQLiteException) {
+            null
+        } ?: return CreateAllResult.Failed
+        val categories = data.categories.map { c -> c.copy(items = c.items.map { it.copy(toBuy = true, stock = 0) }) }
+        return createAll(listOf(ListData(name, categories)))
+    }
+
     private class Plan(val data: ListData, val pair: KeyPair, val nonce: ByteArray, val token: String, val listKey: ByteArray)
 
     /** Deletes a list that is not shared: rows first, then its keys. */

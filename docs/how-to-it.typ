@@ -7,7 +7,7 @@
 #set heading(numbering: "1.")
 #set figure(gap: 0.6em)
 
-#let ready = ("lists", "list", "item-editor", "list-reorder", "inventory", "template", "new-list", "import", "settings", "share-invite", "join", "join-waiting", "share-request", "share-members", "move-old", "move-new", "settings-privacy")
+#let ready = ("lists", "list", "item-editor", "list-reorder", "inventory", "template", "new-list", "import", "settings", "share-invite", "join", "join-waiting", "share-request", "share-members", "move-old", "move-new", "settings-privacy", "search")
 #let shot(name, caption) = s.shot("images/it/", ready, name, caption)
 #let pair = s.pair
 
@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
   #v(0.4cm)
-  #text(size: 12pt)[Versione 0.2.0 per Android]
+  #text(size: 12pt)[Versione 0.3.0 per Android]
   #v(1cm)
 ]
 
@@ -40,6 +40,17 @@ Le parole in grassetto sono pulsanti e titoli sullo schermo. Il pulsante *?* in 
 Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocca *Fine*. Con TalkBack puoi usare *Sposta su* e *Sposta giù*.
 
 #shot("list-reorder", [Il riordino.])
+
+== Cercare e copiare
+#idx("Cerca")
+#idx("Copia")
+
++ Tocca *Cerca* e scrivi una parte del nome. Nella pagina Liste cerca in tutte le liste. In una lista il pulsante è accanto a *Da comprare* e *Tutti* e cerca in quella lista, anche tra gli elementi che *Da comprare* nasconde.
++ Tocca un risultato per vedere l'elemento nella sua lista, oppure il suo cerchio per spuntarlo.
++ Per copiare una lista apri *Menu*, tocca *Copia lista* e dai un nome alla copia. I suoi elementi sono tutti da comprare, la scorta è 0 e non è condivisa. Puoi copiare anche una lista di sola lettura, e la copia si può modificare.
++ Per copiare un elemento, aprilo, tocca *Duplica*, cambia quello che serve e tocca *Salva*.
+
+#shot("search", [La ricerca.])
 
 = Fare la spesa
 #idx("Spesa")
@@ -106,6 +117,14 @@ La pagina *Modello* ha *Esporta modello* e *Importa modello*.
 *Risultato:* le liste del backup vengono aggiunte come liste nuove. Nessuna delle tue liste viene sostituita. Non sono condivise.
 
 *Attenzione:* il backup non è cifrato. Non contiene chiavi né membri, quindi non può far tornare condivisa una lista.
+
+== Backup automatico
+#idx("Backup automatico")
+
++ Apri *Impostazioni*. In *Backup automatico*, accanto a *Salva backup di tutte le liste*, scegli *Ogni giorno*, *Ogni settimana* o *Ogni mese*.
++ Scegli il file una volta sola. Ogni backup ne sostituisce il contenuto. Con *Cambia file* ne scegli un altro. Se il file che scegli contiene già un backup con delle liste, l'app chiede prima di sostituirlo. Quando sul telefono non ci sono liste, quel backup resta com'è.
+
+*Risultato:* in quel file finisce lo stesso contenuto di *Salva backup di tutte le liste*. Le Impostazioni mostrano l'ultimo backup e l'ultimo non riuscito. È *Disattivato* finché non lo attivi. Il file non è cifrato.
 
 #shot("settings", [Le Impostazioni.])
 
@@ -202,6 +221,12 @@ Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei memb
 
 #shot("settings-privacy", [Il testo sulla privacy.])
 
+= Impostazioni e aiuto
+#idx("Vibrazione")
+#idx("Manuale")
+
+Nelle *Impostazioni*, *Vibrazione dei pulsanti* toglie la breve vibrazione dei pulsanti. Sotto *Aiuto*, *Mostra il tour* riavvia il tour, mentre *Manuale d’uso* e *Documentazione dell’app* aprono il PDF nel browser. L'app da sé non scarica nulla.
+
 = Aggiornamenti
 #idx("Aggiornamenti")
 
@@ -209,6 +234,8 @@ Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei memb
 + Se c'è una versione più recente, tocca *Scarica*, poi apri il file e installalo.
 
 *Controlla gli aggiornamenti automaticamente* controlla una volta al giorno, quando apri l'app. È spento finché non lo attivi. Finché è spento, l'app te lo ricorda una volta alla settimana. Le liste restano.
+
+Dopo un aggiornamento l'app mostra una volta le novità. Prima che una versione più nuova apra le tue liste, l'app tiene sul telefono una copia di sicurezza del suo database. Ne tiene al massimo tre, senza il file delle chiavi, ed eliminando una lista le cancella.
 
 = Cosa fare se
 #idx("Problemi")

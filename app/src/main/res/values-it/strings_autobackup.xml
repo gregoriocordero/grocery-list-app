@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_title">Backup automatico</string>
+    <string name="auto_off">Disattivato</string>
+    <string name="auto_daily">Ogni giorno</string>
+    <string name="auto_weekly">Ogni settimana</string>
+    <string name="auto_monthly">Ogni mese</string>
+    <string name="auto_note">Scrive in un file scelto da te lo stesso contenuto di Salva backup di tutte le liste e ogni volta lo sostituisce. Non contiene chiavi né membri e non è cifrato.</string>
+    <string name="auto_file">File: %1$s</string>
+    <string name="auto_change">Cambia file</string>
+    <string name="auto_last">Ultimo backup: %1$s</string>
+    <string name="auto_none">Ancora nessun backup.</string>
+    <string name="auto_failed">Ultimo backup non riuscito: %1$s. Se il file non c’è più o l’app non può più scriverci, tocca Cambia file.</string>
+    <string name="auto_failed_past">Ultimo backup non riuscito: %1$s.</string>
+    <string name="auto_kept">Backup non eseguito: su questo telefono non ci sono liste. Il backup nel file è rimasto com’era.</string>
+    <string name="auto_replace_title">Sostituire questo backup?</string>
+    <plurals name="auto_replace_text">
+        <item quantity="one">Questo file contiene un backup con %d lista. Se lo sostituisci, quella lista va persa nel file. Prima puoi recuperarla con Ripristina backup.</item>
+        <item quantity="other">Questo file contiene un backup con %d liste. Se lo sostituisci, quelle liste vanno perse nel file. Prima puoi recuperarle con Ripristina backup.</item>
+    </plurals>
+    <string name="auto_replace_empty">Finché su questo telefono non ci sono liste, il file resta com’è; lo sostituisce il primo backup dopo che aggiungi una lista.</string>
+    <string name="auto_replace">Sostituisci</string>
+    <string name="auto_other_file">Scegli un altro file</string>
+    <string name="auto_no_access">L’app non può mantenere l’accesso a questo file. Scegline un altro.</string>
+    <string name="tour_settings_autobackup_title">Backup automatico</string>
+    <string name="tour_settings_autobackup">Salva il backup di tutte le liste in un file ogni giorno, settimana o mese. Il file lo scegli una volta sola. In questo punto della pagina vedi quando il backup è riuscito o no l’ultima volta.</string>
+</resources>

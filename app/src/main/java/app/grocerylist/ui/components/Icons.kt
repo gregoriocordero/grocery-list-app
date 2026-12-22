@@ -42,6 +42,7 @@ val BackIcon: ImageVector = lineIcon("Back", "M19 12H5M11 18l-6-6 6-6", autoMirr
 val ChevronRightIcon: ImageVector = lineIcon("ChevronRight", "M9 6l6 6-6 6", autoMirror = true)
 val CheckIcon: ImageVector = lineIcon("Check", "M5 12.5l4.5 4.5L19 7.5")
 val TrashIcon: ImageVector = lineIcon("Trash", "M4 7h16", "M9 7V4.5h6V7", "M6 7l1 13h10l1-13")
+val SearchIcon: ImageVector = lineIcon("Search", "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0", "M15.2 15.2L20 20")
 val CloseIcon: ImageVector = lineIcon("Close", "M6 6l12 12M18 6L6 18")
 val HelpIcon: ImageVector = lineIcon(
     "Help",

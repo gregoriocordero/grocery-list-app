@@ -1,5 +1,6 @@
 package app.grocerylist.ui
 
+import java.text.BreakIterator
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,6 +62,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import app.grocerylist.data.Access
+import app.grocerylist.data.CreateAllResult
 import app.grocerylist.data.EditResult
 import app.grocerylist.data.Lists
 import app.grocerylist.data.exportList
@@ -86,6 +89,7 @@ import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.HelpIcon
 import app.grocerylist.ui.components.MenuIcon
 import app.grocerylist.ui.components.SyncIcon
+import app.grocerylist.ui.components.SearchIcon
 import app.grocerylist.ui.components.MessageDialog
 import app.grocerylist.ui.components.MinusIcon
 import app.grocerylist.ui.components.ButtonRow
@@ -108,7 +112,7 @@ import kotlinx.coroutines.launch
  * The List page. The sync icon and the List menu lead to the Share page.
  */
 @Composable
-fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, shares: ShareTools? = null) {
+fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, shares: ShareTools? = null, itemId: String? = null) {
     val state by produceState<ListState?>(null, listId) { lists.store.observe(listId).collect { value = it } }
     val access by produceState<Access?>(null, state) { value = lists.access(listId) }
     val s = state
@@ -132,12 +136,19 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     var reordering by rememberSaveable { mutableStateOf(false) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
+    var copying by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var boughtFor by rememberSaveable { mutableStateOf<String?>(null) }
     var leaving by remember { mutableStateOf(false) }
+    // Null while the search is closed.
+    var query by rememberSaveable { mutableStateOf<String?>(null) }
+    // The item to scroll to: from a search result.
+    var target by rememberSaveable { mutableStateOf(itemId) }
+    fun closeSearch() { query = null }
     val problem = rememberSaveable { mutableStateOf<Int?>(null) }
     val reorderOn = reordering && writable
     BackHandler(enabled = reorderOn) { reordering = false }
+    BackHandler(enabled = query != null) { closeSearch() }
 
     val listState = rememberLazyListState()
     val reorder = remember { ReorderController(listState, writes, haptic, edgePx = with(density) { 96.dp.toPx() }) }
@@ -169,6 +180,20 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     // The empty text is one row with a fixed key. Switching To buy and All adds or removes the headings above it, and a
     // lazy list follows a key: without this the text would end up scrolled out of view.
     LaunchedEffect(toBuyOnly) { if (emptyText != null) listState.scrollToItem(0) }
+
+    // A ticked item is kept, so that "To buy" shows it too.
+    LaunchedEffect(target, query == null, lines) {
+        val id = target ?: return@LaunchedEffect
+        if (s == null || query != null) return@LaunchedEffect
+        val item = s.items[id]
+        if (item == null) target = null
+        else if (toBuyOnly && !item.toBuy.value && id !in kept) kept.add(id)
+        else {
+            val index = lines.indexOfFirst { it.key == "i:$id" }
+            if (index >= 0) listState.scrollToItem(index)
+            target = null
+        }
+    }
 
     fun go(page: Page) {
         if (!leaving) {
@@ -223,7 +248,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         Column(Modifier.fillMaxSize()) {
             TopBarBack(
                 title = s?.name?.value ?: stringResource(R.string.list_title_fallback),
-                onBack = onBack,
+                onBack = { if (query != null) closeSearch() else onBack() },
                 trailing = {
                     if (reorderOn) {
                         PillButton(
@@ -256,35 +281,44 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                     )
                                 }
                             }
-                            if (writable) {
+                            // A read-only list keeps the menu for "Copy list": the copy is editable.
+                            if (access != null && access != Access.GONE) {
                                 Box {
-                                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp).tourStop(tour, "menu")) {
+                                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp).then(if (writable) Modifier.tourStop(tour, "menu") else Modifier).tourStop(tour, "copy")) {
                                         Icon(MenuIcon, contentDescription = stringResource(R.string.list_menu), tint = appColors().textPrimary)
                                     }
                                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                        if (writable) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.list_reorder)) },
+                                                onClick = { menuOpen = false; reordering = true },
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.list_share)) },
+                                                onClick = { menuOpen = false; go(Page.Share(listId)) },
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.list_export)) },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    writes.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
+                                                },
+                                            )
+                                        }
                                         DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_reorder)) },
-                                            onClick = { menuOpen = false; reordering = true },
+                                            text = { Text(stringResource(R.string.list_copy)) },
+                                            onClick = { menuOpen = false; copying = true },
                                         )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_share)) },
-                                            onClick = { menuOpen = false; go(Page.Share(listId)) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_export)) },
-                                            onClick = {
-                                                menuOpen = false
-                                                writes.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_rename)) },
-                                            onClick = { menuOpen = false; renaming = true },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_delete)) },
-                                            onClick = { menuOpen = false; deleting = true },
-                                        )
+                                        if (writable) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.list_rename)) },
+                                                onClick = { menuOpen = false; renaming = true },
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.list_delete)) },
+                                                onClick = { menuOpen = false; deleting = true },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -292,116 +326,141 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     }
                 },
             )
-            if (s != null) {
-                Text(
-                    pluralStringResource(R.plurals.lists_to_buy, toBuy, toBuy),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.padding(start = 60.dp, end = 24.dp),
+            val typed = query
+            if (typed != null) {
+                SearchBar(typed, onChange = { query = it }, onClose = { closeSearch() })
+                SearchResults(
+                    states = listOfNotNull(s),
+                    query = typed,
+                    lists = lists,
+                    inventoryOn = inventoryOn,
+                    showList = false,
+                    onOpen = { hit -> target = hit.itemId; closeSearch() },
+                    onTicked = { hit -> if (!hit.toBuy) Unit else if (hit.itemId !in kept) kept.add(hit.itemId) },
+                    modifier = Modifier.weight(1f).navigationBarsPadding().imePadding(),
                 )
-            }
-            Segmented(
-                options = listOf(stringResource(R.string.list_filter_to_buy), stringResource(R.string.list_filter_all)),
-                selected = if (toBuyOnly) 0 else 1,
-                onSelect = { index ->
-                    toBuyOnly = index == 0
-                    kept.clear()
-                },
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).tourStop(tour, "filter"),
-            )
-            access?.takeIf { it != Access.WRITABLE }?.readOnlyTextRes()?.let {
-                Text(
-                    stringResource(it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-            // Removed, or not in the new member list: the list stays editable here, its changes go nowhere. Tap opens the Share page.
-            if (local?.notInList == true && access != Access.LEFT) {
-                Text(
-                    stringResource(R.string.list_not_in_list),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { go(Page.Share(listId)) }
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-
-            val firstHeading = lines.firstOrNull { it is HeadingLine && it.name != null }?.key
-            val firstItem = lines.firstOrNull { it is ItemLine }?.key
-            val firstBuy = lines.firstOrNull { it is ItemLine && it.buy != null }?.key
-            val firstGrip = lines.firstOrNull { it is ItemLine }?.key
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding(), state = listState) {
-                items(lines, key = { it.key }) { line ->
-                    when (line) {
-                        is HeadingLine -> HeadingRow(
-                            line = line,
-                            isFirst = line.key == firstHeading,
-                            tour = tour,
-                            reorderOn = reorderOn,
-                            reorder = reorder,
-                            onOpen = { line.name?.let { go(Page.CategoryEditor(listId, line.categoryId)) } },
-                            onMoveUp = { moveCategoryTo(line.categoryId) { it - 1 } },
-                            onMoveDown = { moveCategoryTo(line.categoryId) { it + 1 } },
-                            onMoveTop = { moveCategoryTo(line.categoryId) { 0 } },
-                            modifier = Modifier.followingDrag(reorder, line.key, line.categoryId),
+            } else {
+                if (s != null) {
+                    Text(
+                        pluralStringResource(R.plurals.lists_to_buy, toBuy, toBuy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.padding(start = 60.dp, end = 24.dp),
+                    )
+                }
+                // Search sits here and not in the top bar, which would leave too little room for the list's name.
+                Row(Modifier.padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        Segmented(
+                            options = listOf(stringResource(R.string.list_filter_to_buy), stringResource(R.string.list_filter_all)),
+                            selected = if (toBuyOnly) 0 else 1,
+                            onSelect = { index ->
+                                toBuyOnly = index == 0
+                                kept.clear()
+                            },
+                            modifier = Modifier.tourStop(tour, "filter"),
                         )
-                        is ItemLine -> ItemRow(
-                            line = line,
-                            tour = tour,
-                            isFirstItem = line.key == firstItem,
-                            isFirstBuy = line.key == firstBuy,
-                            isFirstGrip = line.key == firstGrip,
-                            reorderOn = reorderOn,
-                            reorder = reorder,
-                            onTick = { bought ->
-                                if (!writable) Unit
-                                else if (bought) {
-                                    if (inventoryOn) {
-                                        boughtFor = line.id
+                    }
+                    if (!reorderOn) {
+                        IconButton(onClick = { query = "" }, modifier = Modifier.size(48.dp).tourStop(tour, "search")) {
+                            Icon(SearchIcon, contentDescription = stringResource(R.string.search_open), tint = appColors().textPrimary)
+                        }
+                    }
+                }
+                access?.takeIf { it != Access.WRITABLE }?.readOnlyTextRes()?.let {
+                    Text(
+                        stringResource(it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                }
+                // Removed, or not in the new member list: the list stays editable here, its changes go nowhere. Tap opens the Share page.
+                if (local?.notInList == true && access != Access.LEFT) {
+                    Text(
+                        stringResource(R.string.list_not_in_list),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { go(Page.Share(listId)) }
+                            .padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                }
+
+                val firstHeading = lines.firstOrNull { it is HeadingLine && it.name != null }?.key
+                val firstItem = lines.firstOrNull { it is ItemLine }?.key
+                val firstBuy = lines.firstOrNull { it is ItemLine && it.buy != null }?.key
+                val firstGrip = lines.firstOrNull { it is ItemLine }?.key
+                LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding(), state = listState) {
+                    items(lines, key = { it.key }) { line ->
+                        when (line) {
+                            is HeadingLine -> HeadingRow(
+                                line = line,
+                                isFirst = line.key == firstHeading,
+                                tour = tour,
+                                reorderOn = reorderOn,
+                                reorder = reorder,
+                                onOpen = { line.name?.let { go(Page.CategoryEditor(listId, line.categoryId)) } },
+                                onMoveUp = { moveCategoryTo(line.categoryId) { it - 1 } },
+                                onMoveDown = { moveCategoryTo(line.categoryId) { it + 1 } },
+                                onMoveTop = { moveCategoryTo(line.categoryId) { 0 } },
+                                modifier = Modifier.followingDrag(reorder, line.key, line.categoryId),
+                            )
+                            is ItemLine -> ItemRow(
+                                line = line,
+                                tour = tour,
+                                isFirstItem = line.key == firstItem,
+                                isFirstBuy = line.key == firstBuy,
+                                isFirstGrip = line.key == firstGrip,
+                                reorderOn = reorderOn,
+                                reorder = reorder,
+                                onTick = { bought ->
+                                    if (!writable) Unit
+                                    else if (bought) {
+                                        if (inventoryOn) {
+                                            boughtFor = line.id
+                                        } else {
+                                            kept.add(line.id)
+                                            change { x, key ->
+                                                if (x.items[line.id]?.toBuy?.value == true) tick(x, key, line.id, false, 0)
+                                                else Outcome.Done(x)
+                                            }
+                                        }
                                     } else {
-                                        kept.add(line.id)
                                         change { x, key ->
-                                            if (x.items[line.id]?.toBuy?.value == true) tick(x, key, line.id, false, 0)
+                                            if (x.items[line.id]?.toBuy?.value == false) untick(x, key, line.id)
                                             else Outcome.Done(x)
                                         }
                                     }
-                                } else {
-                                    change { x, key ->
-                                        if (x.items[line.id]?.toBuy?.value == false) untick(x, key, line.id)
-                                        else Outcome.Done(x)
-                                    }
-                                }
-                            },
-                            onOpen = { go(Page.ItemEditor(listId, line.id)) },
-                            onMoveUp = { moveItemBy(line, -1) },
-                            onMoveDown = { moveItemBy(line, 1) },
-                            modifier = Modifier.followingDrag(reorder, line.key, line.categoryId),
-                        )
+                                },
+                                onOpen = { go(Page.ItemEditor(listId, line.id)) },
+                                onMoveUp = { moveItemBy(line, -1) },
+                                onMoveDown = { moveItemBy(line, 1) },
+                                modifier = Modifier.followingDrag(reorder, line.key, line.categoryId),
+                            )
+                        }
+                    }
+                    if (emptyText != null) {
+                        item(key = "empty") { EmptyState(emptyText) }
                     }
                 }
-                if (emptyText != null) {
-                    item(key = "empty") { EmptyState(emptyText) }
-                }
-            }
 
-            if (writable && !reorderOn && s != null) {
-                ButtonRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    PillButton(
-                        stringResource(R.string.list_add_category),
-                        onClick = { go(Page.CategoryEditor(listId, null)) },
-                        modifier = Modifier.tourStop(tour, "add_category"),
-                        style = PillStyle.TONAL,
-                    )
-                    PillButton(
-                        stringResource(R.string.list_add_item),
-                        onClick = {
-                            if (visibleCategories(s).isEmpty()) problem.value = R.string.list_add_item_first
-                            else go(Page.ItemEditor(listId, null))
-                        },
-                        modifier = Modifier.tourStop(tour, "add_item"),
-                    )
+                if (writable && !reorderOn && s != null) {
+                    ButtonRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                        PillButton(
+                            stringResource(R.string.list_add_category),
+                            onClick = { go(Page.CategoryEditor(listId, null)) },
+                            modifier = Modifier.tourStop(tour, "add_category"),
+                            style = PillStyle.TONAL,
+                        )
+                        PillButton(
+                            stringResource(R.string.list_add_item),
+                            onClick = {
+                                if (visibleCategories(s).isEmpty()) problem.value = R.string.list_add_item_first
+                                else go(Page.ItemEditor(listId, null))
+                            },
+                            modifier = Modifier.tourStop(tour, "add_item"),
+                        )
+                    }
                 }
             }
         }
@@ -448,6 +507,35 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
             },
             onDismiss = { renaming = false },
             start = s.name.value,
+        )
+    }
+
+    if (copying && s != null) {
+        val emptyMsg = stringResource(R.string.name_empty)
+        val longMsg = stringResource(R.string.name_too_long)
+        TextInputDialog(
+            title = stringResource(R.string.list_copy),
+            label = stringResource(R.string.new_list_name),
+            confirm = stringResource(R.string.new_list_create),
+            validate = { text ->
+                when (ListNames.error(text)) {
+                    NameError.EMPTY -> emptyMsg
+                    NameError.TOO_LONG -> longMsg
+                    null -> null
+                }
+            },
+            onConfirm = { name ->
+                copying = false
+                writes.launch {
+                    when (val r = lists.copy(listId, name.trim())) {
+                        is CreateAllResult.Created -> go(Page.List(r.listIds.single()))
+                        CreateAllResult.KeyFileFailed, CreateAllResult.Failed -> problem.value = R.string.save_failed
+                    }
+                }
+            },
+            onDismiss = { copying = false },
+            // Room for the longest suffix ("copia") within the name limit.
+            start = stringResource(R.string.list_copy_name, cutWhole(s.name.value, ListNames.MAX - 6)),
         )
     }
 
@@ -686,7 +774,7 @@ private class ListReorderSource(
 }
 
 @Composable
-private fun BoughtDialog(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Unit) {
+internal fun BoughtDialog(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial.toString()) }
     val value = text.toLongOrNull()?.takeIf { it in 0..MAX_COUNTER }
     val numberLabel = stringResource(R.string.list_bought_number)
@@ -737,6 +825,7 @@ private fun BoughtDialog(initial: Long, onSave: (Long) -> Unit, onDismiss: () ->
 private val LIST_TOUR = listOf(
     TourStop("help", R.string.tour_list_help_title, R.string.tour_list_help),
     TourStop("filter", R.string.tour_list_filter_title, R.string.tour_list_filter),
+    TourStop("search", R.string.tour_search_title, R.string.tour_list_search),
     TourStop("category", R.string.tour_list_category_title, R.string.tour_list_category),
     TourStop("tick", R.string.tour_list_tick_title, R.string.tour_list_tick),
     TourStop("row", R.string.tour_list_row_title, R.string.tour_list_row),
@@ -746,6 +835,14 @@ private val LIST_TOUR = listOf(
     TourStop("add_category", R.string.tour_list_add_category_title, R.string.tour_list_add_category),
     TourStop("sync", R.string.tour_share_sync_title, R.string.tour_share_sync),
     TourStop("menu", R.string.tour_list_menu_title, R.string.tour_list_menu),
+    TourStop("copy", R.string.list_copy, R.string.tour_list_copy),
     TourStop("grip", R.string.tour_list_grip_title, R.string.tour_list_grip),
     TourStop("done", R.string.tour_list_done_title, R.string.tour_list_done),
 )
+
+/** At most [max] chars of [text], cut between characters as a person sees them: an emoji stays whole or goes. */
+internal fun cutWhole(text: String, max: Int): String {
+    if (text.length <= max) return text
+    val marks = BreakIterator.getCharacterInstance().apply { setText(text) }
+    return text.substring(0, if (marks.isBoundary(max)) max else marks.preceding(max))
+}

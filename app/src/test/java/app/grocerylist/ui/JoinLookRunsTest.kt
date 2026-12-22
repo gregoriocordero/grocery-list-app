@@ -190,4 +190,23 @@ class JoinLookRunsTest {
         settle()
         assertTrue(runs.results.value[id] is JoinState.Waiting)
     }
+
+    @Test
+    fun openingTheListKeepsAnInvitationThatWasNotUsed() {
+        val link = world.invite().link
+        runs.draft(link)
+        settle()
+        runs.forget(id)
+        assertEquals(link, runs.incoming.value)
+    }
+
+    @Test
+    fun openingTheListForgetsAnInvitationOfAMember() {
+        runs = runsOf(world.c.phones[1])
+        runs.arrive(world.invite().link)
+        settle()
+        runs.forget(id)
+        assertNull(runs.incoming.value)
+        assertNull(runs.results.value[id])
+    }
 }

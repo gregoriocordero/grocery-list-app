@@ -59,7 +59,13 @@ import java.util.Locale
 
 /** Page title with the help button (?) on the right. The title is a heading for TalkBack. */
 @Composable
-fun ScreenTitle(text: String, onHelp: (() -> Unit)?, modifier: Modifier = Modifier, helpModifier: Modifier = Modifier) {
+fun ScreenTitle(
+    text: String,
+    onHelp: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    helpModifier: Modifier = Modifier,
+    trailing: @Composable (() -> Unit)? = null,
+) {
     Row(
         modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -70,6 +76,7 @@ fun ScreenTitle(text: String, onHelp: (() -> Unit)?, modifier: Modifier = Modifi
             color = appColors().textPrimary,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        trailing?.invoke()
         if (onHelp != null) {
             IconButton(onClick = onHelp, modifier = helpModifier.size(48.dp)) {
                 Icon(HelpIcon, contentDescription = stringResource(R.string.help_open), tint = appColors().textPrimary)

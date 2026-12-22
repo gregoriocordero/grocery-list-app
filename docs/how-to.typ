@@ -7,7 +7,7 @@
 #set heading(numbering: "1.")
 #set figure(gap: 0.6em)
 
-#let ready = ("lists", "list", "item-editor", "list-reorder", "inventory", "template", "new-list", "import", "settings", "share-invite", "join", "join-waiting", "share-request", "share-members", "move-old", "move-new", "settings-privacy")
+#let ready = ("lists", "list", "item-editor", "list-reorder", "inventory", "template", "new-list", "import", "settings", "share-invite", "join", "join-waiting", "share-request", "share-members", "move-old", "move-new", "settings-privacy", "search")
 #let shot(name, caption) = s.shot("images/", ready, name, caption)
 #let pair = s.pair
 
@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: how to use it]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.2.0 for Android]
+  #text(size: 12pt)[Version 0.3.0 for Android]
   #v(1cm)
 ]
 
@@ -40,6 +40,17 @@ Bold words are buttons and titles on the screen. The *?* button at the top of a 
 To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. TalkBack users can use *Move up* and *Move down*.
 
 #shot("list-reorder", [Reorder mode.])
+
+== Find and copy
+#idx("Search")
+#idx("Copy")
+
++ Tap *Search* and type part of a name. On the Lists page it looks in all lists. In a list, the button is next to *To buy* and *All* and looks in that list, also at items that *To buy* hides.
++ Tap a result to see the item in its list, or tap its circle to tick it.
++ To copy a list, open *Menu*, tap *Copy list* and give the copy a name. Its items are all to buy, its stock is 0 and it is not shared. A read-only list can be copied too, and the copy can be edited.
++ To copy an item, open it, tap *Duplicate*, change what you need and tap *Save*.
+
+#shot("search", [Search.])
 
 = Buying
 #idx("Buying")
@@ -106,6 +117,14 @@ The *Template* page has *Export template* and *Import template*.
 *Result:* the lists of the backup are added as new lists. None of your lists is replaced. They are not shared.
 
 *Warning:* the backup is not encrypted. It holds no keys and no members, so it cannot bring a shared list back as shared.
+
+== Automatic backup
+#idx("Automatic backup")
+
++ Open *Settings*. Under *Automatic backup*, next to *Back up all lists*, choose *Every day*, *Every week* or *Every month*.
++ Pick the file once. Each backup replaces what is in it. *Change file* picks another. If the file you pick already holds a backup with lists, the app asks before it replaces it. When there are no lists on the phone, such a backup is left as it is.
+
+*Result:* the same content as *Back up all lists* is written to that file. Settings shows the last backup and the last failed one. It is *Off* until you turn it on. The file is not encrypted.
 
 #shot("settings", [Settings.])
 
@@ -203,6 +222,12 @@ It cannot read the list name, the items, the numbers or the names of members. It
 
 #shot("settings-privacy", [The privacy text.])
 
+= Settings and help
+#idx("Vibration")
+#idx("Manual")
+
+In *Settings*, *Button vibration* turns off the short vibration of the buttons. Under *Help*, *Show the tour* starts the tour again, and *User manual* and *App documentation* open the PDF in your browser. The app itself downloads nothing.
+
 = Updates
 #idx("Updates")
 
@@ -210,6 +235,8 @@ It cannot read the list name, the items, the numbers or the names of members. It
 + If there is a newer version, tap *Download*, then open the file and install it.
 
 *Check for updates automatically* checks once a day, when the app opens. It is off until you turn it on. While it is off, the app reminds you once a week. Your lists are kept.
+
+After an update the app shows once what changed. Before a newer version opens your lists, the app keeps a safety copy of its database on the phone. It keeps at most three, without the key file, and deleting a list removes them.
 
 = What if
 #idx("Problems")

@@ -98,7 +98,7 @@ class SettingsPageTest {
         rule.onNodeWithText(
             "No account, no ads, no analytics and no crash reporter. The app uses the internet to check for updates and to share lists. " +
                 "It checks for updates when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, " +
-                "which sees your internet address and that the app is looking for a new version. Your lists stay on this phone unless you share them. " +
+                "which sees your internet address and that the app is looking for a new version. Your lists stay on this phone unless you share them or save a backup somewhere else. " +
                 "A shared list is sent encrypted through free relays run by strangers. " +
                 "A relay sees your internet address, when you sync, the size of the list, the number of members, " +
                 "and one random-looking name per member and list. " +
@@ -110,7 +110,7 @@ class SettingsPageTest {
                 "Relays copy from each other, and a request to delete cannot reach every copy, " +
                 "so encrypted data can stay on relays after you delete a list. " +
                 "The app syncs in the background only while a list is shared. " +
-                "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
+                "Exported and backup files are not encrypted. They go where you send or save them, and anyone who has one can read your lists. " +
                 "Android's own backup and phone transfer skip the app's data.",
         ).performScrollTo().assertIsDisplayed()
     }
@@ -140,7 +140,7 @@ class SettingsPageTest {
         rule.onNodeWithText("Privacy").performScrollTo()
         rule.onNodeWithText("to check for updates and to share lists", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(
-            "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
+            "Exported and backup files are not encrypted. They go where you send or save them, and anyone who has one can read your lists. " +
                 "Android's own backup and phone transfer skip the app's data.",
             substring = true,
         ).performScrollTo().assertIsDisplayed()
@@ -232,12 +232,20 @@ class SettingsPageTest {
     }
 
     @Test
+    fun `the groups are ordered as in the accounting app`() {
+        showPage()
+        val order = listOf("Back up all lists", "Automatic backup", "App", "Button vibration", "Language", "Help", "Show the tour", "User manual", "App documentation", "About")
+        val tops = order.map { rule.onNodeWithText(it).fetchSemanticsNode().positionInRoot.y }
+        assertEquals(order, order.zip(tops).sortedBy { it.second }.map { it.first })
+    }
+
+    @Test
     fun `the tour shows every stop whose part is on screen`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 15").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 19").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 15").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 19").assertIsDisplayed()
     }
 }
 

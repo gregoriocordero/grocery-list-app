@@ -24,7 +24,8 @@ class ListGone(listId: String) : RuntimeException("list $listId is gone")
  * The only way the app reads and writes lists. Every read and write is one Room transaction. Its BEGIN takes
  * the write lock, so a second update waits for the first to commit and then reads its result.
  */
-class ListStore(private val db: AppDatabase) {
+/** [beforeListDelete] runs before lists are removed: the app drops its safety copies there. */
+class ListStore(private val db: AppDatabase, private val beforeListDelete: () -> Unit = {}) {
     private val dao = db.listDao()
 
     /** The database this store reads and writes. */
@@ -61,6 +62,7 @@ class ListStore(private val db: AppDatabase) {
 
     /** Removes the list with every row that belongs to it (cascade). Deletion marks go with it. */
     suspend fun deleteList(listId: String): Unit = withContext(Dispatchers.IO) {
+        beforeListDelete()
         transaction { dao.deleteList(listId) }
     }
 
@@ -106,6 +108,7 @@ class ListStore(private val db: AppDatabase) {
 
     /** Removes [listIds] with all their rows, in one transaction (the old phone, after every acknowledgement). */
     suspend fun deleteLists(listIds: List<String>): Unit = withContext(Dispatchers.IO) {
+        if (listIds.isNotEmpty()) beforeListDelete()
         transaction { listIds.forEach { dao.deleteList(it) } }
     }
 
@@ -191,6 +194,11 @@ class ListStore(private val db: AppDatabase) {
     fun observe(listId: String): Flow<ListState> = db.invalidationTracker.createFlow(*TABLES)
         .map { withContext(Dispatchers.IO) { transaction { loadRows(listId)?.toState() } } }
         .transformWhile { state -> if (state == null) false else { emit(state); true } }
+        .distinctUntilChanged()
+
+    /** Every list now and after every write (the search of the Lists page). */
+    fun observeAll(): Flow<List<ListState>> = db.invalidationTracker.createFlow(*TABLES)
+        .map { readAll() }
         .distinctUntilChanged()
 
     private fun <T> transaction(body: () -> T): T = db.runInTransaction(Callable { body() })

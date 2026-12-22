@@ -33,6 +33,11 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
         get() = runCatching { prefs.getBoolean(KEY_AUTO_UPDATE, false) }.getOrDefault(false)
         set(value) = prefs.edit { putBoolean(KEY_AUTO_UPDATE, value) }
 
+    /** The short vibration of the buttons; on by default. */
+    var tapHapticsOn: Boolean
+        get() = prefs.getBoolean(KEY_TAP_HAPTICS, true)
+        set(value) = prefs.edit { putBoolean(KEY_TAP_HAPTICS, value) }
+
     var firstStartDone: Boolean
         get() = prefs.getBoolean(KEY_FIRST_START, false)
         set(value) = prefs.edit { putBoolean(KEY_FIRST_START, value) }
@@ -56,6 +61,11 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
     suspend fun setAutoUpdateOn(value: Boolean): Boolean {
         val old = autoUpdateOn
         return write({ putBoolean(KEY_AUTO_UPDATE, value) }, { putBoolean(KEY_AUTO_UPDATE, old) })
+    }
+
+    suspend fun setTapHapticsOn(value: Boolean): Boolean {
+        val old = tapHapticsOn
+        return write({ putBoolean(KEY_TAP_HAPTICS, value) }, { putBoolean(KEY_TAP_HAPTICS, old) })
     }
 
     suspend fun setFirstStartDone(value: Boolean): Boolean = write({ putBoolean(KEY_FIRST_START, value) }, { remove(KEY_FIRST_START) })
@@ -135,6 +145,7 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
         const val KEY_FIRST_START = "first_start_done"
         const val KEY_TEMPLATE = "template"
         const val KEY_RELAYS = "relays"
+        const val KEY_TAP_HAPTICS = "tap_haptics"
         const val KEY_AUTO_UPDATE = "update_check"
     }
 }

@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -73,9 +72,13 @@ class JoinPageRoundsTest {
     fun `a waiting request is not asked about while the app is in the background, and a resume asks at once`() {
         rule.mainClock.autoAdvance = false
         joins.start(link, "Ana")
+        // The database work runs on other threads: each step waits for its end, the Compose clock stays put.
+        fun done() = rule.waitDb { joins.running.value.isEmpty() }
+        done()
         rule.setContent { AppTheme { JoinPage(listId, joins, onBack = {}, onOpenList = {}) } }
-        rule.waitForIdle()
-        assertTrue("the page asked the relays when it opened", queries.get() > 0)
+        // The page asked the relays when it opened.
+        rule.waitDb { queries.get() > 0 }
+        done()
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.waitForIdle()
         val before = queries.get()
@@ -84,10 +87,11 @@ class JoinPageRoundsTest {
             rule.mainClock.advanceTimeBy(CHECK_EVERY_MS)
             rule.waitForIdle()
         }
+        done()
         assertEquals("the relays were asked in the background", before, queries.get())
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        rule.waitForIdle()
-        assertTrue("a resume did not ask the relays at once", queries.get() > before)
+        // A resume asks at once: the clock does not move here, so the next timed round cannot be what asks.
+        rule.waitDb { queries.get() > before }
     }
 
     private companion object {

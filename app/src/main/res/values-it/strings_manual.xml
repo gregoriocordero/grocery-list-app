@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_head_help">Aiuto</string>
+    <string name="manual_file">how-to-it.pdf</string>
+    <string name="settings_manual">Manuale d’uso</string>
+    <string name="settings_documentation">Documentazione dell’app</string>
+    <string name="settings_manual_note">Apre il PDF nel browser.</string>
+    <string name="tour_settings_manual_title">Manuale d’uso</string>
+    <string name="tour_settings_manual">Apre nel browser il manuale d’uso della versione che hai installato.</string>
+    <string name="tour_settings_documentation_title">Documentazione dell’app</string>
+    <string name="tour_settings_documentation">Apre nel browser la documentazione più estesa, in inglese.</string>
+</resources>

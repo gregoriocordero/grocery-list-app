@@ -30,15 +30,18 @@ import app.grocerylist.data.Lists
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.data.exportBackup
 import app.grocerylist.ui.JoinRuns
+import app.grocerylist.update.UpdateChecker
+import app.grocerylist.update.WhatsNew
 
 /**
  * Every page of the app.
  */
 sealed interface Page {
     data object Lists : Page
-    data class List(val listId: String) : Page
-    /** [itemId] null: a new item. */
-    data class ItemEditor(val listId: String, val itemId: String?) : Page
+    /** [itemId] set: the page opens scrolled to that item (a search result). */
+    data class List(val listId: String, val itemId: String? = null) : Page
+    /** [itemId] null: a new item, which starts with the values of [copyOf] when that is set ("Duplicate"). */
+    data class ItemEditor(val listId: String, val itemId: String?, val copyOf: String? = null) : Page
     /** [categoryId] null: a new category. */
     data class CategoryEditor(val listId: String, val categoryId: String?) : Page
     data object Template : Page
@@ -55,8 +58,8 @@ sealed interface Page {
 /** Pages as text, so the back stack survives rotation and process death. Ids hold only base64url and capital letters. */
 private fun Page.encode(): String = when (this) {
     Page.Lists -> "lists"
-    is Page.List -> "list/$listId"
-    is Page.ItemEditor -> "item/$listId/${itemId ?: "-"}"
+    is Page.List -> "list/$listId" + itemId?.let { "/$it" }.orEmpty()
+    is Page.ItemEditor -> "item/$listId/${itemId ?: "-"}" + copyOf?.let { "/$it" }.orEmpty()
     is Page.CategoryEditor -> "category/$listId/${categoryId ?: "-"}"
     Page.Template -> "template"
     Page.Settings -> "settings"
@@ -71,8 +74,8 @@ private fun Page.encode(): String = when (this) {
 private fun decode(text: String): Page {
     val p = text.split('/')
     return when (p[0]) {
-        "list" -> Page.List(p[1])
-        "item" -> Page.ItemEditor(p[1], p[2].takeIf { it != "-" })
+        "list" -> Page.List(p[1], p.getOrNull(2))
+        "item" -> Page.ItemEditor(p[1], p[2].takeIf { it != "-" }, p.getOrNull(3))
         "category" -> Page.CategoryEditor(p[1], p[2].takeIf { it != "-" })
         "template" -> Page.Template
         "settings" -> Page.Settings
@@ -168,14 +171,28 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
         updates.start(settings.autoUpdateOn, tour = !settings.firstStartDone)
         onStopOrDispose { }
     }
-    UpdateDialogs(updates)
+    // What's new after an update: only over the Lists page, so that it never covers a link that arrives. The update offer waits for it.
+    var news by remember { mutableStateOf(WhatsNew.atStart(backupContext, settings.firstStartDone)) }
+    val showNews = news.isNotEmpty() && nav.current == Page.Lists && !arrived
+    if (showNews) {
+        WhatsNewDialog(news, UpdateChecker.currentVersion(backupContext), onClose = {
+            WhatsNew.markSeen(backupContext)
+            news = emptyList()
+        })
+    } else {
+        UpdateDialogs(updates)
+    }
     Box(Modifier.fillMaxSize().background(appColors().background)) {
         val entry = nav.currentEntry
         holder.SaveableStateProvider(entry.key) {
             when (val page = entry.page) {
                 Page.Lists -> ListsPage(lists, settings, onNavigate = open, tourRequested = tourOnLists, onTourStarted = { tourOnLists = false }, joins = joins, moveOpen = { moves.moveOpen() }, moveInOpen = { moves.moveInOpen() }, cleanupPending = { moves.cleanupPending() })
-                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open, shares = shares)
-                is Page.ItemEditor -> ItemEditorPage(page.listId, page.itemId, lists, settings, onBack = back)
+                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open, shares = shares, itemId = page.itemId)
+                is Page.ItemEditor -> ItemEditorPage(
+                    page.listId, page.itemId, lists, settings, onBack = back, copyOf = page.copyOf,
+                    // The copy takes the place of the editor, so that Save returns to the list.
+                    onDuplicate = { back(); open(Page.ItemEditor(page.listId, null, it)) },
+                )
                 is Page.CategoryEditor -> CategoryEditorPage(page.listId, page.categoryId, lists, settings, onBack = back)
                 is Page.Inventory -> InventoryRoute(page.listId, lists, settings, inventoryOn = settings.inventoryOn, onBack = back, onNavigate = open)
                 Page.Template -> TemplatePage(settings, onBack = back, onNavigate = open)

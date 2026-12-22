@@ -387,7 +387,7 @@ class ItemEditorPageTest {
         show(listId, id)
         rule.onNodeWithContentDescription("Show help").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Step 1 of 8").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 9").assertIsDisplayed()
     }
 
     @Test

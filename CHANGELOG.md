@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (2026-12-22)
+
+- Search for items by name, on the Lists page (all lists) and on the List page.
+- Copy a list from its menu, and duplicate an item in the item editor.
+- Automatic backup into a file you choose: off (default), every day, week or month.
+- A switch for the button vibration, on by default.
+- Rows in Settings that open the user manual and the app documentation in the browser.
+- Settings now has a Help group for the tour and the manuals.
+- What's new, shown once after an update.
+- A safety copy of the database inside the app before a newer version opens it. At most three are kept, and deleting a list removes them.
+- Fixed: the tour closed when the phone was turned, opening a list could drop an unused invitation to it, the Move pages kept old text after a new start, and the QR code did not fit a sideways screen.
+
 ## 0.2.0 (2026-12-22)
 
 - Share a list with other phones, encrypted, through public relays. Invite with a link or a QR code; a member approves each new person with a 16-character code.

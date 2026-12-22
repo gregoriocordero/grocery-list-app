@@ -21,7 +21,10 @@ class MainActivity : ComponentActivity() {
         // A restored activity (a recreate, or the app back after Android ended its process) gets the task's first intent again, with the link in it:
         // That link was taken already, so it is only cleared. Limit: the copy Android keeps for the task itself cannot be changed by the app; a
         // fresh launch from Recents after the activity was finished can bring the link once more, and the second take of the same link finds its pending join.
-        if (savedInstanceState == null) takeInvitation(intent) else intent.data = null
+        if (savedInstanceState == null) {
+            app.forgetMovePages()
+            takeInvitation(intent)
+        } else intent.data = null
         setContent {
             AppTheme {
                 // Nothing of the sharing code is touched before the database is open: the objects are built inside the gate.

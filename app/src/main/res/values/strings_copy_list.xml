@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_copy">Copy list</string>
+    <string name="list_copy_name">%1$s copy</string>
+    <string name="tour_list_copy">\"Copy list\" in this menu makes a new list with the same categories and items, all to buy, with stock 0. The copy is not shared.</string>
+</resources>

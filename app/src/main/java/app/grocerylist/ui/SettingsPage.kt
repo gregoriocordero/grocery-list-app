@@ -63,6 +63,7 @@ fun SettingsPage(
     val tour = rememberTour()
     var inventory by rememberSaveable { mutableStateOf(settings.inventoryOn) }
     var autoUpdate by rememberSaveable { mutableStateOf(settings.autoUpdateOn) }
+    var haptics by rememberSaveable { mutableStateOf(settings.tapHapticsOn) }
     var licences by rememberSaveable { mutableStateOf(false) }
     var backupAsking by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -115,6 +116,7 @@ fun SettingsPage(
                             onClick = { backupAsking = true },
                             modifier = Modifier.tourStop(tour, "backup"),
                         )
+                        AutoBackupRows(lists, Modifier.tourStop(tour, "autobackup")) { problem = R.string.auto_no_access }
                         ListRow(
                             label = stringResource(R.string.settings_restore),
                             chevron = true,
@@ -135,16 +137,47 @@ fun SettingsPage(
                             modifier = Modifier.tourStop(tour, "movein"),
                         )
                         SectionHeader(stringResource(R.string.settings_head_app))
+                        SwitchRow(
+                            label = stringResource(R.string.settings_vibration),
+                            supporting = stringResource(R.string.settings_vibration_note),
+                            checked = haptics,
+                            onChange = { on ->
+                                haptics = on
+                                writes.launch {
+                                    if (!settings.setTapHapticsOn(on)) {
+                                        haptics = settings.tapHapticsOn
+                                        problem = R.string.save_failed_setting
+                                    }
+                                }
+                            },
+                            modifier = Modifier.tourStop(tour, "vibration"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_language),
+                            supporting = stringResource(R.string.settings_language_note),
+                            modifier = Modifier.tourStop(tour, "language"),
+                        )
+                        SectionHeader(stringResource(R.string.settings_head_help))
                         ListRow(
                             label = stringResource(R.string.welcome_tour),
                             chevron = true,
                             onClick = onShowTour,
                             modifier = Modifier.tourStop(tour, "showtour"),
                         )
+                        val manual = stringResource(R.string.manual_file)
                         ListRow(
-                            label = stringResource(R.string.settings_language),
-                            supporting = stringResource(R.string.settings_language_note),
-                            modifier = Modifier.tourStop(tour, "language"),
+                            label = stringResource(R.string.settings_manual),
+                            supporting = stringResource(R.string.settings_manual_note),
+                            chevron = true,
+                            onClick = { openInBrowser(context, manualUrl(version, manual)) },
+                            modifier = Modifier.tourStop(tour, "manual"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_documentation),
+                            supporting = stringResource(R.string.settings_manual_note),
+                            chevron = true,
+                            onClick = { openInBrowser(context, manualUrl(version, "app-documentation.pdf")) },
+                            modifier = Modifier.tourStop(tour, "documentation"),
                         )
                         SectionHeader(stringResource(R.string.settings_head_about))
                         ListRow(label = stringResource(R.string.settings_version), supporting = version)
@@ -205,6 +238,10 @@ fun SettingsPage(
         )
     }
 }
+
+/** The PDF in the public repository at the tag of [version], so that the text matches the installed app. */
+private fun manualUrl(version: String, file: String) =
+    UpdateChecker.RELEASES_PAGE.removeSuffix("releases") + "blob/v$version/docs/$file"
 
 /** Open-source licences: this app's GPL-3.0-only text, the libraries of the release APK, and the texts they need. */
 @Composable
@@ -304,14 +341,18 @@ private val SETTINGS_TOUR = listOf(
     TourStop("inventory", R.string.tour_settings_inventory_title, R.string.tour_settings_inventory),
     TourStop("template", R.string.tour_settings_template_title, R.string.tour_settings_template),
     TourStop("backup", R.string.tour_settings_backup_title, R.string.tour_settings_backup),
+    TourStop("autobackup", R.string.tour_settings_autobackup_title, R.string.tour_settings_autobackup),
     TourStop("restore", R.string.tour_settings_restore_title, R.string.tour_settings_restore),
     TourStop("relays", R.string.tour_relays_title, R.string.tour_relays),
     TourStop("relayadd", R.string.tour_relayadd_title, R.string.tour_relayadd),
     TourStop("relayshared", R.string.tour_relayshared_title, R.string.tour_relayshared),
     TourStop("moveout", R.string.tour_settings_moveout_title, R.string.tour_settings_moveout),
     TourStop("movein", R.string.tour_settings_movein_title, R.string.tour_settings_movein),
-    TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
+    TourStop("vibration", R.string.tour_settings_vibration_title, R.string.tour_settings_vibration),
     TourStop("language", R.string.tour_settings_language_title, R.string.tour_settings_language),
+    TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
+    TourStop("manual", R.string.tour_settings_manual_title, R.string.tour_settings_manual),
+    TourStop("documentation", R.string.tour_settings_documentation_title, R.string.tour_settings_documentation),
     TourStop("update", R.string.tour_settings_update_title, R.string.tour_settings_update),
     TourStop("licences", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
     TourStop("privacy", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy),

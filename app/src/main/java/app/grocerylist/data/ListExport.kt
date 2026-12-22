@@ -85,6 +85,18 @@ class ExportFiles(context: Context) {
     }
 }
 
+/** At most [limit] bytes of [input]: a large or foreign file is never read whole. */
+internal fun readUpTo(input: InputStream, limit: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (out.size() < limit) {
+        val n = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
+        if (n < 0) break
+        out.write(buffer, 0, n)
+    }
+    return out.toByteArray()
+}
+
 /** A file picked for import: its name, and what it read as. Kept in private storage until the user taps a button. */
 class PendingImport(context: Context) {
     private val dir = context.applicationContext.filesDir
@@ -168,17 +180,6 @@ class PendingImport(context: Context) {
     private companion object {
         val LOCK = Any()
     }
-
-    private fun readUpTo(input: InputStream, limit: Int): ByteArray {
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8192)
-        while (out.size() < limit) {
-            val n = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
-            if (n < 0) break
-            out.write(buffer, 0, n)
-        }
-        return out.toByteArray()
-    }
 }
 
 /** Writes one list as a file and opens the share sheet. False when the list is gone or the file cannot be written. */
@@ -204,10 +205,14 @@ suspend fun exportTemplate(context: Context, names: List<String>): Boolean {
     return true
 }
 
+/** The content of a backup: every list on this phone and the template. */
+suspend fun backupFile(lists: Lists, settings: PhoneSettings) =
+    ListFile.Backup(settings.template(), lists.store.readAll().map { it.toListData() })
+
 /** Writes every list on this phone and the template as one backup file. Null when the file cannot be written. Blocking. */
 fun writeBackup(context: Context, lists: Lists, settings: PhoneSettings): Uri? = runCatching {
-    val all = kotlinx.coroutines.runBlocking { lists.store.readAll() }.map { it.toListData() }
-    ExportFiles(context).write(exportFileName("grocery-lists-backup", LocalDate.now()), ListFile.Backup(settings.template(), all))
+    val file = kotlinx.coroutines.runBlocking { backupFile(lists, settings) }
+    ExportFiles(context).write(exportFileName("grocery-lists-backup", LocalDate.now()), file)
 }.getOrNull()
 
 /** Writes every list on this phone and the template as one backup file, then opens the share sheet. False when the file cannot be written. */

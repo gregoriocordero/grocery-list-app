@@ -9,7 +9,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: app documentation]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.2.0 for Android]
+  #text(size: 12pt)[Version 0.3.0 for Android]
   #v(1cm)
 ]
 #outline(title: [Contents], depth: 2)
@@ -20,19 +20,19 @@ Every page and rule of the app. For steps, see the manual "How to use it". Butto
 = Rules for every page
 #idx("Tour")
 
-The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app follows the phone's language (English or Italian) and light or dark theme. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
+The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app follows the phone's language (English or Italian) and light or dark theme. After an update the first start shows once what changed, from the store changelogs packed in the app; a first install shows nothing. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
 
 = Lists
 #idx("Lists page")
 
-Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Settings*.
+Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Settings*, *Search*.
 
 Rules: list names have 1 to 100 characters. *New list* starts from the template (preselected) or empty. A list shows whether it is shared, read-only, or no longer yours; a request you sent shows *Waiting for approval* or *Invitation expired*.
 
 = List
 #idx("List")
 
-Parts: categories with their items, tick circle, buy number, *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Rename*, *Delete list*.
+Parts: categories with their items, tick circle, buy number, *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Copy list*, *Rename*, *Delete list*, and *Search* at the end of the filter row.
 
 Rules:
 - Ticking an item marks it bought. With inventory on it asks how many (starting at the buy number, or 1) and adds that to the stock. Unticking puts it back to buy and keeps the stock.
@@ -41,11 +41,18 @@ Rules:
 - *Rename* reaches every member. *Delete list* on a shared list deletes the list and its keys from this phone only; the creator is warned that nobody can remove people afterwards.
 - A list is read-only when you left it, while it is moving to a new phone, or when its keys are not on the phone or cannot be read.
 
+*Copy list* asks for a name (suggested: the old one with "copy"). The new list has the same categories, items, order, units and buy numbers; every item is to buy, stock is 0, and it is not shared. A read-only list keeps only this entry in *Menu*.
+
+= Search
+#idx("Search")
+
+Finds items by any part of the name, ignoring case and accents, also those that *To buy* hides. It searches all lists from the Lists page and one list from the List page. A result shows the item and its category, on the Lists page also the list. Tapping it opens the list at that item; the tick circle works as on the List page. The typed text is not stored or sent.
+
 = Item editor and category editor
 #idx("Item")
 #idx("Category")
 
-Item: *Name* (1 to 100 characters), *Category*, *Unit* (optional, up to 20), *To buy*, *Buy number* (optional), *Stock* (inventory on; an empty field changes nothing), *Save*, *Delete*. Deleting removes the item for all members.
+Item: *Name* (1 to 100 characters), *Category*, *Unit* (optional, up to 20), *To buy*, *Buy number* (optional), *Stock* (inventory on; an empty field changes nothing), *Save*, *Delete*, *Duplicate*. Deleting removes the item for all members. *Duplicate* opens a new item with the same values except the stock, in the same category; nothing is stored before *Save*.
 
 Category: *Name*, *Save*, *Delete*. An empty category is only confirmed. Otherwise you choose *Move the items* (to another category) or *Delete the items too*. If another member adds an item to a deleted category, the category comes back with it.
 
@@ -67,7 +74,9 @@ Shows the file name, list names and counts. *Create list*, or *Replace template*
 = Settings
 #idx("Settings")
 
-*Inventory*, *Template*, *Back up all lists*, *Restore backup*, *Move to a new phone*, *Receive my lists*, *Relays* and *Relays used by your shared lists*, *Show the tour*, the language note, the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+Three groups and *About*. *Lists*: *Inventory*, *Template*, *Back up all lists*, *Automatic backup*, *Restore backup*, *Relays* and *Relays used by your shared lists*, *Move to a new phone*, *Receive my lists*. *App*: *Button vibration* (on by default; the drag grip always vibrates), the language note. *Help*: *Show the tour*, *User manual* (in the phone's language), *App documentation*; the last two open the PDF of the installed version in the browser. *About*: the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+
+*Automatic backup*: *Off* (default), *Every day*, *Every week*, *Every month*. You pick one file; each run replaces its content with the same content as *Back up all lists* (no keys, no members, not encrypted). If the picked file already holds a backup with lists, the app asks before the first run whether to replace it. An app without lists never replaces such a file, and Settings says so. Settings shows the last success and the last failure. A run that fails leaves the old content as whole as the system allows and does not stop the app.
 
 = Share
 #idx("Share")
@@ -101,6 +110,7 @@ Full screen camera with a frame, *Cancel*, *Type or paste instead* (not on the o
 - Member keys and list keys: one key file outside the database, written atomically. A list whose keys are missing is read-only; the app never makes new keys for it.
 - Phone settings (inventory, template, relays, update check): shared preferences.
 - Android backup and phone-to-phone transfer exclude all app data.
+- Safety copy: before a newer version opens the database, its files are copied to `db-backups` in the app's storage. At most three copies are kept, without the key file. Deleting a list removes them all. A copy that fails is not tried again.
 
 Export, template and backup files are JSON in UTF-8, at most 10 MB, nesting at most 8. Header: `"format": "grocery-list"`, `"version": 1`, `"kind"`: `list`, `template` or `backup`. A list: `name`, `categories` (each `name`, `items`). An item: `name`, `unit` (text or null), `toBuy` (true or false), `buyNumber` (number or null), `stock` (number; can be below 0). A template file has `names`; a backup has `template` and `lists`. Missing or extra keys, a newer version or a number out of range refuse the whole file. The code is `app/src/main/java/app/grocerylist/data/ListFile.kt`.
 

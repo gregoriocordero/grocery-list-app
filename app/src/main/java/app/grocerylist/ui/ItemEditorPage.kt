@@ -76,7 +76,15 @@ import kotlinx.coroutines.launch
 
 /** The Item editor. [itemId] null: a new item. Save writes only the fields the person changed, in one edit. */
 @Composable
-fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
+fun ItemEditorPage(
+    listId: String,
+    itemId: String?,
+    lists: Lists,
+    settings: PhoneSettings,
+    onBack: () -> Unit,
+    copyOf: String? = null,
+    onDuplicate: (String) -> Unit = {},
+) {
     val watched by watchList(lists, listId)
     val access by produceState<Access?>(null, listId) { value = lists.access(listId) }
     val state = (watched as? Watch.Here)?.state
@@ -91,6 +99,7 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
     var base by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(EMPTY_DRAFT) }
     var askDiscard by rememberSaveable { mutableStateOf(false) }
     var askDelete by rememberSaveable { mutableStateOf(false) }
+    var askDuplicate by rememberSaveable { mutableStateOf(false) }
     var pickCategory by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -98,7 +107,7 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
 
     LaunchedEffect(state, itemId) {
         if (!initialized && state != null && !itemGone) {
-            val start = initialDraft(state, listId, itemId)
+            val start = initialDraft(state, listId, itemId, copyOf)
             draft = start
             base = start
             initialized = true
@@ -243,6 +252,15 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp).tourStop(tour, "delete"),
                         )
                     }
+                    if (itemId != null) {
+                        PillButton(
+                            stringResource(R.string.editor_duplicate),
+                            // The copy starts from the stored item: unsaved changes are asked about first.
+                            onClick = { if (dirty) askDuplicate = true else onDuplicate(itemId) },
+                            style = PillStyle.TEXT,
+                            modifier = Modifier.defaultMinSize(minWidth = 48.dp).tourStop(tour, "duplicate"),
+                        )
+                    }
                     PillButton(stringResource(R.string.save), onClick = { save() }, modifier = Modifier.tourStop(tour, "save"))
                 }
             }
@@ -266,6 +284,15 @@ fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: Phon
                         commit({ s, key -> itemId?.let { deleteItem(s, key, it) } ?: Outcome.Refused(Refusal.ITEM_GONE) }, onBack)
                     },
                     onDismiss = { askDelete = false },
+                )
+            }
+            if (askDuplicate && itemId != null) {
+                ConfirmDialog(
+                    title = stringResource(R.string.editor_discard_title),
+                    text = stringResource(R.string.editor_discard_text),
+                    confirm = stringResource(R.string.editor_discard),
+                    onConfirm = { askDuplicate = false; onDuplicate(itemId) },
+                    onDismiss = { askDuplicate = false },
                 )
             }
             if (askDiscard) {
@@ -330,8 +357,12 @@ internal fun nameProblem(name: String): Int? = when {
 
 internal fun unitTooLong(unit: String): Boolean = unit.trim().length > 20
 
-/** The form as it starts: the item's values, or for a new item the first visible category (or the one last saved here). */
-internal fun initialDraft(s: ListState, listId: String, itemId: String?): Draft {
+/**
+ * The form as it starts: the item's values, or for a new item the first visible category (or the one last saved here).
+ * A new item with [copyOf] takes that item's values without its stock.
+ */
+internal fun initialDraft(s: ListState, listId: String, itemId: String?, copyOf: String? = null): Draft {
+    if (itemId == null && copyOf != null && copyOf in s.items) return initialDraft(s, listId, copyOf).copy(stock = "")
     if (itemId != null) {
         val item = s.items.getValue(itemId)
         return Draft(
@@ -451,6 +482,7 @@ private val ITEM_TOUR = listOf(
     TourStop("buy", R.string.item_tour_buy_title, R.string.item_tour_buy),
     TourStop("stock", R.string.item_tour_stock_title, R.string.item_tour_stock),
     TourStop("save", R.string.item_tour_save_title, R.string.item_tour_save),
+    TourStop("duplicate", R.string.editor_duplicate, R.string.item_tour_duplicate),
     TourStop("delete", R.string.item_tour_delete_title, R.string.item_tour_delete),
 )
 

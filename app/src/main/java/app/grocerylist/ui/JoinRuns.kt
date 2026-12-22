@@ -59,9 +59,11 @@ class JoinRuns(
         arrivalWaits.value = false
     }
 
-    /** The list [listId] is being opened: an invitation to it that is still on screen has done its work. */
+    /** The list [listId] is being opened: an invitation to it that is still on screen has done its work, if this phone is a member by it. */
     fun forget(listId: String) {
         if (listIdOf(incomingText.value) != listId) return
+        val state = resultMap.value[listId]
+        if (state !is JoinState.Joined && state != JoinState.AlreadyMember) return
         incomingText.value = null
         looked = null
         resultMap.update { it - listId }

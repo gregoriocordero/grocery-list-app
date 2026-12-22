@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_title">Automatic backup</string>
+    <string name="auto_off">Off</string>
+    <string name="auto_daily">Every day</string>
+    <string name="auto_weekly">Every week</string>
+    <string name="auto_monthly">Every month</string>
+    <string name="auto_note">Writes the same content as Back up all lists into one file that you choose, and replaces it each time. It holds no keys and no members, and it is not encrypted.</string>
+    <string name="auto_file">File: %1$s</string>
+    <string name="auto_change">Change file</string>
+    <string name="auto_last">Last backup: %1$s</string>
+    <string name="auto_none">No backup yet.</string>
+    <string name="auto_failed">Last failed backup: %1$s. If the file is gone or the app may no longer write to it, tap Change file.</string>
+    <string name="auto_failed_past">Last failed backup: %1$s.</string>
+    <string name="auto_kept">Not backed up: there are no lists on this phone. The backup in the file was kept.</string>
+    <string name="auto_replace_title">Replace this backup?</string>
+    <plurals name="auto_replace_text">
+        <item quantity="one">This file holds a backup with %d list. If you replace it, that list is lost in the file. You can bring it in first with Restore backup.</item>
+        <item quantity="other">This file holds a backup with %d lists. If you replace it, those lists are lost in the file. You can bring them in first with Restore backup.</item>
+    </plurals>
+    <string name="auto_replace_empty">While there are no lists on this phone, the file stays as it is; the first backup after you add a list replaces it.</string>
+    <string name="auto_replace">Replace</string>
+    <string name="auto_other_file">Choose another file</string>
+    <string name="auto_no_access">The app cannot keep access to this file. Choose another one.</string>
+    <string name="tour_settings_autobackup_title">Automatic backup</string>
+    <string name="tour_settings_autobackup">Backs up all lists to one file every day, week or month. You choose the file once. This part of the page shows when the last backup worked or failed.</string>
+</resources>

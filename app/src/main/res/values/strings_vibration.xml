@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vibration">Button vibration</string>
+    <string name="settings_vibration_note">A short vibration when you tap a button.</string>
+    <string name="tour_settings_vibration_title">Button vibration</string>
+    <string name="tour_settings_vibration">Turns the vibration of the buttons on or off. The drag grip in Reorder mode always vibrates.</string>
+</resources>

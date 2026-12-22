@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_duplicate">Duplica</string>
+    <string name="item_tour_duplicate">Apre un nuovo elemento con gli stessi valori, tranne la scorta. Non viene aggiunto nulla finché non tocchi Salva.</string>
+</resources>

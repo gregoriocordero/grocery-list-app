@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_open">Search</string>
+    <string name="search_hint">Search items</string>
+    <string name="search_close">Close search</string>
+    <string name="search_no_results">No item matches.</string>
+    <string name="tour_search_title">Search</string>
+    <string name="tour_lists_search">Find an item by name in all your lists. Tap a result to open its list at that item. The circle ticks it, as on the list page.</string>
+    <string name="tour_list_search">Find an item of this list by name, also one that \"To buy\" hides. Tap a result to see it in the list. The circle ticks it.</string>
+</resources>

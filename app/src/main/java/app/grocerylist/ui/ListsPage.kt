@@ -1,5 +1,9 @@
 package app.grocerylist.ui
 
+import app.grocerylist.ui.components.SearchIcon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -103,6 +108,9 @@ fun ListsPage(
     var newOpen by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
+    // Null while the search is closed.
+    var query by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = query != null) { query = null }
     val pickFile = rememberImportPicker { onNavigate(Page.Import) }
 
     Box(Modifier.fillMaxSize()) {
@@ -111,109 +119,132 @@ fun ListsPage(
                 text = stringResource(R.string.lists_title),
                 onHelp = { tour.start() },
                 helpModifier = Modifier.tourStop(tour, "help"),
-            )
-            if (keys?.damaged == true) {
-                Text(
-                    stringResource(R.string.lists_keys_damaged),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-            if (movePending) {
-                Text(
-                    stringResource(R.string.lists_move_open),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-            if (moveInPending) {
-                Text(
-                    stringResource(R.string.lists_move_in_open),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors().textSecondary,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-            if (cleanupOpen) CleanupNoticeText(Modifier.padding(horizontal = 24.dp))
-            if (rows.isEmpty() && waiting.isEmpty()) {
-                Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
-            } else {
-                LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
-                    items(waiting, key = { it.first }) { (listId, state) ->
-                        ListRow(
-                            label = stringResource(R.string.join_invitation),
-                            supporting = stringResource(if (state is JoinState.Expired) R.string.lists_invitation_expired else R.string.lists_waiting),
-                            chevron = true,
-                            onClick = { onNavigate(Page.Join(listId)) },
-                        )
+                trailing = {
+                    if (query == null) {
+                        IconButton(onClick = { query = "" }, modifier = Modifier.size(48.dp).tourStop(tour, "search")) {
+                            Icon(SearchIcon, contentDescription = stringResource(R.string.search_open), tint = appColors().textPrimary)
+                        }
                     }
-                    itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
-                        val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
-                        Column {
-                        ListRow(
-                            label = row.name,
-                            supporting = if (readOnly) stringResource(R.string.lists_read_only)
-                            else pluralStringResource(R.plurals.lists_to_buy, row.toBuy, row.toBuy),
-                            chevron = true,
-                            onClick = { onNavigate(Page.List(row.id)) },
-                            modifier = if (index == 0) Modifier.tourStop(tour, "row") else Modifier,
-                        )
-                        if (row.id in removed) {
-                            Text(
-                                stringResource(R.string.lists_not_in_list),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors().amber,
-                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-                            )
-                        } else relayCounts[row.id]?.let { total ->
-                            val taken = accepted[row.id] ?: 0
-                            Text(
-                                if (taken < 2) stringResource(R.string.lists_shared_amber, taken, total) else stringResource(R.string.lists_shared),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (taken < 2) appColors().amber else appColors().textSecondary,
-                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                },
+            )
+            val typed = query
+            if (typed != null) {
+                SearchBar(typed, onChange = { query = it }, onClose = { query = null })
+                // Read only while the search is open.
+                val states by remember(lists) { lists.store.observeAll() }.collectAsState(initial = emptyList())
+                SearchResults(
+                    states = states,
+                    query = typed,
+                    lists = lists,
+                    inventoryOn = settings.inventoryOn,
+                    showList = true,
+                    onOpen = { onNavigate(Page.List(it.listId, it.itemId)) },
+                    modifier = Modifier.weight(1f).navigationBarsPadding().imePadding(),
+                )
+            } else {
+                if (keys?.damaged == true) {
+                    Text(
+                        stringResource(R.string.lists_keys_damaged),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                }
+                if (movePending) {
+                    Text(
+                        stringResource(R.string.lists_move_open),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                }
+                if (moveInPending) {
+                    Text(
+                        stringResource(R.string.lists_move_in_open),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appColors().textSecondary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                }
+                if (cleanupOpen) CleanupNoticeText(Modifier.padding(horizontal = 24.dp))
+                if (rows.isEmpty() && waiting.isEmpty()) {
+                    Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
+                } else {
+                    LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
+                        items(waiting, key = { it.first }) { (listId, state) ->
+                            ListRow(
+                                label = stringResource(R.string.join_invitation),
+                                supporting = stringResource(if (state is JoinState.Expired) R.string.lists_invitation_expired else R.string.lists_waiting),
+                                chevron = true,
+                                onClick = { onNavigate(Page.Join(listId)) },
                             )
                         }
+                        itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
+                            val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
+                            Column {
+                            ListRow(
+                                label = row.name,
+                                supporting = if (readOnly) stringResource(R.string.lists_read_only)
+                                else pluralStringResource(R.plurals.lists_to_buy, row.toBuy, row.toBuy),
+                                chevron = true,
+                                onClick = { onNavigate(Page.List(row.id)) },
+                                modifier = if (index == 0) Modifier.tourStop(tour, "row") else Modifier,
+                            )
+                            if (row.id in removed) {
+                                Text(
+                                    stringResource(R.string.lists_not_in_list),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = appColors().amber,
+                                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                                )
+                            } else relayCounts[row.id]?.let { total ->
+                                val taken = accepted[row.id] ?: 0
+                                Text(
+                                    if (taken < 2) stringResource(R.string.lists_shared_amber, taken, total) else stringResource(R.string.lists_shared),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (taken < 2) appColors().amber else appColors().textSecondary,
+                                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                                )
+                            }
+                            }
                         }
                     }
                 }
-            }
-            // New list has a row of its own. The other three go two per row while both labels fit on one line, else one per row.
-            BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
-                val measurer = rememberTextMeasurer()
-                val density = LocalDensity.current
-                val textStyle = MaterialTheme.typography.titleMedium
-                val gap = 8.dp
-                // A half-width button has 24 dp padding on each side (PillButton).
-                val roomPx = with(density) { ((maxWidth - gap) / 2 - 48.dp).roundToPx() }
-                fun fits(label: String) = measurer.measure(label, textStyle, softWrap = false, maxLines = 1).size.width <= roomPx
-                val others = listOf(
-                    Triple(stringResource(R.string.lists_join), "join") { onNavigate(Page.Join(null)) },
-                    Triple(stringResource(R.string.lists_import), "import") { pickFile() },
-                    Triple(stringResource(R.string.lists_settings), "settings") { onNavigate(Page.Settings) },
-                )
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                    PillButton(
-                        stringResource(R.string.lists_new),
-                        onClick = { newOpen = true },
-                        modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
+                // New list has a row of its own. The other three go two per row while both labels fit on one line, else one per row.
+                BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                    val measurer = rememberTextMeasurer()
+                    val density = LocalDensity.current
+                    val textStyle = MaterialTheme.typography.titleMedium
+                    val gap = 8.dp
+                    // A half-width button has 24 dp padding on each side (PillButton).
+                    val roomPx = with(density) { ((maxWidth - gap) / 2 - 48.dp).roundToPx() }
+                    fun fits(label: String) = measurer.measure(label, textStyle, softWrap = false, maxLines = 1).size.width <= roomPx
+                    val others = listOf(
+                        Triple(stringResource(R.string.lists_join), "join") { onNavigate(Page.Join(null)) },
+                        Triple(stringResource(R.string.lists_import), "import") { pickFile() },
+                        Triple(stringResource(R.string.lists_settings), "settings") { onNavigate(Page.Settings) },
                     )
-                    var i = 0
-                    while (i < others.size) {
-                        val first = others[i]
-                        val second = others.getOrNull(i + 1)
-                        if (second != null && fits(first.first) && fits(second.first)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                for ((label, stop, click) in listOf(first, second)) {
-                                    PillButton(label, onClick = click, modifier = Modifier.weight(1f).tourStop(tour, stop), style = PillStyle.TONAL)
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                        PillButton(
+                            stringResource(R.string.lists_new),
+                            onClick = { newOpen = true },
+                            modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
+                        )
+                        var i = 0
+                        while (i < others.size) {
+                            val first = others[i]
+                            val second = others.getOrNull(i + 1)
+                            if (second != null && fits(first.first) && fits(second.first)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                    for ((label, stop, click) in listOf(first, second)) {
+                                        PillButton(label, onClick = click, modifier = Modifier.weight(1f).tourStop(tour, stop), style = PillStyle.TONAL)
+                                    }
                                 }
+                                i += 2
+                            } else {
+                                PillButton(first.first, onClick = first.third, modifier = Modifier.fillMaxWidth().tourStop(tour, first.second), style = PillStyle.TONAL)
+                                i += 1
                             }
-                            i += 2
-                        } else {
-                            PillButton(first.first, onClick = first.third, modifier = Modifier.fillMaxWidth().tourStop(tour, first.second), style = PillStyle.TONAL)
-                            i += 1
                         }
                     }
                 }
@@ -290,6 +321,7 @@ private class KeyCheck(val damaged: Boolean, val tokens: Set<String>)
 /** The Lists tour. A stop whose part is not on screen (no rows, for example) is skipped. */
 private val LISTS_TOUR = listOf(
     TourStop("help", R.string.tour_lists_help_title, R.string.tour_lists_help),
+    TourStop("search", R.string.tour_search_title, R.string.tour_lists_search),
     TourStop("row", R.string.tour_lists_row_title, R.string.tour_lists_row),
     TourStop("new", R.string.tour_lists_new_title, R.string.tour_lists_new),
     TourStop("join", R.string.tour_lists_join_title, R.string.tour_lists_join),
