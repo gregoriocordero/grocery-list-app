@@ -1,0 +1,1 @@
+Fixed: the categories of a new list made from the template now show at once. Your data is kept.

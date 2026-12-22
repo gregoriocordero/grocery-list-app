@@ -118,9 +118,10 @@ object AutoBackup {
      * a database that does not open or an export that fails leaves the file untouched. False and recorded on failure.
      * False too, and recorded apart, when there are no lists here and the file holds some: it is not replaced.
      */
-    suspend fun run(context: Context): Boolean = runLock.withLock {
-        withContext(Dispatchers.IO) {
-            val uri = uri(context) ?: return@withContext false
+    suspend fun run(context: Context): Boolean = withContext(Dispatchers.IO) {
+        // The lock inside: a caller on the main thread that does not continue must not keep it.
+        runLock.withLock {
+            val uri = uri(context) ?: return@withLock false
             // Null: the file was left as it is, on purpose.
             val ok: Boolean? = try {
                 write(context.applicationContext as GroceryApp, uri)

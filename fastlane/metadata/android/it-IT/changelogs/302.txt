@@ -1,0 +1,1 @@
+Corretto: le categorie di una nuova lista creata dal modello ora si vedono subito. I tuoi dati restano.

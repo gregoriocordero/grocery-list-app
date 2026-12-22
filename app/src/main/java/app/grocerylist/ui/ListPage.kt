@@ -131,7 +131,13 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
 
-    var toBuyOnly by rememberSaveable { mutableStateOf(true) }
+    // Null until the list is read. Then decided once per opening: "All" without items, so that the categories are seen.
+    var filter by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    if (filter == null && s != null) filter = s.items.isNotEmpty()
+    val toBuyOnly = filter ?: true
+    // The categories there were when "Add category" was tapped, and then the new one until it is scrolled to.
+    var categoriesBefore by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    var added by rememberSaveable { mutableStateOf<String?>(null) }
     val kept = rememberSaveable(saver = KeptSaver) { mutableStateListOf<String>() }
     var reordering by rememberSaveable { mutableStateOf(false) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
@@ -180,6 +186,25 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     // The empty text is one row with a fixed key. Switching To buy and All adds or removes the headings above it, and a
     // lazy list follows a key: without this the text would end up scrolled out of view.
     LaunchedEffect(toBuyOnly) { if (emptyText != null) listState.scrollToItem(0) }
+
+    // Runs when the page is back from the Category editor. No new category: the filter stays.
+    LaunchedEffect(s != null) {
+        val before = categoriesBefore
+        if (s == null || before == null) return@LaunchedEffect
+        categoriesBefore = null
+        val new = visibleCategories(s).lastOrNull { it !in before } ?: return@LaunchedEffect
+        filter = false
+        kept.clear()
+        added = new
+    }
+    // After the scroll of the empty text above, which this one replaces.
+    LaunchedEffect(added, lines) {
+        val index = lines.indexOfFirst { it.key == "c:$added" }
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            added = null
+        }
+    }
 
     // A ticked item is kept, so that "To buy" shows it too.
     LaunchedEffect(target, query == null, lines) {
@@ -353,9 +378,9 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     Box(Modifier.weight(1f)) {
                         Segmented(
                             options = listOf(stringResource(R.string.list_filter_to_buy), stringResource(R.string.list_filter_all)),
-                            selected = if (toBuyOnly) 0 else 1,
+                            selected = filter?.let { if (it) 0 else 1 } ?: -1,
                             onSelect = { index ->
-                                toBuyOnly = index == 0
+                                filter = index == 0
                                 kept.clear()
                             },
                             modifier = Modifier.tourStop(tour, "filter"),
@@ -448,7 +473,10 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     ButtonRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                         PillButton(
                             stringResource(R.string.list_add_category),
-                            onClick = { go(Page.CategoryEditor(listId, null)) },
+                            onClick = {
+                                categoriesBefore = ArrayList(visibleCategories(s))
+                                go(Page.CategoryEditor(listId, null))
+                            },
                             modifier = Modifier.tourStop(tour, "add_category"),
                             style = PillStyle.TONAL,
                         )

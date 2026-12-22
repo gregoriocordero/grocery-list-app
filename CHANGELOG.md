@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (2026-12-22)
+
+- Fixed: the categories of a new list made from the template now show at once.
+
 ## 0.3.1 (2026-12-22)
 
 - A language choice in Settings: phone language (default), English or Italiano.

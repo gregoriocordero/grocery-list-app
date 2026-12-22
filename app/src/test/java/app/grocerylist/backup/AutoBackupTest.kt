@@ -14,7 +14,11 @@ import app.grocerylist.data.ListData
 import app.grocerylist.data.ListFile
 import app.grocerylist.data.ReadResult
 import app.grocerylist.sync.SyncWork
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +41,8 @@ import java.nio.channels.FileChannel
 import java.nio.channels.FileLock
 import java.nio.channels.ReadableByteChannel
 import java.nio.channels.WritableByteChannel
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.CoroutineContext
 
 /** Serves one file of the test; a missing file or a taken permission fail as a real provider does. */
 class OneFileProvider : ContentProvider() {
@@ -132,6 +138,32 @@ class AutoBackupTest {
         assertFalse(AutoBackup.run(context))
         assertNotNull(AutoBackup.lastFailure(context))
         assertArrayEquals(old, OneFileProvider.file.readBytes())
+    }
+
+    @Test
+    fun `a run whose caller thread never continues does not keep the lock`() {
+        AutoBackup.enable(context, BackupEvery.DAILY, uri)
+        // Runs the first block and holds back every later one, as a paused main thread does.
+        val held = ConcurrentLinkedQueue<Runnable>()
+        val stuck = object : CoroutineDispatcher() {
+            private var started = false
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                if (started) {
+                    held.add(block)
+                } else {
+                    started = true
+                    block.run()
+                }
+            }
+        }
+        CoroutineScope(stuck).launch { AutoBackup.run(context) }
+        try {
+            while (AutoBackup.lastSuccess(context) == null) Thread.sleep(10)
+            assertTrue(runBlocking { withTimeout(10_000) { AutoBackup.run(context) } })
+        } finally {
+            // The lock is shared by all tests: let the first run end.
+            while (held.isNotEmpty() || AutoBackup.lastSuccess(context) == null) held.poll()?.run()
+        }
     }
 
     private fun backupBytes(vararg names: String) =
