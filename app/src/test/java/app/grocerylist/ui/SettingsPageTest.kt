@@ -152,6 +152,20 @@ class SettingsPageTest {
         rule.onNodeWithText("Privacy").assertIsDisplayed()
     }
 
+    @Test
+    fun `the licences page has its own tour of help and text`() {
+        showPage()
+        openLicences()
+        rule.onNodeWithContentDescription("Show help").performClick()
+        rule.onNodeWithText("Step 1 of 2").assertIsDisplayed()
+        rule.onNodeWithText("Tap this button at any time to see what this page does.").assertIsDisplayed()
+        rule.onNodeWithText("Next").performClick()
+        rule.onNodeWithText("Step 2 of 2").assertIsDisplayed()
+        rule.onNodeWithText("Shows the licence of this app and of the libraries it uses, with their copyright lines.").assertIsDisplayed()
+        rule.onNodeWithText("Done").performClick()
+        rule.onAllNodesWithText("Step 2 of 2").assertCountEquals(0)
+    }
+
     private fun openLicences() {
         rule.onNodeWithText("Open-source licences").performScrollTo().performClick()
         rule.waitUntil(timeoutMillis = 5_000) {

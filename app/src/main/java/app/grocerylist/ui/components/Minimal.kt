@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.border
 import androidx.compose.ui.text.style.TextOverflow as Overflow
@@ -246,6 +248,42 @@ fun PillButton(
             color = if (style == PillStyle.PRIMARY) t.background else t.textPrimary,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/**
+ * Buttons side by side while each gets at least its longest word; otherwise one below the other in full width.
+ * [equal] gives them the same width; without it each keeps its own, and the last (or only) one stands at the end.
+ */
+@Composable
+fun ButtonRow(modifier: Modifier = Modifier, equal: Boolean = true, content: @Composable () -> Unit) {
+    Layout(content, modifier) { buttons, constraints ->
+        val gap = 8.dp.roundToPx()
+        val width = constraints.maxWidth
+        val share = (width - gap * (buttons.size - 1)) / buttons.size.coerceAtLeast(1)
+        val own = if (equal) emptyList() else buttons.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val fits = if (equal) buttons.all { it.minIntrinsicWidth(constraints.maxHeight) <= share }
+        else own.sum() + gap * (buttons.size - 1) <= width
+        val placeables = buttons.mapIndexed { i, button ->
+            val w = if (!fits) width else if (equal) share else own[i]
+            button.measure(Constraints(minWidth = w, maxWidth = w))
+        }
+        val height = if (fits) placeables.maxOfOrNull { it.height } ?: 0
+        else placeables.sumOf { it.height } + gap * (placeables.size - 1)
+        layout(width, height) {
+            var x = 0
+            var y = 0
+            placeables.forEachIndexed { i, p ->
+                if (!fits) {
+                    p.placeRelative(0, y)
+                    y += p.height + gap
+                } else {
+                    if (!equal && i == placeables.lastIndex) x = width - p.width
+                    p.placeRelative(x, (height - p.height) / 2)
+                    x += p.width + gap
+                }
+            }
+        }
     }
 }
 

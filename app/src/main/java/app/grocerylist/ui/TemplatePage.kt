@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +59,7 @@ import app.grocerylist.ui.components.ConfirmDialog
 import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.FormField
+import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.TextInputDialog
@@ -208,15 +208,11 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
                     }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            ButtonRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                 PillButton(
                     stringResource(R.string.template_add),
                     onClick = { adding = true },
-                    modifier = Modifier.weight(1f).tourStop(tour, "add"),
+                    modifier = Modifier.tourStop(tour, "add"),
                 )
                 PillButton(
                     stringResource(if (reordering) R.string.template_done else R.string.template_reorder),
@@ -225,20 +221,17 @@ fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page)
                     style = PillStyle.TONAL,
                 )
             }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            ButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                 PillButton(
                     stringResource(R.string.template_export),
                     onClick = { writes.launch { if (!exportTemplate(context, names)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() } },
-                    modifier = Modifier.weight(1f).tourStop(tour, "export"),
+                    modifier = Modifier.tourStop(tour, "export"),
                     style = PillStyle.TONAL,
                 )
                 PillButton(
                     stringResource(R.string.template_import),
                     onClick = { pickTemplate() },
-                    modifier = Modifier.weight(1f).tourStop(tour, "import"),
+                    modifier = Modifier.tourStop(tour, "import"),
                     style = PillStyle.TONAL,
                 )
             }

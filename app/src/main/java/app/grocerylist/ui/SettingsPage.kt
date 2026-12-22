@@ -199,10 +199,15 @@ private fun LicencesScreen(onClose: () -> Unit) {
     val context = LocalContext.current
     // Read once per opening: the files are small (about 50 KB), so no background load is needed.
     val texts = remember { Licences.read(context) }
+    val tour = rememberTour()
     Box(Modifier.fillMaxSize().background(appColors().background)) {
         Column(Modifier.fillMaxSize()) {
-            TopBarBack(title = stringResource(R.string.licences_title), onBack = onClose)
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()) {
+            TopBarBack(
+                title = stringResource(R.string.licences_title),
+                onBack = onClose,
+                trailing = { HelpButton(onClick = { tour.start() }, modifier = Modifier.tourStop(tour, "help")) },
+            )
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().tourStop(tour, "text")) {
                 item { SectionHeader(stringResource(R.string.licences_head_app), top = 8.dp) }
                 item { BodyText(stringResource(R.string.licences_app)) }
                 item { BodyText(texts.gpl) }
@@ -224,6 +229,7 @@ private fun LicencesScreen(onClose: () -> Unit) {
                 item { Box(Modifier.size(24.dp)) }
             }
         }
+        TourOverlay(stops = LICENCES_TOUR, tour = tour)
     }
 }
 
@@ -273,6 +279,11 @@ private fun versionName(context: Context): String {
     }
     return info.versionName.orEmpty()
 }
+
+private val LICENCES_TOUR = listOf(
+    TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
+    TourStop("text", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
+)
 
 /** The Settings tour (2.10). Every stop is a part of this page; the Phase 7 parts get their stops later. */
 private val SETTINGS_TOUR = listOf(

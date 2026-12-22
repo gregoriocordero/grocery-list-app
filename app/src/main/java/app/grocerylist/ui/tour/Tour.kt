@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import app.grocerylist.ui.appColors
+import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 
@@ -138,11 +138,10 @@ fun TourOverlay(stops: List<TourStop>, tour: TourState) {
                 }
                 Text(stringResource(stop.title), style = MaterialTheme.typography.titleMedium, color = appColors().textPrimary, modifier = Modifier.padding(top = 4.dp))
                 Text(stringResource(stop.text), style = MaterialTheme.typography.bodyMedium, color = appColors().textPrimary, modifier = Modifier.padding(top = 4.dp))
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                ButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp), equal = false) {
                     if (index > 0) {
                         PillButton(stringResource(R.string.tour_back), { tour.step.intValue = index - 1 }, style = PillStyle.TEXT)
                     }
-                    Spacer(Modifier.weight(1f))
                     val last = index == visible.lastIndex
                     PillButton(
                         stringResource(if (last) R.string.tour_done else R.string.tour_next),

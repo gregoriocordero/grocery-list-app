@@ -3,7 +3,6 @@ package app.grocerylist.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +39,7 @@ import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.ListRow
 import app.grocerylist.ui.components.MessageDialog
+import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.ScreenTitle
@@ -124,17 +123,17 @@ fun ListsPage(
                     onClick = { newOpen = true },
                     modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ButtonRow(Modifier.fillMaxWidth()) {
                     PillButton(
                         stringResource(R.string.lists_settings),
                         onClick = { onNavigate(Page.Settings) },
-                        modifier = Modifier.weight(1f).tourStop(tour, "settings"),
+                        modifier = Modifier.tourStop(tour, "settings"),
                         style = PillStyle.TONAL,
                     )
                     PillButton(
                         stringResource(R.string.lists_import),
                         onClick = { pickFile() },
-                        modifier = Modifier.weight(1f).tourStop(tour, "import"),
+                        modifier = Modifier.tourStop(tour, "import"),
                         style = PillStyle.TONAL,
                     )
                 }

@@ -3,7 +3,6 @@ package app.grocerylist.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +86,7 @@ import app.grocerylist.ui.components.HelpIcon
 import app.grocerylist.ui.components.MenuIcon
 import app.grocerylist.ui.components.MessageDialog
 import app.grocerylist.ui.components.MinusIcon
+import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.PlusIcon
@@ -360,15 +360,11 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
             }
 
             if (writable && !reorderOn && s != null) {
-                Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                ButtonRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
                     PillButton(
                         stringResource(R.string.list_add_category),
                         onClick = { go(Page.CategoryEditor(listId, null)) },
-                        modifier = Modifier.weight(1f).tourStop(tour, "add_category"),
+                        modifier = Modifier.tourStop(tour, "add_category"),
                         style = PillStyle.TONAL,
                     )
                     PillButton(
@@ -377,7 +373,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                             if (visibleCategories(s).isEmpty()) problem.value = R.string.list_add_item_first
                             else go(Page.ItemEditor(listId, null))
                         },
-                        modifier = Modifier.weight(1f).tourStop(tour, "add_item"),
+                        modifier = Modifier.tourStop(tour, "add_item"),
                     )
                 }
             }

@@ -1,11 +1,8 @@
 package app.grocerylist.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -56,6 +53,7 @@ import app.grocerylist.ui.components.FormField
 import app.grocerylist.ui.components.HelpIcon
 import app.grocerylist.ui.components.ListRow
 import app.grocerylist.ui.components.MessageDialog
+import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.TopBarBack
@@ -180,10 +178,9 @@ fun CategoryEditorPage(listId: String, categoryId: String?, lists: Lists, settin
                 }
             }
             if (writable && state != null && initialized) {
-                Row(
+                ButtonRow(
                     Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 24.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    equal = false,
                 ) {
                     if (categoryId != null) {
                         PillButton(
@@ -197,7 +194,6 @@ fun CategoryEditorPage(listId: String, categoryId: String?, lists: Lists, settin
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp).tourStop(tour, "delete"),
                         )
                     }
-                    Spacer(Modifier.weight(1f))
                     PillButton(stringResource(R.string.save), onClick = { save() }, modifier = Modifier.tourStop(tour, "save"))
                 }
             }
