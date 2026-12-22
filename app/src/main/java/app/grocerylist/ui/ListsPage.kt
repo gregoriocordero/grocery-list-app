@@ -2,6 +2,8 @@ package app.grocerylist.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,9 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
@@ -21,10 +25,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
@@ -39,19 +46,19 @@ import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.ListRow
 import app.grocerylist.ui.components.MessageDialog
-import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
 import app.grocerylist.ui.components.ScreenTitle
 import app.grocerylist.ui.components.Segmented
 import app.grocerylist.ui.components.TextInputDialog
+import app.grocerylist.sync.JoinState
 import app.grocerylist.ui.tour.TourOverlay
 import app.grocerylist.ui.tour.TourStop
 import app.grocerylist.ui.tour.rememberTour
 import app.grocerylist.ui.tour.tourStop
 import kotlinx.coroutines.launch
 
-/** The Lists page (2.1), the home page. Join and Import come in later phases: their buttons go in the bottom row. */
+/** The Lists page, the home page. Join and Import: their buttons go in the bottom row. */
 @Composable
 fun ListsPage(
     lists: Lists,
@@ -59,12 +66,29 @@ fun ListsPage(
     onNavigate: (Page) -> Unit,
     tourRequested: Boolean = false,
     onTourStarted: () -> Unit = {},
+    joins: JoinRuns? = null,
+    moveOpen: suspend () -> Boolean = { false },
+    moveInOpen: suspend () -> Boolean = { false },
+    cleanupPending: suspend () -> Boolean = { false },
 ) {
     val rows by lists.observeOverview().collectAsState(initial = emptyList())
+    // Joins that wait for approval: they have no row in the database until the Welcome comes.
+    val waiting by produceState<List<Pair<String, JoinState>>>(emptyList(), joins, rows) { value = joins?.waiting().orEmpty() }
     // Null while the key file is read. Damaged: every list is read-only here, and the page says why.
     val keys by produceState<KeyCheck?>(null, rows) {
         value = lists.readableTokens()?.let { KeyCheck(damaged = false, tokens = it) } ?: KeyCheck(damaged = true, tokens = emptySet())
     }
+    // Shared lists show their sync state: how many relays the list has and how many took the last upload.
+    val relayCounts by produceState<Map<String, Int>>(emptyMap(), rows) {
+        value = rows.mapNotNull { r -> lists.store.read(r.id)?.relays?.size?.takeIf { it > 0 }?.let { r.id to it } }.toMap()
+    }
+    val acceptedFlow = remember(lists) { lists.store.observeLocals().map { l -> l.associate { it.listId to it.acceptedRelays } } }
+    val accepted by acceptedFlow.collectAsState(initial = emptyMap())
+    val removedFlow = remember(lists) { lists.store.observeLocals().map { l -> l.filter { it.notInList }.map { it.listId }.toSet() } }
+    val removed by removedFlow.collectAsState(initial = emptySet())
+    val movePending by produceState(false, rows) { value = moveOpen() }
+    val moveInPending by produceState(false, rows) { value = moveInOpen() }
+    val cleanupOpen by rememberCleanupPending(rows, cleanupPending)
     val tour = rememberTour()
     LaunchedEffect(tourRequested) {
         if (tourRequested) {
@@ -96,12 +120,38 @@ fun ListsPage(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
             }
-            if (rows.isEmpty()) {
+            if (movePending) {
+                Text(
+                    stringResource(R.string.lists_move_open),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appColors().textSecondary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            if (moveInPending) {
+                Text(
+                    stringResource(R.string.lists_move_in_open),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appColors().textSecondary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            if (cleanupOpen) CleanupNoticeText(Modifier.padding(horizontal = 24.dp))
+            if (rows.isEmpty() && waiting.isEmpty()) {
                 Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
             } else {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
+                    items(waiting, key = { it.first }) { (listId, state) ->
+                        ListRow(
+                            label = stringResource(R.string.join_invitation),
+                            supporting = stringResource(if (state is JoinState.Expired) R.string.lists_invitation_expired else R.string.lists_waiting),
+                            chevron = true,
+                            onClick = { onNavigate(Page.Join(listId)) },
+                        )
+                    }
                     itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
                         val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
+                        Column {
                         ListRow(
                             label = row.name,
                             supporting = if (readOnly) stringResource(R.string.lists_read_only)
@@ -110,34 +160,63 @@ fun ListsPage(
                             onClick = { onNavigate(Page.List(row.id)) },
                             modifier = if (index == 0) Modifier.tourStop(tour, "row") else Modifier,
                         )
+                        if (row.id in removed) {
+                            Text(
+                                stringResource(R.string.lists_not_in_list),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = appColors().amber,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                            )
+                        } else relayCounts[row.id]?.let { total ->
+                            val taken = accepted[row.id] ?: 0
+                            Text(
+                                if (taken < 2) stringResource(R.string.lists_shared_amber, taken, total) else stringResource(R.string.lists_shared),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (taken < 2) appColors().amber else appColors().textSecondary,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                            )
+                        }
+                        }
                     }
                 }
             }
-            // New list has a row of its own, so its text never wraps (Italian labels are long).
-            Column(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PillButton(
-                    stringResource(R.string.lists_new),
-                    onClick = { newOpen = true },
-                    modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
+            // New list has a row of its own. The other three go two per row while both labels fit on one line, else one per row.
+            BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val textStyle = MaterialTheme.typography.titleMedium
+                val gap = 8.dp
+                // A half-width button has 24 dp padding on each side (PillButton).
+                val roomPx = with(density) { ((maxWidth - gap) / 2 - 48.dp).roundToPx() }
+                fun fits(label: String) = measurer.measure(label, textStyle, softWrap = false, maxLines = 1).size.width <= roomPx
+                val others = listOf(
+                    Triple(stringResource(R.string.lists_join), "join") { onNavigate(Page.Join(null)) },
+                    Triple(stringResource(R.string.lists_import), "import") { pickFile() },
+                    Triple(stringResource(R.string.lists_settings), "settings") { onNavigate(Page.Settings) },
                 )
-                ButtonRow(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
                     PillButton(
-                        stringResource(R.string.lists_settings),
-                        onClick = { onNavigate(Page.Settings) },
-                        modifier = Modifier.tourStop(tour, "settings"),
-                        style = PillStyle.TONAL,
+                        stringResource(R.string.lists_new),
+                        onClick = { newOpen = true },
+                        modifier = Modifier.fillMaxWidth().tourStop(tour, "new"),
                     )
-                    PillButton(
-                        stringResource(R.string.lists_import),
-                        onClick = { pickFile() },
-                        modifier = Modifier.tourStop(tour, "import"),
-                        style = PillStyle.TONAL,
-                    )
+                    var i = 0
+                    while (i < others.size) {
+                        val first = others[i]
+                        val second = others.getOrNull(i + 1)
+                        if (second != null && fits(first.first) && fits(second.first)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                for ((label, stop, click) in listOf(first, second)) {
+                                    PillButton(label, onClick = click, modifier = Modifier.weight(1f).tourStop(tour, stop), style = PillStyle.TONAL)
+                                }
+                            }
+                            i += 2
+                        } else {
+                            PillButton(first.first, onClick = first.third, modifier = Modifier.fillMaxWidth().tourStop(tour, first.second), style = PillStyle.TONAL)
+                            i += 1
+                        }
+                    }
                 }
-                // Phase 7: "Join a list" goes in the second row.
             }
         }
         TourOverlay(stops = LISTS_TOUR, tour = tour)
@@ -208,11 +287,12 @@ fun ListsPage(
 /** Which lists this phone can change: [damaged] when the key file cannot be read; [tokens] are the lists with keys. */
 private class KeyCheck(val damaged: Boolean, val tokens: Set<String>)
 
-/** The Lists tour (spec 2.1). A stop whose part is not on screen (no rows, for example) is skipped. */
+/** The Lists tour. A stop whose part is not on screen (no rows, for example) is skipped. */
 private val LISTS_TOUR = listOf(
     TourStop("help", R.string.tour_lists_help_title, R.string.tour_lists_help),
     TourStop("row", R.string.tour_lists_row_title, R.string.tour_lists_row),
     TourStop("new", R.string.tour_lists_new_title, R.string.tour_lists_new),
+    TourStop("join", R.string.tour_lists_join_title, R.string.tour_lists_join),
     TourStop("import", R.string.tour_lists_import_title, R.string.tour_lists_import),
     TourStop("settings", R.string.tour_lists_settings_title, R.string.tour_lists_settings),
 )

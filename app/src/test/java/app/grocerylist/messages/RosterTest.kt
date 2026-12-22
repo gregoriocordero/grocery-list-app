@@ -79,7 +79,7 @@ class RosterTest {
 
     @Test
     fun anAddWithABadNameDoesNotCount() {
-        // signed correctly, but the name breaks the rule for people's names (B2.6): every phone ignores it alike
+        // Signed correctly, but the name breaks the rule for people's names: every phone ignores it alike
         val bob = Fixture.key(2)
         for (bad in listOf("a".repeat(41), " Bob", "Bob\u0007", "")) {
             val a = add(alice, bob, bad, 1)

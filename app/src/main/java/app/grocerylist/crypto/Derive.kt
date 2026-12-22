@@ -6,7 +6,7 @@ import java.security.SecureRandom
 /** One list of a move: its id and this phone's member key for it. */
 class MoveList(val listId16: ByteArray, val memberPub: ByteArray)
 
-/** Names, check values, d tags and the add signature of B1a. Each function takes bytes and returns bytes or text. */
+/** Names, check values, d tags and the add signature. Each function takes bytes and returns bytes or text. */
 object Derive {
     /** Epoch as 8 bytes, big-endian. */
     fun epochBytes(epoch: Long): ByteArray {
@@ -26,13 +26,13 @@ object Derive {
         return Base64Text.encodeUrl(listId16)
     }
 
-    /** Check code (B2.3): first 80 bits of SHA-256("grocery/code/v1" || listId16 || B), shown as "XXXX-XXXX-XXXX-XXXX". */
+    /** Check code: first 80 bits of SHA-256("grocery/code/v1" || listId16 || B), shown as "XXXX-XXXX-XXXX-XXXX". */
     fun checkCode(listId16: ByteArray, joinerPub: ByteArray): String {
         require(listId16.size == 16 && joinerPub.size == 32)
         return Crockford.group(Crockford.encode80(Hashing.sha256(ascii("grocery/code/v1"), listId16, joinerPub).copyOf(10)))
     }
 
-    /** Move code (B4.3). Lists are sorted by listId16 here, as an unsigned number. */
+    /** Move code. Lists are sorted by listId16 here, as an unsigned number. */
     fun moveCode(moveKey: ByteArray, lists: List<MoveList>): String {
         require(moveKey.size == 32) { "move key E is 32 bytes" }
         val parts = mutableListOf(ascii("grocery/move/v1"), moveKey)
@@ -56,6 +56,12 @@ object Derive {
     /** d tag of a Welcome: HMAC(J, "welcome" || B), lowercase hex. */
     fun dWelcome(joinKey: ByteArray, joinerPub: ByteArray): String =
         Hex.encode(Hashing.hmac(joinKey, ascii("welcome"), joinerPub))
+
+    /** D tag of a closed notice: HMAC(J, "closed"), lowercase hex. */
+    fun dClosed(joinKey: ByteArray): String = Hex.encode(Hashing.hmac(joinKey, ascii("closed")))
+
+    /** Key of a closed notice: HMAC(J, "closed-key"). */
+    fun closedKey(joinKey: ByteArray): ByteArray = Hashing.hmac(joinKey, ascii("closed-key"))
 
     /** d tag of a move payload: HMAC(E, "move"), lowercase hex. */
     fun dMove(moveKey: ByteArray): String = Hex.encode(Hashing.hmac(moveKey, ascii("move")))

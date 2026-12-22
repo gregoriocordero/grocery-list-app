@@ -21,7 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * In-memory NIP-01 relay for tests, on 127.0.0.1 only. Behaviour copied from the relay test (strfry answers) and B9:
+ * In-memory NIP-01 relay for tests, on 127.0.0.1 only. Behaviour copied from the relay test (strfry answers).
  * EVENT with OK (id, signature, size, created_at), REQ with filters, EOSE, CLOSE, live push, addressable replacement.
  * Fault switches in [faults] change what it sends. Its filter matching is its own, not [Filter.matches].
  */

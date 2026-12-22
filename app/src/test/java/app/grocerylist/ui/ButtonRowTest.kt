@@ -141,9 +141,9 @@ abstract class ButtonRowChecks(
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-w411dp-h640dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ButtonRowTest : ButtonRowChecks("Settings" to "Import file", "Add category" to "Add item")
+class ButtonRowTest : ButtonRowChecks("Join a list" to "Import file", "Add category" to "Add item")
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "it-w411dp-h640dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ButtonRowItalianTest : ButtonRowChecks("Impostazioni" to "Importa file", "Aggiungi categoria" to "Aggiungi elemento")
+class ButtonRowItalianTest : ButtonRowChecks("Importa file" to "Impostazioni", "Aggiungi categoria" to "Aggiungi elemento")

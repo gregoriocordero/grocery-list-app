@@ -36,7 +36,7 @@ data class AddRecord(
     val signature: String,
     val invitation: String,
 ) {
-    /** The name of a person is not printed (sharing B1, point 6). */
+    /** The name of a person is not printed. */
     override fun toString(): String = "AddRecord(member=$member, approver=$approver, invitation=$invitation)"
 }
 
@@ -58,7 +58,7 @@ data class ListState(
     val invitations: Map<String, Invitation>,
     val relays: Set<String>,
 ) {
-    /** Counts and the id only: no names, keys or secrets (point 6). */
+    /** Counts and the id only: no names, keys or secrets. */
     override fun toString(): String =
         "ListState(id=$id, hi=$hi, adds=${adds.size}, items=${items.size}, categories=${categories.size}, invitations=${invitations.size})"
 }

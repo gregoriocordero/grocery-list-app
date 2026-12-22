@@ -11,7 +11,7 @@ import java.util.Locale
 import java.util.concurrent.Callable
 
 /**
- * An edit was made to a list that is locked for a move (B4): nothing is written.
+ * An edit was made to a list that is locked for a move: nothing is written.
  * For the merge (not on this branch): Lists.edit on branch pages must catch this and return EditResult.ReadOnly,
  * so that an edit racing with the lock shows a read-only list instead of crashing the app.
  */
@@ -65,7 +65,7 @@ class ListStore(private val db: AppDatabase) {
     }
 
     /**
-     * Locks the lists [listIds] for a move (state MOVING) in one transaction (B4.2). Returns false, with nothing
+     * Locks the lists [listIds] for a move (state MOVING) in one transaction. Returns false, with nothing
      * written, when one of them is missing or already not NORMAL: a second move is refused.
      */
     suspend fun lockForMove(listIds: List<String>): Boolean = withContext(Dispatchers.IO) {
@@ -79,7 +79,7 @@ class ListStore(private val db: AppDatabase) {
 
     /**
      * Changes the move locks of [listIds] in one transaction, only while every one of them is MOVING and [ok] holds for
-     * each (B4.2). Returns false, with nothing written, otherwise: a cancel has unlocked them.
+     * Each. Returns false, with nothing written, otherwise: a cancel has unlocked them.
      */
     suspend fun changeMovingLocals(listIds: List<String>, ok: (LocalList) -> Boolean, change: (LocalList) -> LocalList): Boolean =
         withContext(Dispatchers.IO) {
@@ -136,11 +136,6 @@ class ListStore(private val db: AppDatabase) {
         }
     }
 
-    /** Every list whose rows are on this phone, in one transaction (a backup). */
-    suspend fun readAll(): List<ListState> = withContext(Dispatchers.IO) {
-        transaction { dao.allIds().mapNotNull { loadRows(it)?.toState() } }
-    }
-
     /**
      * Like [update], and the local record changes in the same transaction. Sync uses it so that a merge and the
      * sync record it belongs to are written together or not at all.
@@ -159,6 +154,11 @@ class ListStore(private val db: AppDatabase) {
             if (newLocal != oldLocal) dao.upsertLocal(newLocal)
             new to newLocal
         }
+    }
+
+    /** Every list whose rows are on this phone, in one transaction (a backup). */
+    suspend fun readAll(): List<ListState> = withContext(Dispatchers.IO) {
+        transaction { dao.allIds().mapNotNull { loadRows(it)?.toState() } }
     }
 
     suspend fun local(listId: String): LocalList? = withContext(Dispatchers.IO) {

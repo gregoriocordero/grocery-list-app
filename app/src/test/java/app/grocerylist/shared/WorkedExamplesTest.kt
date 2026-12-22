@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import app.grocerylist.shared.Lists
 
-/** The worked examples of spec section 6, A4 (rows 1 to 6), each a test. */
+/** The worked examples of the merge rules, each a test. */
 class WorkedExamplesTest {
     private val cat = "CAT00001"
     private val catTwo = "CAT00002"
@@ -142,7 +142,7 @@ class WorkedExamplesTest {
 
     @Test
     fun row6_mergeNeverReadsTheClock() {
-        // The clock rule is about relay events (Phase 2c); here the merge code must not read any clock.
+        // The clock rule is about relay events; here the merge code must not read any clock.
         val sources = listOf("Merge.kt", "Edits.kt", "Positions.kt")
         for (file in sources) {
             val text = java.io.File("src/main/java/app/grocerylist/shared/$file").readText()

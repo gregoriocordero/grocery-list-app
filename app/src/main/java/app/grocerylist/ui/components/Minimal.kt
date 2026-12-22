@@ -93,7 +93,7 @@ fun TopBarBack(title: String, onBack: () -> Unit, trailing: @Composable (() -> U
             text = title,
             style = MaterialTheme.typography.titleMedium,
             color = t.textPrimary,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
@@ -103,12 +103,12 @@ fun TopBarBack(title: String, onBack: () -> Unit, trailing: @Composable (() -> U
 
 /** Caption over a group of rows. Category names are shown in sentence case; the stored name is not changed. */
 @Composable
-fun SectionHeader(text: String, top: androidx.compose.ui.unit.Dp = 28.dp) {
+fun SectionHeader(text: String, top: androidx.compose.ui.unit.Dp = 28.dp, start: androidx.compose.ui.unit.Dp = 24.dp) {
     Text(
         text = sentenceCase(text),
         style = MaterialTheme.typography.labelMedium,
         color = appColors().textSecondary,
-        modifier = Modifier.padding(start = 24.dp, top = top, bottom = 4.dp).semantics { heading() },
+        modifier = Modifier.padding(start = start, top = top, bottom = 4.dp).semantics { heading() },
     )
 }
 

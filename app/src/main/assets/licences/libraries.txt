@@ -3,9 +3,19 @@ androidx.activity:activity-compose 1.13.0 | Apache-2.0 | The Android Open Source
 androidx.activity:activity-ktx 1.13.0 | Apache-2.0 | The Android Open Source Project
 androidx.annotation:annotation 1.10.0 | Apache-2.0 | The Android Open Source Project
 androidx.annotation:annotation-experimental 1.5.0 | Apache-2.0 | The Android Open Source Project
+androidx.appcompat:appcompat 1.1.0 | Apache-2.0 | The Android Open Source Project
+androidx.appcompat:appcompat-resources 1.1.0 | Apache-2.0 | The Android Open Source Project
 androidx.arch.core:core-common 2.2.0 | Apache-2.0 | The Android Open Source Project
 androidx.arch.core:core-runtime 2.2.0 | Apache-2.0 | The Android Open Source Project
 androidx.autofill:autofill 1.0.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera.featurecombinationquery:featurecombinationquery 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera.viewfinder:viewfinder-core 1.5.1 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-camera2 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-camera2-pipe 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-common 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-core 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-lifecycle 1.7.0 | Apache-2.0 | The Android Open Source Project
+androidx.camera:camera-view 1.7.0 | Apache-2.0 | The Android Open Source Project
 androidx.collection:collection 1.5.0 | Apache-2.0 | The Android Open Source Project
 androidx.collection:collection-ktx 1.5.0 | Apache-2.0 | The Android Open Source Project
 androidx.compose.animation:animation 1.11.4 | Apache-2.0 | The Android Open Source Project
@@ -25,13 +35,20 @@ androidx.compose.ui:ui-text 1.11.4 | Apache-2.0 | The Android Open Source Projec
 androidx.compose.ui:ui-unit 1.11.4 | Apache-2.0 | The Android Open Source Project
 androidx.compose.ui:ui-util 1.11.4 | Apache-2.0 | The Android Open Source Project
 androidx.concurrent:concurrent-futures 1.1.0 | Apache-2.0 | The Android Open Source Project
+androidx.concurrent:concurrent-futures-ktx 1.1.0 | Apache-2.0 | The Android Open Source Project
 androidx.core:core 1.18.0 | Apache-2.0 | The Android Open Source Project
+androidx.core:core-backported-fixes 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.core:core-ktx 1.18.0 | Apache-2.0 | The Android Open Source Project
 androidx.core:core-viewtree 1.0.0 | Apache-2.0 | The Android Open Source Project
+androidx.cursoradapter:cursoradapter 1.0.0 | Apache-2.0 | The Android Open Source Project
+androidx.customview:customview 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.customview:customview-poolingcontainer 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.documentfile:documentfile 1.0.0 | Apache-2.0 | The Android Open Source Project
+androidx.drawerlayout:drawerlayout 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.dynamicanimation:dynamicanimation 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.emoji2:emoji2 1.4.0 | Apache-2.0 | The Android Open Source Project
+androidx.exifinterface:exifinterface 1.4.2 | Apache-2.0 | The Android Open Source Project
+androidx.fragment:fragment 1.1.0 | Apache-2.0 | The Android Open Source Project
 androidx.graphics:graphics-path 1.0.1 | Apache-2.0 | The Android Open Source Project
 androidx.interpolator:interpolator 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.legacy:legacy-support-core-utils 1.0.0 | Apache-2.0 | The Android Open Source Project
@@ -44,6 +61,7 @@ androidx.lifecycle:lifecycle-process 2.9.4 | Apache-2.0 | The Android Open Sourc
 androidx.lifecycle:lifecycle-runtime 2.9.4 | Apache-2.0 | The Android Open Source Project
 androidx.lifecycle:lifecycle-runtime-compose 2.9.4 | Apache-2.0 | The Android Open Source Project
 androidx.lifecycle:lifecycle-runtime-ktx 2.9.4 | Apache-2.0 | The Android Open Source Project
+androidx.lifecycle:lifecycle-service 2.9.4 | Apache-2.0 | The Android Open Source Project
 androidx.lifecycle:lifecycle-viewmodel 2.9.4 | Apache-2.0 | The Android Open Source Project
 androidx.lifecycle:lifecycle-viewmodel-ktx 2.9.4 | Apache-2.0 | The Android Open Source Project
 androidx.lifecycle:lifecycle-viewmodel-savedstate 2.9.4 | Apache-2.0 | The Android Open Source Project
@@ -61,17 +79,28 @@ androidx.savedstate:savedstate-ktx 1.3.2 | Apache-2.0 | The Android Open Source 
 androidx.sqlite:sqlite 2.6.2 | Apache-2.0 | The Android Open Source Project
 androidx.sqlite:sqlite-framework 2.6.2 | Apache-2.0 | The Android Open Source Project
 androidx.startup:startup-runtime 1.2.0 | Apache-2.0 | The Android Open Source Project
-androidx.tracing:tracing 1.2.0 | Apache-2.0 | The Android Open Source Project
+androidx.tracing:tracing 1.3.0 | Apache-2.0 | The Android Open Source Project
+androidx.tracing:tracing-ktx 1.3.0 | Apache-2.0 | The Android Open Source Project
 androidx.transition:transition 1.6.0 | Apache-2.0 | The Android Open Source Project
+androidx.vectordrawable:vectordrawable 1.1.0 | Apache-2.0 | The Android Open Source Project
+androidx.vectordrawable:vectordrawable-animated 1.1.0 | Apache-2.0 | The Android Open Source Project
 androidx.versionedparcelable:versionedparcelable 1.1.1 | Apache-2.0 | The Android Open Source Project
+androidx.viewpager:viewpager 1.0.0 | Apache-2.0 | The Android Open Source Project
 androidx.window:window 1.5.0 | Apache-2.0 | The Android Open Source Project
 androidx.window:window-core 1.5.0 | Apache-2.0 | The Android Open Source Project
+androidx.work:work-runtime 2.12.0 | Apache-2.0 | The Android Open Source Project
+com.google.auto.value:auto-value-annotations 1.6.3 | Apache-2.0 | Google LLC
+com.google.dagger:dagger 2.59 | Apache-2.0 | The Dagger Authors
 com.google.guava:listenablefuture 1.0 | Apache-2.0 | The Guava Authors
+com.google.zxing:core 3.5.4 | Apache-2.0
 com.squareup.okhttp3:okhttp 5.4.0 | Apache-2.0 | Square, Inc.
 com.squareup.okhttp3:okhttp-android 5.4.0 | Apache-2.0 | Square, Inc.
 com.squareup.okio:okio 3.17.0 | Apache-2.0 | Square, Inc.
+jakarta.inject:jakarta.inject-api 2.0.1 | Apache-2.0
+javax.inject:javax.inject 1 | Apache-2.0
 org.bouncycastle:bcprov-jdk18on 1.87 | Bouncy Castle licence | The Legion of the Bouncy Castle Inc.
 org.jetbrains.kotlin:kotlin-stdlib 2.5.0 | Apache-2.0 | JetBrains
+org.jetbrains.kotlinx:atomicfu 0.28.0 | Apache-2.0 | JetBrains s.r.o.
 org.jetbrains.kotlinx:kotlinx-coroutines-android 1.9.0 | Apache-2.0 | JetBrains
 org.jetbrains.kotlinx:kotlinx-coroutines-core 1.9.0 | Apache-2.0 | JetBrains
 org.jetbrains.kotlinx:kotlinx-serialization-core 1.7.3 | Apache-2.0 | JetBrains

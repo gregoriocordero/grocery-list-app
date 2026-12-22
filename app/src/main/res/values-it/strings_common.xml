@@ -11,8 +11,9 @@
     <string name="tour_back">Indietro</string>
     <string name="tour_next">Avanti</string>
     <string name="tour_done">Fine</string>
-    <string name="refusal_counter">Questa lista non può ricevere altre modifiche. Avvia una nuova lista da un\'esportazione.</string>
+    <string name="refusal_counter">Questa lista è bloccata. Il creatore rimuove il membro che l\'ha causato e avvia una nuova lista da un\'esportazione.</string>
     <string name="refusal_number">Questo numero è troppo grande per essere salvato.</string>
+    <string name="refusal_size">Questa lista condivisa è piena. Per ora non si può aggiungere nulla. Puoi ancora modificare, spuntare, spostare ed eliminare elementi. Eliminare elementi fa spazio, e così anche una nuova lista creata da un\'esportazione.</string>
     <string name="refusal_item_gone">Questo elemento non è più in questa lista.</string>
     <string name="refusal_category_gone">Questa categoria non è più in questa lista.</string>
     <string name="refusal_relay_limit">Questa lista usa già 8 relay.</string>

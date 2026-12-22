@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The lock of a list that moves to a new phone (sharing B4): stored in the database, refused for edits. */
+/** The lock of a list that moves to a new phone: stored in the database, refused for edits. */
 @RunWith(RobolectricTestRunner::class)
 class MoveLockTest {
     private lateinit var db: AppDatabase

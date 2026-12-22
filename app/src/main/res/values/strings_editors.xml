@@ -58,5 +58,5 @@
     <string name="category_tour_save_title">Save</string>
     <string name="category_tour_save">Saves the name and goes back to the list. A new category goes at the end.</string>
     <string name="category_tour_delete_title">Delete</string>
-    <string name="category_tour_delete">An empty category is only confirmed. Otherwise you choose: move its items to another category, or delete them too.</string>
+    <string name="category_tour_delete">An empty category is only confirmed. Otherwise you choose: move its items to another category, or delete them too. Deleting them too removes them for all members. Items that others add meanwhile bring the category back.</string>
 </resources>

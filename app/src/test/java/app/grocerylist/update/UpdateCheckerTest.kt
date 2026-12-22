@@ -14,6 +14,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RobolectricTestRunner
 
 /** Invented release JSON and an injected connection: nothing here reaches the network. */
@@ -84,6 +85,7 @@ class UpdateCheckerTest {
               "browser_download_url":"$apk"}],
             "tarball_url":"$api/tarball/v0.2.0","zipball_url":"$api/zipball/v0.2.0",
             "body":"Line one.\r\n\r\n- Line two","reactions":{"url":"$api/releases/1/reactions","total_count":0}}]"""
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).versionName = "0.1.0"
         val outcome = UpdateChecker.check(context) { UpdateChecker.fetchLatest { Fake(200, json) } }
         assertEquals("0.1.0", UpdateChecker.currentVersion(context))
         assertEquals(Outcome.Newer(Release("v0.2.0", "Line one.\r\n\r\n- Line two", apk)), outcome)

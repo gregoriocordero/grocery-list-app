@@ -3,7 +3,6 @@ package app.grocerylist.shared
 import app.grocerylist.shared.Lists.ALICE
 import app.grocerylist.shared.Lists.BOB
 import app.grocerylist.shared.Lists.CAROL
-import app.grocerylist.shared.Lists.done
 import app.grocerylist.shared.Lists.empty
 import app.grocerylist.shared.Lists.withCategory
 import app.grocerylist.shared.Lists.withItem
@@ -12,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Rule by rule of spec B5 and A4, on small hand-made states. */
+/** Rule by rule of the merge, on small hand-made states. */
 class MergeRulesTest {
     private val cat = "CAT00001"
     private val item = "APP00001"

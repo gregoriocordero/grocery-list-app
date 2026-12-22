@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-12-22)
+
+- Share a list with other phones, encrypted, through public relays. Invite with a link or a QR code; a member approves each new person with a 16-character code.
+- Up to 8 members per list. The creator can remove people; others can leave.
+- Move your shared lists to a new phone.
+- Relays in Settings.
+- The camera permission, for the QR scanner only.
+- Background sync while a list is shared, with the permissions that WorkManager adds for it.
+- Internet is now used for the relays too, not only for the update check.
+- New privacy text in Settings, and manuals in English and Italian.
+
 ## 0.1.0 (2026-12-22)
 
 First version.

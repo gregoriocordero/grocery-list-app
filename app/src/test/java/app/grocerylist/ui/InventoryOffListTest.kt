@@ -31,7 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Spec 4 with inventory off: a tick only changes "to buy", the buy number still shows, and the stock is kept. */
+/** With inventory off: a tick only changes "to buy", the buy number still shows, and the stock is kept. */
 @RunWith(RobolectricTestRunner::class)
 class InventoryOffListTest {
     @get:Rule

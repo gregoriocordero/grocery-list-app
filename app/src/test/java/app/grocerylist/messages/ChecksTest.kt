@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.nio.charset.StandardCharsets.UTF_8
 
-/** Checks of B1a-B4 that no other test covered: each refusal and a valid control beside it. */
+/** Checks of the shared-list messages that no other test covered: each refusal and a valid control beside it. */
 @RunWith(RobolectricTestRunner::class)
 class ChecksTest {
     private val alice = Fixture.key(1)
@@ -45,7 +45,7 @@ class ChecksTest {
         return AddRecord(Fixture.hex(member), name, Fixture.hex(approver), Hex.encode(sig), Fixture.inv(inv))
     }
 
-    // ---- Welcome (point 5): approver is the author, own add belongs to the joiner, relay hosts
+    // ---- Welcome: approver is the author, own add belongs to the joiner, relay hosts
 
     private fun welcomeWith(eventSigner: KeyPair, add: AddRecord, relays: List<String>): Welcome.Opened {
         val plain = JSONObject().put("purpose", "welcome").put("listId", token).put("epoch", 0)
@@ -69,7 +69,7 @@ class ChecksTest {
         assertEquals(Welcome.Reason.BadRelays, reason(welcomeWith(alice, addOf(alice, bob, "Bob", 3), listOf("not a host!"))))
     }
 
-    // ---- StateMessage (point 5): flag byte
+    // ---- StateMessage: flag byte
 
     @Test
     fun stateFlagByte() {
@@ -82,7 +82,7 @@ class ChecksTest {
         assertEquals(StateMessage.Reason.Malformed, (withFlag(2) as StateMessage.Opened.Ignored).reason)
     }
 
-    // ---- Bundle (point 5 and 3): version, list id and epoch in the wrap, names, creator in the roster
+    // ---- Bundle: version, list id and epoch in the wrap, names, creator in the roster
 
     private fun row(key: KeyPair, name: String?, addedBy: KeyPair?) =
         JSONArray(listOf(Fixture.hex(key), name ?: JSONObject.NULL, addedBy?.let { Fixture.hex(it) } ?: JSONObject.NULL))
@@ -94,7 +94,7 @@ class ChecksTest {
             .put("key", Hex.encode(k1)).toString()
         val wrap = Nip44.encrypt(plain.toByteArray(UTF_8), Nip44.conversationKey(alice.secret, bob.publicKey)!!, rnd())
         val content = JSONObject().put("v", version).put("epoch", 1).put("roster", Base64Text.encode(blob))
-            .put("wraps", JSONArray(listOf(wrap))).put("cancelled", JSONArray()).toString()
+            .put("wraps", JSONArray(listOf(wrap))).toString()
         return signed(alice, listOf(listOf("d", Derive.dBundle(listId))), content)
     }
 
@@ -126,7 +126,7 @@ class ChecksTest {
         assertTrue(read(JSONArray(nine)) is Bundle.RosterRead.Ok)
     }
 
-    // ---- Move (point 5): relays agree, no duplicate list, part count
+    // ---- Move: relays agree, no duplicate list, part count
 
     private fun movePart(signer: KeyPair, part: Long, parts: Long, relays: List<String>, lists: JSONArray): NostrEvent {
         val plain = JSONObject().put("purpose", "move").put("part", part).put("parts", parts)
@@ -155,11 +155,11 @@ class ChecksTest {
         // the part count is not the number of events
         assertEquals(Move.Reason.PartsMismatch, moveReason(openMove(listOf(
             movePart(alice, 1, 3, listOf("nos.lol"), empty), movePart(carol, 2, 3, listOf("nos.lol"), empty)))))
-        // 4294967297 is not 1 (point 4)
+        // 4294967297 is not 1
         assertEquals(Move.Reason.PartsMismatch, moveReason(openMove(listOf(movePart(alice, 1, 4294967297L, listOf("nos.lol"), empty)))))
     }
 
-    // ---- KeyFile (point 5 and 2): version; old keys and a removed list leave the file
+    // ---- KeyFile: version; old keys and a removed list leave the file
 
     private fun data() = KeyData(mapOf(token to ListKeys(bob.secret.bytes(), 1, mapOf(0L to k0, 1L to k1))), null, emptyMap())
 

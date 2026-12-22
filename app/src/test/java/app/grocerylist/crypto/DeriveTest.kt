@@ -10,7 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** B1a values against gen_grocery.py, a separate Python implementation (hashlib, own BIP-340 checked on the official vectors). */
+/** Values checked against a separate Python implementation (hashlib, own BIP-340 checked on the official vectors). */
 @RunWith(RobolectricTestRunner::class)
 class DeriveTest {
     private fun hex(s: String): ByteArray = Hex.decode(s)!!

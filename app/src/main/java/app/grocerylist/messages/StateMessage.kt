@@ -18,7 +18,7 @@ import java.security.SecureRandom
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
-/** A member's snapshot (B1a, B6): gzip, then AES-GCM with purpose "state", in a signed event. */
+/** A member's snapshot: gzip, then AES-GCM with purpose "state", in a signed event. */
 object StateMessage {
     /** The event as built, with its JSON and the measured size of that JSON in bytes. */
     class Sealed(val event: NostrEvent, val json: String, val size: Int)
@@ -27,7 +27,7 @@ object StateMessage {
 
     sealed interface Opened {
         data class Ok(val state: ListState, val movedAck: ByteArray?) : Opened
-        /** A counter, hi, tally or number above 2^53 (M1). The author is named on the page. */
+        /** A counter, hi, tally or number above 2^53. The author is named on the page. */
         data class ImpossibleCounter(val author: String) : Opened
         data class NewerVersion(val version: Long) : Opened
         data class Ignored(val reason: Reason) : Opened
@@ -61,7 +61,7 @@ object StateMessage {
         return open(event, roster, listId16, epoch, key)
     }
 
-    /** The checks of B1a, in this order. Never throws. */
+    /** The checks, in this order. Never throws. */
     fun open(event: NostrEvent, roster: Set<String>, listId16: ByteArray, epoch: Long, key: ByteArray): Opened {
         if (!Nostr.verify(event)) return Opened.Ignored(Reason.BadSignature)
         if (event.kind != GROCERY_KIND) return Opened.Ignored(Reason.WrongKind)

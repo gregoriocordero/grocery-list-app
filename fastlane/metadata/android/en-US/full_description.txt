@@ -1,0 +1,12 @@
+Grocery List keeps your shopping lists on your phone. It has no account, no ads and no analytics.
+
+• Lists with categories and items, a template of twelve categories, a To buy filter, buy numbers and units.
+• Inventory: count what you have at home. You can turn it off.
+• Share a list with up to 8 members. Invite with a link or a QR code; a member approves each new person with the code that person gives them.
+• Move your shared lists to a new phone.
+• Export, import, back up and restore.
+• A tour on every page. English and Italian.
+
+How sharing works: changes are encrypted on your phone and pass through free relays run by strangers. There is no developer server. Relays cannot read your lists, but they see your internet address, when you sync, the size of the list and the number of members. Data can stay on relays after you delete a list. You can choose the relays in Settings.
+
+Internet is used for the relays and to check for updates on GitHub. The camera is used only to scan QR codes. Export and backup files are not encrypted.

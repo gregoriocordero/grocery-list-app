@@ -5,7 +5,7 @@ import app.grocerylist.crypto.Hex
 import app.grocerylist.shared.AddRecord
 
 /**
- * Who is in the list at one epoch (B1a, B5 roster rule).
+ * Who is in the list at one epoch.
  *
  * Base: the creator alone at epoch 0; the creator's bundle roster at epoch e > 0.
  * An add counts when its signature is valid for this list and epoch. Membership is breadth first from the base:
@@ -15,14 +15,16 @@ import app.grocerylist.shared.AddRecord
  */
 object Roster {
     /** [addedBy] is null for the creator and for base members that the base gives no approver. */
-    data class Member(val key: String, val name: String?, val addedBy: String?)
+    data class Member(val key: String, val name: String?, val addedBy: String?) {
+        override fun toString(): String = "Member(key=$key, addedBy=$addedBy, name=redacted)"
+    }
 
     class Result(
         val creator: String,
         val members: Map<String, Member>,
         /** The add that won for each member who came in through an add. */
         val winners: Map<String, AddRecord>,
-        /** Valid adds whose member and approver are both unknown yet (L9). Sorted. */
+        /** Valid adds whose member and approver are both unknown yet. Sorted. */
         val pending: List<AddRecord>,
     )
 
@@ -93,7 +95,7 @@ object Roster {
     }
 
     /**
-     * The new member list after removing [removed] (B3): the creator is never removed; the people [removed] added are
+     * The new member list after removing [removed]: the creator is never removed; the people [removed] added are
      * removed too unless [keepAddedBy]. Null if [removed] is the creator or not a member.
      */
     fun afterRemoval(r: Result, removed: String, keepAddedBy: Boolean): List<Member>? {
@@ -102,7 +104,7 @@ object Roster {
         return r.members.values.filter { it.key !in drop }.sortedBy { it.key }
     }
 
-    /** One add: a valid signature by an approver, for this list and epoch, over this member and name; the name must pass the rule for people's names (B2.6). Never throws. */
+    /** One add: a valid signature by an approver, for this list and epoch, over this member and name; the name must pass the rule for people's names. Never throws. */
     fun validAdd(a: AddRecord, listId16: ByteArray, epoch: Long): Boolean = try {
         val approver = Hex.decode(a.approver)?.takeIf { it.size == 32 }
         val member = Hex.decode(a.member)?.takeIf { it.size == 32 }

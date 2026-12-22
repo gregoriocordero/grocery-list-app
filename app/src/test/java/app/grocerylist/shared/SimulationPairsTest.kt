@@ -7,9 +7,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Our merge against the round 3 simulator (mergesim/model3.py, configuration of the spec: categories kept).
+ * Our merge against a separate simulation of the merge rules (categories are kept).
  * Each line of merge-pairs.txt: input a, input b, the simulator's merge, TAB separated, in the app's canonical JSON.
- * Made by a Python script outside the repo; the script's differences from the spec are in the report.
+ * The lines were made by a Python script that is not part of the app.
  */
 @RunWith(RobolectricTestRunner::class)
 class SimulationPairsTest {

@@ -37,7 +37,6 @@ import app.grocerylist.shared.ListState
 import app.grocerylist.shared.addItem
 import app.grocerylist.shared.deleteItem
 import app.grocerylist.shared.plus
-import app.grocerylist.shared.setBuyQty
 import app.grocerylist.shared.stock
 import app.grocerylist.shared.visibleCategories
 import app.grocerylist.shared.tick
@@ -52,7 +51,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The Inventory page (spec 2.3, 4): stock, minus, plus, typed stock, the question at 0, read-only, and changes from outside. */
+/** The Inventory page: stock, minus, plus, typed stock, the question at 0, read-only, and changes from outside. */
 @RunWith(RobolectricTestRunner::class)
 class InventoryPageTest {
     @get:Rule

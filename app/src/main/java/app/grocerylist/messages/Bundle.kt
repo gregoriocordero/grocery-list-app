@@ -9,35 +9,30 @@ import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Nip44
 import app.grocerylist.crypto.Nostr
 import app.grocerylist.crypto.NostrEvent
-import app.grocerylist.shared.Ids
 import org.json.JSONArray
 import org.json.JSONObject
 import java.nio.charset.StandardCharsets.UTF_8
 import java.security.SecureRandom
 
 /**
- * The epoch bundle (B1a, B3): the creator's event for epoch e. It holds the roster under K_e, one NIP-44 wrap of K_e
- * per remaining member in random order (no labels), and the cancelled invitation ids in plain text.
+ * The epoch bundle: the creator's event for epoch e. It holds the roster under K_e and one NIP-44 wrap of K_e
+ * per remaining member in random order (no labels). Closed invitations are not listed here: the closed notice does that.
  */
 object Bundle {
     enum class Reason { BadSignature, WrongKind, WrongD, NotFromCreator, NotNewer, EpochMismatch, Malformed, Undecryptable }
 
     sealed interface Opened {
-        data class Member(val epoch: Long, val key: ByteArray, val roster: List<Roster.Member>, val cancelled: List<String>) : Opened
+        data class Member(val epoch: Long, val key: ByteArray, val roster: List<Roster.Member>) : Opened {
+            override fun toString(): String = "Member(epoch=$epoch, redacted)"
+        }
         /** The bundle is valid, but no wrap or roster entry is for this key. Shown as "You are not in the new member list". */
         data object NotInList : Opened
         data class Ignored(val reason: Reason) : Opened
     }
 
-    /** Read without a key, as a joiner does (B2.7). */
-    sealed interface Cancelled {
-        data class Ok(val epoch: Long, val ids: List<String>) : Cancelled
-        data class Ignored(val reason: Reason) : Cancelled
-    }
-
     /**
      * The creator's bundle for [epoch] (the new epoch) with [key] drawn by the caller. [members] is the roster after
-     * the change and includes the creator. Retry or Close invitation: call again with the same key and a later [createdAt].
+     * the change and includes the creator. Retry: call again with the same key and the same content.
      */
     fun make(
         creator: KeyPair,
@@ -45,13 +40,11 @@ object Bundle {
         epoch: Long,
         key: ByteArray,
         members: List<Roster.Member>,
-        cancelled: Collection<String>,
         createdAt: Long,
         random: SecureRandom = SecureRandom(),
     ): NostrEvent {
         require(key.size == 32 && epoch >= 0)
         require(members.any { it.key == Hex.encode(creator.publicKey) }) { "the creator stays in the roster" }
-        require(cancelled.all { Ids.isId(it) })
         val sorted = members.sortedBy { it.key }
         val token = Derive.listIdToken(listId16)
         val rosterJson = JSONArray(sorted.map { m ->
@@ -71,7 +64,6 @@ object Bundle {
             .put("epoch", epoch)
             .put("roster", Base64Text.encode(rosterBlob))
             .put("wraps", JSONArray(wraps))
-            .put("cancelled", JSONArray(cancelled.sorted()))
             .toString()
         return Nostr.sign(
             creator.secret, createdAt, GROCERY_KIND, listOf(listOf("d", Derive.dBundle(listId16))), content, random,
@@ -101,7 +93,7 @@ object Bundle {
         val roster = readRoster(String(rosterPlain, UTF_8), creatorPub) ?: return Opened.Ignored(Reason.Malformed)
         val mine = Hex.encode(me.publicKey)
         if (roster.none { it.key == mine }) return Opened.NotInList
-        return Opened.Member(epoch, k, roster, body.cancelled)
+        return Opened.Member(epoch, k, roster)
     }
 
     sealed interface RosterRead {
@@ -120,16 +112,15 @@ object Bundle {
         return RosterRead.Ok(roster)
     }
 
-    /** The cancelled ids of a bundle from the creator, with no key. */
-    fun cancelledIds(event: NostrEvent, creatorPub: String, listId16: ByteArray): Cancelled {
-        problem(event, creatorPub, listId16)?.let { return Cancelled.Ignored(it) }
-        val body = parseBody(event.content) ?: return Cancelled.Ignored(Reason.Malformed)
-        return Cancelled.Ok(body.epoch, body.cancelled)
+    /** The epoch of a creator's bundle, read without a key (null when the outer checks fail). */
+    fun epochOf(event: NostrEvent, creatorPub: String, listId16: ByteArray): Long? {
+        if (problem(event, creatorPub, listId16) != null) return null
+        return parseBody(event.content)?.epoch
     }
 
-    private class Body(val epoch: Long, val rosterBlob: ByteArray, val wraps: List<String>, val cancelled: List<String>)
+    private class Body(val epoch: Long, val rosterBlob: ByteArray, val wraps: List<String>)
 
-    /** The first failed outer check of B1a and B3 for a bundle, or null. */
+    /** The first failed outer check for a bundle, or null. */
     private fun problem(event: NostrEvent, creatorPub: String, listId16: ByteArray): Reason? {
         if (!Nostr.verify(event)) return Reason.BadSignature
         if (event.kind != GROCERY_KIND) return Reason.WrongKind
@@ -140,17 +131,15 @@ object Bundle {
     }
 
     private fun parseBody(content: String): Body? {
-        val o = Wire.parse(content, setOf("v", "epoch", "roster", "wraps", "cancelled")) ?: return null
+        val o = Wire.parse(content, setOf("v", "epoch", "roster", "wraps")) ?: return null
         if (Wire.number(o, "v") != 1L) return null
         val epoch = Wire.number(o, "epoch") ?: return null
         val roster = Base64Text.decode(Wire.text(o, "roster") ?: return null) ?: return null
         val wraps = Wire.array(o, "wraps")?.let { Wire.strings(it) } ?: return null
-        val cancelled = Wire.array(o, "cancelled")?.let { Wire.strings(it) } ?: return null
-        if (!cancelled.all { Ids.isId(it) }) return null
-        return Body(epoch, roster, wraps, cancelled)
+        return Body(epoch, roster, wraps)
     }
 
-    /** Names pass JoinRequest.cleanName, and the creator is in the roster. No member limit on reading (B6). */
+    /** Names pass JoinRequest.cleanName, and the creator is in the roster. No member limit on reading. */
     private fun readRoster(text: String, creatorPub: String): List<Roster.Member>? {
         val a = Wire.parseArray(text) ?: return null
         val out = ArrayList<Roster.Member>(a.length())

@@ -1,9 +1,7 @@
 package app.grocerylist.crypto
 
 import org.json.JSONObject
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -11,7 +9,7 @@ import kotlin.random.Random
 
 /**
  * NIP-44 v2 on our own vector file, nip44-own-vectors.json: same groups and layout as the official file,
- * made by tools/nip44_reference.py (independent Python) after that script passed all lines of the official file.
+ * made by a separate Python implementation after it passed all lines of the official file.
  * Group sizes: 35 get_conversation_key, 32 get_message_keys, 24 calc_padded_len, 10 encrypt_decrypt,
  * 3 encrypt_decrypt_long_msg (104 valid rows); 4 encrypt_msg_lengths, 5 get_conversation_key, 12 decrypt (21 invalid rows).
  * The official file is run by OfficialNip44FileTest, only when its path is given.

@@ -1,7 +1,6 @@
 package app.grocerylist.data
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.messages.KeyFile
 import app.grocerylist.shared.groups

@@ -65,7 +65,7 @@ import app.grocerylist.ui.tour.tourStop
 import kotlinx.coroutines.launch
 
 /**
- * The Category editor (2.5). [categoryId] null: a new category, at the end. Delete asks each time; see [categoryDeleteDialogs].
+ * The Category editor. [categoryId] null: a new category, at the end. Delete asks each time; see [categoryDeleteDialogs].
  * [settings] is passed for the same shape as the other pages; this page has no setting of its own.
  */
 @Suppress("UNUSED_PARAMETER")
@@ -314,7 +314,7 @@ internal fun categorySave(s: ListState, key: String, categoryId: String?, name: 
 
 private val ListSaver = listSaver<List<String>, String>(save = { it }, restore = { it })
 
-/** The Category editor tour (2.5). The Delete stop is skipped for a new category. */
+/** The Category editor tour. The Delete stop is skipped for a new category. */
 private val CATEGORY_TOUR = listOf(
     TourStop("help", R.string.category_tour_help_title, R.string.category_tour_help),
     TourStop("name", R.string.category_tour_name_title, R.string.category_tour_name),

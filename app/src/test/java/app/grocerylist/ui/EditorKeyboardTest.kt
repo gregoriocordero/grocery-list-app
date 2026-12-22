@@ -1,8 +1,6 @@
 package app.grocerylist.ui
 
 import android.content.Context
-import android.graphics.Rect
-import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.ComponentActivity

@@ -15,10 +15,12 @@ import org.json.JSONObject
 import java.nio.charset.StandardCharsets.UTF_8
 import java.security.SecureRandom
 
-/** A join request (B1a, B2.2): {name, B} under HMAC(J, "join-key"), signed by the joiner's key B. */
+/** A join request: {name, B} under HMAC(J, "join-key"), signed by the joiner's key B. */
 object JoinRequest {
     /** A request that has passed [open]. [joiner] is B in lower-case hex. */
-    class Request(val joiner: String, val name: String, val createdAt: Long)
+    class Request(val joiner: String, val name: String, val createdAt: Long) {
+        override fun toString(): String = "Request(redacted)"
+    }
 
     enum class Reason { BadSignature, WrongKind, WrongD, Undecryptable, WrongAuthor, BadName, Malformed }
 
@@ -79,13 +81,13 @@ object JoinRequest {
     }
 
     /**
-     * The member's view (B2.5): created_at at most 15 minutes ahead of [now], not before the invitation,
+     * The member's view: created_at at most 15 minutes ahead of [now], not more than 15 minutes before the invitation (a joiner whose clock is behind),
      * not more than 24 hours after it; one entry per joiner (the newest); oldest first.
      */
     fun shown(requests: List<Request>, now: Long, invitationCreated: Long): Shown {
         val latestEnd = invitationCreated + Limits.INVITATION_SECONDS
         val fresh = requests.filter {
-            it.createdAt <= now + Limits.MAX_AHEAD_SECONDS && it.createdAt >= invitationCreated && it.createdAt <= latestEnd
+            it.createdAt <= now + Limits.MAX_AHEAD_SECONDS && it.createdAt >= invitationCreated - Limits.MAX_AHEAD_SECONDS && it.createdAt <= latestEnd
         }
         val newest = fresh.groupBy { it.joiner }.values.map { same ->
             same.maxWith(compareBy<Request>({ it.createdAt }, { it.name }))
@@ -94,7 +96,7 @@ object JoinRequest {
         return Shown(sorted, sorted.size > Limits.FLOOD_ABOVE)
     }
 
-    /** True only when the typed or scanned code is the check code of this request (B2.3). */
+    /** True only when the typed or scanned code is the check code of this request. */
     fun matches(request: Request, listId16: ByteArray, typed: String): Boolean {
         val given = Crockford.decode80(typed) ?: return false
         val wanted = Crockford.decode80(Derive.checkCode(listId16, Hex.decode(request.joiner) ?: return false)) ?: return false

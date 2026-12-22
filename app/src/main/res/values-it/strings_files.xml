@@ -39,7 +39,7 @@
     <string name="problem_text">Un nome nel file è vuoto o troppo lungo.</string>
     <string name="problem_number">Un numero nel file è fuori dai limiti.</string>
     <string name="backup_warn_title">Salvare un backup di tutte le liste?</string>
-    <string name="backup_warn_text">Il file del backup non è cifrato. Chi lo ha può leggere tutte le tue liste. Conservalo in un posto sicuro.</string>
+    <string name="backup_warn_text">Il file del backup non è cifrato. Chi lo ha può leggere tutte le tue liste, comprese quelle condivise. Non contiene membri né chiavi. Conservalo in un posto sicuro.</string>
     <string name="backup_confirm">Salva backup</string>
     <string name="backup_share_title">Esporta il file del backup</string>
     <string name="tour_import_help_title">Aiuto</string>
@@ -53,13 +53,13 @@
     <string name="tour_import_none_title">Ancora nulla cambia</string>
     <string name="tour_import_none">Aprire un file non cambia nulla. Solo un pulsante che tocchi scrive nelle tue liste.</string>
     <string name="tour_lists_import_title">Importa file</string>
-    <string name="tour_lists_import">Apre un file salvato da questa app. Vedi cosa contiene prima che cambi qualcosa.</string>
+    <string name="tour_lists_import">Apre un file salvato da questa app. Vedi cosa contiene prima che cambi qualcosa. Una lista importata è una copia solo su questo telefono. Non è condivisa.</string>
     <string name="tour_template_export_title">Esporta modello</string>
     <string name="tour_template_export">Esporta il modello come file da conservare o inviare.</string>
     <string name="tour_template_import_title">Importa modello</string>
     <string name="tour_template_import">Apre un file e mostra cosa contiene. Non cambia nulla finché non tocchi un pulsante.</string>
     <string name="tour_settings_backup_title">Salva backup di tutte le liste</string>
-    <string name="tour_settings_backup">Salva in un unico file tutte le liste di questo telefono e il modello. Il file non è cifrato.</string>
+    <string name="tour_settings_backup">Salva in un unico file tutte le liste di questo telefono e il modello. Il file non è cifrato. Non contiene membri né chiavi, quindi non può condividere di nuovo una lista.</string>
     <string name="tour_settings_restore_title">Ripristina backup</string>
-    <string name="tour_settings_restore">Apre un file di backup. Ripristinare aggiunge nuove liste e non sostituisce mai quelle che hai.</string>
+    <string name="tour_settings_restore">Apre un file di backup. Ripristinare aggiunge nuove liste e non sostituisce mai quelle che hai. Una lista ripristinata è una copia solo su questo telefono. Non è condivisa.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Excludes all app data from Android backup and device transfer. Later phases store the app's list keys here, and they must never leave the phone. -->
+<!-- Excludes all app data from Android backup and device transfer. Later versions store the app's list keys here, and they must never leave the phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

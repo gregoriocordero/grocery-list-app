@@ -8,14 +8,13 @@ import java.util.Locale
  * Debug builds also build ws:// to the emulator host and loopback, with any port (cleartext is allowed for those hosts only).
  */
 object RelayAddress {
-    private val LOCAL = setOf("10.0.2.2", "127.0.0.1", "localhost")
     private val DNS_NAME = Regex("^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")
 
     /** Null when the host or port is not allowed. [debug] is a parameter so that tests can check the release rule. */
     fun url(host: String, port: Int = 443, debug: Boolean = BuildConfig.DEBUG): String? {
         val h = host.lowercase(Locale.ROOT)
         return when {
-            debug && h in LOCAL && port != 443 && port in 1..65535 -> "ws://$h:$port/"
+            debug && h in EmulatorRelays.cleartextHosts && port != 443 && port in 1..65535 -> "ws://$h:$port/"
             port == 443 && DNS_NAME.matches(h) -> "wss://$h/"
             else -> null
         }
@@ -30,6 +29,7 @@ object RelayAddress {
 
     private val WS_URL = Regex("^wss?://([^/:]+)(?::(\\d{1,5}))?/$")
 
-    /** OkHttp takes http(s) URLs for WebSockets: the scheme is only renamed, the host and port stay. */
-    internal fun httpUrl(wsUrl: String): String = wsUrl.replaceFirst("ws", "http")
+    /** OkHttp takes http(s) URLs for WebSockets: the scheme is only renamed, the host and port stay (but see [EmulatorRelays], debug builds only). */
+    internal fun httpUrl(wsUrl: String, debug: Boolean = BuildConfig.DEBUG): String =
+        (if (debug) EmulatorRelays.httpUrl(wsUrl.removePrefix("wss://").removeSuffix("/")) else null) ?: wsUrl.replaceFirst("ws", "http")
 }

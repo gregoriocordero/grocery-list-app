@@ -74,7 +74,7 @@ import app.grocerylist.ui.tour.tourStop
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.launch
 
-/** The Item editor (2.4). [itemId] null: a new item. Save writes only the fields the person changed, in one edit. */
+/** The Item editor. [itemId] null: a new item. Save writes only the fields the person changed, in one edit. */
 @Composable
 fun ItemEditorPage(listId: String, itemId: String?, lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
     val watched by watchList(lists, listId)
@@ -441,7 +441,7 @@ private fun CategoryPicker(state: ListState, selected: String, onPick: (String) 
     )
 }
 
-/** The Item editor tour (2.4). Stops for parts that are not on screen (stock, Save and Delete for a new item) are skipped. */
+/** The Item editor tour. Stops for parts that are not on screen (stock, Save and Delete for a new item) are skipped. */
 private val ITEM_TOUR = listOf(
     TourStop("help", R.string.item_tour_help_title, R.string.item_tour_help),
     TourStop("name", R.string.item_tour_name_title, R.string.item_tour_name),

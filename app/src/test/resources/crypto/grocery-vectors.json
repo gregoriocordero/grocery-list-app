@@ -1,5 +1,5 @@
 {
- "generator": "gen_grocery.py, independent pure-Python reference (hashlib, own BIP-340 checked against the official vectors 1 to 4)",
+ "generator": "separate pure-Python implementation (hashlib, own BIP-340 checked against the official vectors 1 to 4)",
  "moveNote": "moveCode uses the first case's two lists and the key E",
  "cases": [
   {

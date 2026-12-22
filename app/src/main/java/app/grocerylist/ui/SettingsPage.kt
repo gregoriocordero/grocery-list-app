@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import app.grocerylist.GroceryApp
 import app.grocerylist.R
+import app.grocerylist.data.Lists
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.ui.components.ConfirmDialog
 import app.grocerylist.ui.components.HelpButton
@@ -46,12 +47,12 @@ import app.grocerylist.ui.tour.tourStop
 import app.grocerylist.update.UpdateChecker
 
 /**
- * The Settings page (2.10). Phase 7 adds the relay list, Move to a new phone and Receive my lists in the
- * Lists group.
+ * The Settings page. The relay list, Move to a new phone and Receive my lists are in the Lists group.
  */
 @Composable
 fun SettingsPage(
     settings: PhoneSettings,
+    lists: Lists,
     onBack: () -> Unit,
     onNavigate: (Page) -> Unit,
     onShowTour: () -> Unit,
@@ -120,7 +121,19 @@ fun SettingsPage(
                             onClick = { pickRestore() },
                             modifier = Modifier.tourStop(tour, "restore"),
                         )
-                        // Phase 7: the relay list, "Move to a new phone" and "Receive my lists" go in this group.
+                        RelaysSection(lists, settings, tour)
+                        ListRow(
+                            label = stringResource(R.string.settings_move_out),
+                            chevron = true,
+                            onClick = { onNavigate(Page.MoveOld) },
+                            modifier = Modifier.tourStop(tour, "moveout"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_move_in),
+                            chevron = true,
+                            onClick = { onNavigate(Page.MoveNew) },
+                            modifier = Modifier.tourStop(tour, "movein"),
+                        )
                         SectionHeader(stringResource(R.string.settings_head_app))
                         ListRow(
                             label = stringResource(R.string.welcome_tour),
@@ -285,13 +298,18 @@ private val LICENCES_TOUR = listOf(
     TourStop("text", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
 )
 
-/** The Settings tour (2.10). Every stop is a part of this page; the Phase 7 parts get their stops later. */
+/** The Settings tour. Every stop is a part of this page. */
 private val SETTINGS_TOUR = listOf(
     TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
     TourStop("inventory", R.string.tour_settings_inventory_title, R.string.tour_settings_inventory),
     TourStop("template", R.string.tour_settings_template_title, R.string.tour_settings_template),
     TourStop("backup", R.string.tour_settings_backup_title, R.string.tour_settings_backup),
     TourStop("restore", R.string.tour_settings_restore_title, R.string.tour_settings_restore),
+    TourStop("relays", R.string.tour_relays_title, R.string.tour_relays),
+    TourStop("relayadd", R.string.tour_relayadd_title, R.string.tour_relayadd),
+    TourStop("relayshared", R.string.tour_relayshared_title, R.string.tour_relayshared),
+    TourStop("moveout", R.string.tour_settings_moveout_title, R.string.tour_settings_moveout),
+    TourStop("movein", R.string.tour_settings_movein_title, R.string.tour_settings_movein),
     TourStop("showtour", R.string.tour_settings_showtour_title, R.string.tour_settings_showtour),
     TourStop("language", R.string.tour_settings_language_title, R.string.tour_settings_language),
     TourStop("update", R.string.tour_settings_update_title, R.string.tour_settings_update),

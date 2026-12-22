@@ -9,7 +9,7 @@ import org.junit.Test
 import java.util.Random
 
 /**
- * B9, not simulated before: "move the items, then delete the category", with concurrent adds, moves and deletes.
+ * Not simulated before: "move the items, then delete the category", with concurrent adds, moves and deletes.
  * Random orders, three phones, one key each, so the stamps of one field never tie.
  */
 class MoveThenDeleteTest {
@@ -65,7 +65,7 @@ class MoveThenDeleteTest {
                     }
                     if (old.categoryId != item.categoryId) {
                         writes.getOrPut(id) { mutableListOf() } += Write(item.categoryId.stamp, item.categoryId.value)
-                        // B9: the move changes only the category and the position of the moved item
+                        // The move changes only the category and the position of the moved item
                         assertEquals("seed $seed: name kept", old.name, item.name)
                         assertEquals("seed $seed: to-buy kept", old.toBuy, item.toBuy)
                         assertEquals("seed $seed: buy number kept", old.buyQty, item.buyQty)
@@ -82,7 +82,7 @@ class MoveThenDeleteTest {
             }
             val f = finals[0]
             for (other in finals) assertArrayEquals("seed $seed: identical bytes", ListCodec.encode(f), ListCodec.encode(other))
-            // B9: the newest category write of every item wins; a moved item ends in its target unless a larger stamp moved it
+            // The newest category write of every item wins; a moved item ends in its target unless a larger stamp moved it
             for ((id, item) in f.items) {
                 val newest = writes.getValue(id).maxWithOrNull(compareBy({ it.stamp.counter }, { it.stamp.key }))!!
                 assertEquals("seed $seed: $id in its newest category", newest.category, item.categoryId.value)

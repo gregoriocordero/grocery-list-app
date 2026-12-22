@@ -1,5 +1,5 @@
 {
- "source": "grocery-relay-test/events/*.json, published on the relay test (public), copied unchanged",
+ "source": "events published on public relays during an early test, copied unchanged",
  "events": [
   {
    "id": "41d022e3439aab0e342eed9027ff7fb530a49a1b79d50c4087404003162d31c7",

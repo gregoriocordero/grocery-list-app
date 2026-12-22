@@ -59,7 +59,7 @@ class SettingsPageTest {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                AppTheme { SettingsPage(settings, onBack = {}, onNavigate = { opened = it }, onShowTour = {}) }
+                AppTheme { SettingsPage(settings, emptyLists(context), onBack = {}, onNavigate = { opened = it }, onShowTour = {}) }
             }
         }
     }
@@ -88,19 +88,61 @@ class SettingsPageTest {
     @Test
     fun `the language note says the app follows the phone`() {
         showPage()
-        rule.onNodeWithText("The app uses the language of this phone.").assertIsDisplayed()
+        rule.onNodeWithText("The app uses the language of this phone.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the privacy note states what a relay can see and when sync runs, without promising deletion`() {
+        showPage()
+        rule.onNodeWithText("Privacy").performScrollTo()
+        rule.onNodeWithText(
+            "No account, no ads, no analytics and no crash reporter. The app uses the internet to check for updates and to share lists. " +
+                "It checks for updates when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, " +
+                "which sees your internet address and that the app is looking for a new version. Your lists stay on this phone unless you share them. " +
+                "A shared list is sent encrypted through free relays run by strangers. " +
+                "A relay sees your internet address, when you sync, the size of the list, the number of members, " +
+                "and one random-looking name per member and list. " +
+                "Anyone who asks a relay for the stored messages can learn the same, except your internet address. " +
+                "They can also see when the creator last changed the list key, how often that happened, and about how many people are in the list. " +
+                "Someone who holds an invitation link can also read the names of people who ask to join with that link. Opening a valid invitation link already asks the relays named in it and the relays in your settings whether it is still valid, so they see your internet address then, before you ask to join. " +
+                "Apart from that, nobody outside the list can read the list name, the item names, the numbers or the member names. " +
+                "A relay can delete, hold back or refuse data, but it cannot change data without it being noticed. " +
+                "Relays copy from each other, and a request to delete cannot reach every copy, " +
+                "so encrypted data can stay on relays after you delete a list. " +
+                "The app syncs in the background only while a list is shared. " +
+                "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
+                "Android's own backup and phone transfer skip the app's data.",
+        ).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `privacy text and tour say the same things in both languages`() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val it = ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.ITALIAN) })
+        for ((c, words) in listOf(
+            ctx to listOf("when the creator last changed the list key", "how often that happened", "about how many people", "names of people who ask to join"),
+            it to listOf("quando chi ha creato la lista ha cambiato l'ultima volta la chiave", "quante volte è successo", "circa quante persone", "i nomi di chi chiede di entrare"),
+        )) {
+            val text = c.getString(app.grocerylist.R.string.settings_privacy)
+            words.forEach { w -> org.junit.Assert.assertTrue("missing: $w", text.contains(w)) }
+            // The people who read a relay see the key change, the count and the size; only a link holder reads the names.
+            org.junit.Assert.assertTrue(text.indexOf(words[0]) < text.indexOf(words[3]))
+            val tour = c.getString(app.grocerylist.R.string.tour_settings_privacy)
+            org.junit.Assert.assertTrue(tour.contains(if (c === ctx) "invitation link" else "link di invito"))
+            org.junit.Assert.assertTrue(tour.contains(if (c === ctx) "when the list key changed" else "quando la chiave"))
+            org.junit.Assert.assertTrue(!text.contains("peer-to-peer") && !text.contains("\u2014") && !text.contains("\u2013"))
+        }
     }
 
     @Test
     fun `the privacy note says what leaves the phone and what does not`() {
         showPage()
         rule.onNodeWithText("Privacy").performScrollTo()
+        rule.onNodeWithText("to check for updates and to share lists", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(
-            "No account, no ads, no analytics and no crash reporter. The app has one permission, internet, used only to check for updates: " +
-                "when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, " +
-                "which sees your internet address and that the app is looking for a new version. Your lists stay on this phone. " +
-                "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
+            "Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. " +
                 "Android's own backup and phone transfer skip the app's data.",
+            substring = true,
         ).performScrollTo().assertIsDisplayed()
     }
 
@@ -138,7 +180,7 @@ class SettingsPageTest {
         showPage(fontScale = 2f)
         rule.onNodeWithText("Inventory").assertIsDisplayed()
         rule.onNodeWithText("Template").assertIsDisplayed()
-        rule.onNodeWithText("Language").assertIsDisplayed()
+        rule.onNodeWithText("Language").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -180,7 +222,7 @@ class SettingsPageTest {
         val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
         val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter {
             val b = it.boundsInRoot
-            b.height > 0 && b.top >= root.top && b.bottom <= root.bottom
+            b.height > 0 && b.top >= root.top && b.bottom < root.bottom
         }
         assertTrue("no tappable parts found", nodes.isNotEmpty())
         nodes.forEach { node ->
@@ -193,9 +235,9 @@ class SettingsPageTest {
     fun `the tour shows every stop whose part is on screen`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 10").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 15").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 10").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 15").assertIsDisplayed()
     }
 }
 
@@ -209,7 +251,7 @@ class SettingsPageItalianTest {
     fun `the Italian page shows the Italian labels and the Italian licence title`() {
         val context: Context = ApplicationProvider.getApplicationContext()
         rule.setContent {
-            AppTheme { SettingsPage(PhoneSettings(context), onBack = {}, onNavigate = {}, onShowTour = {}) }
+            AppTheme { SettingsPage(PhoneSettings(context), emptyLists(context), onBack = {}, onNavigate = {}, onShowTour = {}) }
         }
         rule.onNodeWithText("Impostazioni").assertIsDisplayed()
         rule.onNodeWithText("Inventario").assertIsDisplayed()

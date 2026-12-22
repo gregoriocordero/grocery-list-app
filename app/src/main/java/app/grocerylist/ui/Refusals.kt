@@ -13,6 +13,7 @@ fun Refusal.textRes(): Int = when (this) {
     Refusal.ITEM_GONE -> R.string.refusal_item_gone
     Refusal.CATEGORY_GONE -> R.string.refusal_category_gone
     Refusal.NUMBER_LIMIT -> R.string.refusal_number
+    Refusal.SIZE_LIMIT -> R.string.refusal_size
 }
 
 /** The text that explains why a list is read-only, or null when it is writable. */

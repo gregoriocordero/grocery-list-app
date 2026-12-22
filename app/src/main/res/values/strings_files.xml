@@ -37,7 +37,7 @@
     <string name="problem_text">A name in the file is empty or too long.</string>
     <string name="problem_number">A number in the file is out of range.</string>
     <string name="backup_warn_title">Back up all lists?</string>
-    <string name="backup_warn_text">The backup file is not encrypted. Anyone who has it can read all your lists. Keep it somewhere safe.</string>
+    <string name="backup_warn_text">The backup file is not encrypted. Anyone who has it can read all your lists, shared ones included. It has no members and no keys. Keep it somewhere safe.</string>
     <string name="backup_confirm">Back up</string>
     <string name="backup_share_title">Export backup file</string>
     <string name="tour_import_help_title">Help</string>
@@ -51,13 +51,13 @@
     <string name="tour_import_none_title">Nothing changes yet</string>
     <string name="tour_import_none">Opening a file changes nothing. Only a button you tap writes to your lists.</string>
     <string name="tour_lists_import_title">Import file</string>
-    <string name="tour_lists_import">Opens a file saved from this app. You see what it holds before anything changes.</string>
+    <string name="tour_lists_import">Opens a file saved from this app. You see what it holds before anything changes. An imported list is a copy on this phone only. It is not shared.</string>
     <string name="tour_template_export_title">Export template</string>
     <string name="tour_template_export">Exports the template as a file you can keep or send.</string>
     <string name="tour_template_import_title">Import template</string>
     <string name="tour_template_import">Opens a file and shows what it holds. Nothing changes until you tap a button.</string>
     <string name="tour_settings_backup_title">Back up all lists</string>
-    <string name="tour_settings_backup">Saves every list on this phone and the template in one file. The file is not encrypted.</string>
+    <string name="tour_settings_backup">Saves every list on this phone and the template in one file. The file is not encrypted. It has no members and no keys, so it cannot share a list again.</string>
     <string name="tour_settings_restore_title">Restore backup</string>
-    <string name="tour_settings_restore">Opens a backup file. Restoring adds new lists and never replaces the ones you have.</string>
+    <string name="tour_settings_restore">Opens a backup file. Restoring adds new lists and never replaces the ones you have. A restored list is a copy on this phone only. It is not shared.</string>
 </resources>

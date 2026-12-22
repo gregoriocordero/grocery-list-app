@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="relays_head">Relays</string>
+    <string name="relays_intro">Shared lists send their changes through these relays. A relay is a free server run by someone else.</string>
+    <string name="relays_status_none">Not used by a shared list yet.</string>
+    <string name="relays_status_not_tried">Not tried yet.</string>
+    <string name="relays_status_accepted">Accepted the last upload.</string>
+    <string name="relays_status_duplicate">Already had the last upload.</string>
+    <string name="relays_status_refused">Refused the last upload: %1$s</string>
+    <string name="relays_status_no_answer">No answer to the last upload.</string>
+    <string name="relays_status_unreachable">Could not be reached.</string>
+    <string name="relays_status_dropped">The connection dropped during the last upload.</string>
+    <string name="relays_none_left">No relay is left. Sharing does not work on this phone until you add one or reset to the suggested relays.</string>
+    <string name="relays_remove">Remove</string>
+    <string name="relays_remove_description">Remove %1$s</string>
+    <string name="relays_remove_note">Removing a relay changes only this phone\'s list. Shared lists keep using it until you stop using it on their Share page.</string>
+    <string name="relays_reset">Reset to suggested</string>
+    <string name="relays_add_label">Relay address</string>
+    <string name="relays_add">Add relay</string>
+    <string name="relays_bad_address">Type only the address, such as relay.example.org. No https://, no port, no path.</string>
+    <string name="relays_already">This relay is already in your list.</string>
+    <string name="relays_full">Your phone already uses 8 relays. Remove one first.</string>
+    <string name="relays_ask_title">Also use it for your shared lists?</string>
+    <string name="relays_ask_text">Each shared list will use this relay too. A list that already uses 8 relays cannot take it.</string>
+    <string name="relays_yes">Yes</string>
+    <string name="relays_no">No</string>
+    <string name="relays_added_all">Added to your shared lists.</string>
+    <string name="relays_not_added_readonly">Not added to %1$s. That list is read-only on this phone.</string>
+    <string name="relays_shared_head">Relays used by your shared lists</string>
+    <string name="relays_shared_none">None of your lists is shared.</string>
+    <string name="relays_shared_line">%1$s: %2$s</string>
+    <string name="tour_relays_title">Relays</string>
+    <string name="tour_relays">Lists the relays this phone uses, with the result of the last upload and its error, if any. Remove takes a relay out of this phone\'s list only.</string>
+    <string name="tour_relayadd_title">Add a relay</string>
+    <string name="tour_relayadd">Type the address of a relay. The app then asks whether your shared lists should use it too.</string>
+    <string name="tour_relayshared_title">Relays used by your shared lists</string>
+    <string name="tour_relayshared">Each shared list and the relays it uses. Changes to this phone\'s list do not change these.</string>
+</resources>

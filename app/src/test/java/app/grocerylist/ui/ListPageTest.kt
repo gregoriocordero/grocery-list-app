@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -276,17 +275,17 @@ class ListPageTest {
     }
 
     @Test
-    fun `delete refuses a shared list with a message`() {
+    fun `delete never removes a shared list on a page without the shared way`() {
         seed(listOf("Dairy"))
         runBlocking { lists.edit(listId) { s, key -> addRelay(s, key, "relay.example") } }
         showPage()
         rule.onNodeWithContentDescription("Menu").performClick()
         rule.onNodeWithText("Delete list").performClick()
-        rule.onNodeWithText("Delete").performClick()
-        rule.waitUntil(timeoutMillis = 5_000) {
-            rule.onAllNodesWithText("This list is shared, so it cannot be deleted here.").fetchSemanticsNodes().isNotEmpty()
-        }
+        rule.waitForIdle()
+        // No question, no "cannot be deleted here" text: the shared way (Leave.deleteShared) is on the page with ShareTools only.
+        assertEquals(0, rule.onAllNodesWithText("Delete").fetchSemanticsNodes().size)
         assertEquals(0, backs)
+        assertEquals(true, runBlocking { lists.store.read(listId) } != null)
     }
 
     @Test

@@ -1,7 +1,6 @@
 package app.grocerylist.messages
 
 import android.util.AtomicFile
-import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.crypto.Base64Text
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

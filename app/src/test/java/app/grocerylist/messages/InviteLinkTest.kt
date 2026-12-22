@@ -53,7 +53,7 @@ class InviteLinkTest {
 
     @Test
     fun linkLengthWithTwoHosts() {
-        // B2.1: 117 bytes with two relay hosts, the https prefix included
+        // 117 bytes with two relay hosts, the https prefix included
         assertEquals(117, InviteLink.make(listId, j, expiry, listOf("relay.damus.io", "nos.lol")).length)
     }
 

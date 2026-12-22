@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_line">Point the camera at the code</string>
+    <string name="scanner_frame_description">Put the code inside the frame</string>
+    <string name="scanner_type_instead">Type or paste instead</string>
+    <string name="scanner_use_text">Use this text</string>
+    <string name="scanner_text_label">Code or link</string>
+    <string name="scanner_camera_off">Camera is off. Paste or type the code instead.</string>
+    <string name="scanner_camera_off_no_typing">Camera is off. Allow the camera for this app to read the code.</string>
+    <string name="tour_scanner_help_title">Scanner</string>
+    <string name="tour_scanner_help">Hold the code in front of the camera. Tap this button to see this tour again.</string>
+    <string name="tour_scanner_frame_title">The frame</string>
+    <string name="tour_scanner_frame">Put the code inside the frame. The phone reads the code itself, and nothing is sent anywhere to read it.</string>
+    <string name="tour_scanner_cancel_title">Cancel</string>
+    <string name="tour_scanner_cancel">Closes the scanner. Nothing is changed.</string>
+    <string name="tour_scanner_type_title">Type or paste instead</string>
+    <string name="tour_scanner_type">Use this when the camera cannot read the code. Type the text, or paste what the other person sent you.</string>
+    <string name="tour_scanner_camera_title">Without the camera</string>
+    <string name="tour_scanner_camera">If you do not allow the camera, the scanner shows a text field. The app works without the camera, except for sending your lists from an old phone.</string>
+    <string name="code_paste">Paste</string>
+</resources>

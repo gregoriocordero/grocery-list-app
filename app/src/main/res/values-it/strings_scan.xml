@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_line">Inquadra il codice con la fotocamera</string>
+    <string name="scanner_frame_description">Metti il codice dentro la cornice</string>
+    <string name="scanner_type_instead">Digita o incolla invece</string>
+    <string name="scanner_use_text">Usa questo testo</string>
+    <string name="scanner_text_label">Codice o link</string>
+    <string name="scanner_camera_off">La fotocamera è spenta. Incolla o digita il codice.</string>
+    <string name="scanner_camera_off_no_typing">La fotocamera è spenta. Consenti la fotocamera a questa app per leggere il codice.</string>
+    <string name="tour_scanner_help_title">Scanner</string>
+    <string name="tour_scanner_help">Tieni il codice davanti alla fotocamera. Tocca questo pulsante per rivedere il tour.</string>
+    <string name="tour_scanner_frame_title">La cornice</string>
+    <string name="tour_scanner_frame">Metti il codice dentro la cornice. Il telefono legge il codice da solo, e per leggerlo non si invia niente.</string>
+    <string name="tour_scanner_cancel_title">Annulla</string>
+    <string name="tour_scanner_cancel">Chiude lo scanner. Non cambia nulla.</string>
+    <string name="tour_scanner_type_title">Digita o incolla invece</string>
+    <string name="tour_scanner_type">Usalo quando la fotocamera non legge il codice. Scrivi il testo, oppure incolla quello che ti ha mandato l\'altra persona.</string>
+    <string name="tour_scanner_camera_title">Senza fotocamera</string>
+    <string name="tour_scanner_camera">Se non consenti la fotocamera, lo scanner mostra un campo di testo. L\'app funziona anche senza fotocamera, tranne per inviare le tue liste da un vecchio telefono.</string>
+    <string name="code_paste">Incolla</string>
+</resources>

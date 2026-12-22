@@ -7,8 +7,17 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.update.Release
-import java.io.File
+import app.grocerylist.relay.Filter
+import app.grocerylist.relay.QueryLimits
+import app.grocerylist.relay.RelayClient
+import java.io.IOException
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -95,13 +104,31 @@ class UpdateStartTest {
         rule.waitUntil(5_000) { calls == 1 }
     }
 
-    /** The relay code is in the sources but not in use: no page, start-up or worker may reach it. */
+    /** OkHttp asks the default proxy selector before every connection, to relays too. */
     @Test
-    fun `nothing outside relay and sync uses the relay client`() {
-        val root = File("src/main/java/app/grocerylist")
-        val sources = root.walk().filter { it.extension == "kt" }
-            .filter { it.relativeTo(root).invariantSeparatorsPath.substringBefore('/') !in setOf("relay", "sync") }.toList()
-        assertTrue(sources.size > 10)
-        assertEquals(emptyList<File>(), sources.filter { s -> s.readText().let { "RelayClient" in it || "app.grocerylist.relay" in it } })
+    fun `a start with nothing shared and the switch off opens no connection`() {
+        val asked = CopyOnWriteArrayList<URI>()
+        val before = ProxySelector.getDefault()
+        ProxySelector.setDefault(object : ProxySelector() {
+            override fun select(uri: URI): List<Proxy> {
+                asked += uri
+                return listOf(Proxy.NO_PROXY)
+            }
+
+            override fun connectFailed(uri: URI, sa: SocketAddress, e: IOException) = Unit
+        })
+        try {
+            app.settings.firstStartDone = true
+            start("No lists yet. Tap New list, or import a file.")
+            runBlocking { app.syncShared() }
+            // The start-up steps run off the main thread and report no end.
+            Thread.sleep(1_000)
+            assertEquals(emptyList<URI>(), asked)
+            // The control: a relay query does pass through the selector.
+            runBlocking { RelayClient().query("wss://relay.invalid/", Filter(kinds = listOf(1)), QueryLimits(timeoutMs = 2_000)) }
+            assertTrue(asked.isNotEmpty())
+        } finally {
+            ProxySelector.setDefault(before)
+        }
     }
 }

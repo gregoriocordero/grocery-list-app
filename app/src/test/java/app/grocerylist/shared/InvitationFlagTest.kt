@@ -6,7 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The "one person only" flag of an invitation (spec B2.7): codec form, merge rule. */
+/** The "one person only" flag of an invitation: codec form, merge rule. */
 @RunWith(RobolectricTestRunner::class)
 class InvitationFlagTest {
     private fun empty() = Lists.empty()

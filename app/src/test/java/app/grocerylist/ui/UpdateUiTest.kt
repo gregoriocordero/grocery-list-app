@@ -41,7 +41,7 @@ class UpdateUiTest {
         app.updates.fetch = { calls++; answer() }
         rule.setContent {
             AppTheme {
-                SettingsPage(settings, onBack = {}, onNavigate = {}, onShowTour = {})
+                SettingsPage(settings, app.lists, onBack = {}, onNavigate = {}, onShowTour = {})
                 UpdateDialogs(app.updates)
             }
         }
@@ -91,7 +91,7 @@ class UpdateUiTest {
         show { Release("v9.0.0", "Invented notes", link) }
         tap("Check for updates")
         waitForText("Update available")
-        rule.onNodeWithText("Version 9.0.0 is available. You have 0.1.0.").assertIsDisplayed()
+        rule.onNodeWithText("Version 9.0.0 is available. You have 0.2.0.").assertIsDisplayed()
         rule.onNodeWithText("Your data stays on the phone. The update keeps it.").assertIsDisplayed()
         rule.onNodeWithText("Invented notes").assertIsDisplayed()
         rule.onNodeWithText("Download").performClick()

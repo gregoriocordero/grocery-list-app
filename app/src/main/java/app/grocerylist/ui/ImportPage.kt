@@ -97,7 +97,7 @@ private sealed interface Shown {
 }
 
 /**
- * The Import page (2.9). Shows the kept file. Any kind of file is shown as it is; the buttons follow its kind.
+ * The Import page. Shows the kept file. Any kind of file is shown as it is; the buttons follow its kind.
  * Nothing is written before a button is tapped. The file is read again after rotation or process death.
  */
 @Composable

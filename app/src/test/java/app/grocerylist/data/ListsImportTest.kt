@@ -18,7 +18,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
 import app.grocerylist.crypto.Derive
-import app.grocerylist.messages.KeyData
 import app.grocerylist.messages.KeyFile
 import app.grocerylist.messages.ListKeys
 

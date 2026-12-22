@@ -21,15 +21,15 @@ class Received(val entry: Move.Entry, val stored: Boolean) {
 }
 
 /**
- * A move in progress (B4). New phone: the one-time secret E, then the confirmation until it is sent. Old phone: [Out]
+ * A move in progress. New phone: the one-time secret E, then the confirmation until it is sent. Old phone: [Out]
  * while the lists are locked for the move, and [Retired] after a cancel or a finish, until the move events on the relays
- * are replaced by empty ones. [Out.signers] are the throwaway secrets of the move events (one per event, B4.2);
+ * Are replaced by empty ones. [Out.signers] are the throwaway secrets of the move events;
  * [Out.relays] are the relays the events went to; [Out.hosts] are the two hosts of the new phone's QR code.
  */
 sealed interface MoveSlot {
     class Ephemeral(val secret: ByteArray) : MoveSlot { override fun toString(): String = "Ephemeral(redacted)" }
     /**
-     * The confirmation is open (B4.4): [ack] is sent for every list in [lists] until a relay takes it. It holds the whole move
+     * The confirmation is open: [ack] is sent for every list in [lists] until a relay takes it. It holds the whole move
      * (the old phone's member key, the list key, the creator and the nonce of each list, read from the relays named in
      * [relays]), so that the next start can store the rows and send the confirmation without the typed code. A list leaves
      * [lists] when its rows are stored and its acknowledgement is accepted; the slot goes with the last one.
@@ -46,7 +46,7 @@ sealed interface MoveSlot {
 }
 
 /**
- * A join this phone started and the Welcome has not come yet (B2.2, B2.3): the invitation link's data, the member key
+ * A join this phone started and the Welcome has not come yet: the invitation link's data, the member key
  * made for it, the name, the time of the request and the signed request event (JSON), so that a retry sends the same bytes.
  */
 class PendingJoin(
@@ -73,7 +73,7 @@ data class KeyData(val lists: Map<String, ListKeys>, val move: MoveSlot?, val jo
 }
 
 /**
- * The key file (B1, B4.4): one JSON document in noBackupFilesDir, written with android.util.AtomicFile, so one write
+ * The key file: one JSON document in noBackupFilesDir, written with android.util.AtomicFile, so one write
  * changes everything or nothing. A missing or damaged file is reported, never replaced by an empty one.
  * [read] returns null when there is no file; [write] replaces the file atomically. Reads and writes share one lock.
  */

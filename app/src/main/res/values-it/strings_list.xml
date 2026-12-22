@@ -20,7 +20,6 @@
     <string name="list_delete_title">Eliminare %1$s?</string>
     <string name="list_delete_text">La lista e i suoi elementi vengono eliminati da questo telefono.</string>
     <string name="list_delete_confirm">Elimina</string>
-    <string name="list_delete_shared">Questa lista è condivisa, quindi qui non può essere eliminata.</string>
     <string name="list_done">Fine</string>
     <string name="list_grip">Trascina per spostare</string>
     <string name="list_move_up">Sposta su</string>
@@ -50,9 +49,10 @@
     <string name="tour_list_add_category_title">Aggiungi categoria</string>
     <string name="tour_list_add_category">Aggiungi una nuova categoria in fondo alla lista.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Riordina categorie ed elementi, esporta la lista, rinominala o eliminala.</string>
+    <string name="tour_list_menu">Riordina categorie ed elementi, esporta la lista, rinominala o eliminala. Un nuovo nome arriva a tutti i membri di una lista condivisa.</string>
     <string name="tour_list_grip_title">Maniglia</string>
     <string name="tour_list_grip">Trascina una maniglia per spostare una categoria o un elemento. TalkBack può usare anche Sposta su e Sposta giù.</string>
     <string name="tour_list_done_title">Fine</string>
     <string name="tour_list_done">Tocca Fine per uscire dal riordino. Le righe tornano ad aprire il loro editor.</string>
+    <string name="list_not_in_list">Non fai più parte di questa lista. Le tue modifiche restano su questo telefono. Chiedi a un membro di invitarti di nuovo.</string>
 </resources>

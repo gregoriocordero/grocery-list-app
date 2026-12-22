@@ -15,7 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The stock results listed in B5 (known results) and A3 (points 1 to 4), each a test. Every order of merges is checked. */
+/** Known stock results, each a test. Every order of merges is checked. */
 class StockExamplesTest {
     private val cat = "CAT00001"
     private val item = "APP00001"
@@ -32,25 +32,25 @@ class StockExamplesTest {
     }
 
     @Test
-    fun b5_twoPeopleAddTwoEachIsPlusFour() {
+    fun twoPeopleAddTwoEachIsPlusFour() {
         val b = base()
         assertEquals(4L, shown(b.withStock(ALICE, item, 2), b.withStock(BOB, item, 2)))
     }
 
     @Test
-    fun b5_bothTypeFiveWithShownEightIsFive() {
+    fun bothTypeFiveWithShownEightIsFive() {
         val b = base(stock = 8)
         assertEquals(5L, shown(done(typeStock(b, ALICE, item, 5)), done(typeStock(b, BOB, item, 5))))
     }
 
     @Test
-    fun b5_typeFiveWhileAnotherBuysTwoIsSeven() {
+    fun typeFiveWhileAnotherBuysTwoIsSeven() {
         val b = base(stock = 3)
         assertEquals(7L, shown(done(typeStock(b, ALICE, item, 5)), done(tick(b, BOB, item, true, 2))))
     }
 
     @Test
-    fun b5_threeTypeFiveSixSevenIsSevenBecauseOfTheLargestKey() {
+    fun threeTypeFiveSixSevenIsSevenBecauseOfTheLargestKey() {
         val b = base(stock = 1)
         val five = done(typeStock(b, ALICE, item, 5))
         val six = done(typeStock(b, BOB, item, 6))
@@ -59,7 +59,7 @@ class StockExamplesTest {
     }
 
     @Test
-    fun b5_bothUseOneFromStockOneThenEachBuysTwoIsThreeNotFour() {
+    fun bothUseOneFromStockOneThenEachBuysTwoIsThreeNotFour() {
         val b = base(stock = 0).withStock(DAN, item, 1)
         val a = done(minus(b, ALICE, item))
         val bo = done(minus(b, BOB, item))
@@ -71,7 +71,7 @@ class StockExamplesTest {
     }
 
     @Test
-    fun b5_phoneOffForLongTypesFiveAfterTenPurchasesItNeverSawIsFifteen() {
+    fun phoneOffForLongTypesFiveAfterTenPurchasesItNeverSawIsFifteen() {
         val old = base(stock = 0)
         var fresh = old
         repeat(10) { fresh = done(tick(fresh, ALICE, item, true, 1)) }
@@ -80,7 +80,7 @@ class StockExamplesTest {
     }
 
     @Test
-    fun b5_stockOfAnItemDeletedAtTheSameTimeIsLost() {
+    fun stockOfAnItemDeletedAtTheSameTimeIsLost() {
         val b = base(stock = 2)
         val deleted = done(deleteItem(b, ALICE, item))
         val bought = done(plus(b, BOB, item))
@@ -89,22 +89,22 @@ class StockExamplesTest {
     }
 
     @Test
-    fun a3_point1_countFiveAfterOthersBoughtTenIsFifteen() {
+    fun countFiveAfterOthersBoughtTenIsFifteen() {
         val b = base(stock = 0)
         var fresh = b
         repeat(10) { fresh = done(tick(fresh, BOB, item, true, 1)) }
         assertEquals(15L, shown(fresh, done(typeStock(b, ALICE, item, 5))))
     }
 
-    /** A3 point 2 is the same case as b5_threeTypeFive: the test name says which. */
+    /** Same case as threeTypeFiveSixSevenIsSevenBecauseOfTheLargestKey, with the test name saying which. */
     @Test
-    fun a3_point2_threeTypingFiveSixSevenIsSeven() {
+    fun threeTypingFiveSixSevenIsSeven() {
         val b = base(stock = 1)
         assertEquals(7L, shown(done(typeStock(b, ALICE, item, 5)), done(typeStock(b, BOB, item, 6)), done(typeStock(b, CAROL, item, 7))))
     }
 
     @Test
-    fun a3_point3_stockOneTwoUsesThenEachBuysTwoIsThree() {
+    fun stockOneTwoUsesThenEachBuysTwoIsThree() {
         val b = base(stock = 0).withStock(DAN, item, 1)
         val buyA = done(tick(done(minus(b, ALICE, item)), ALICE, item, true, 2))
         val buyB = done(tick(done(minus(b, BOB, item)), BOB, item, true, 2))
@@ -112,7 +112,7 @@ class StockExamplesTest {
     }
 
     @Test
-    fun a3_point4_typeFiveWhileSomeoneBuysTwoIsSeven() {
+    fun typeFiveWhileSomeoneBuysTwoIsSeven() {
         val b = base(stock = 3)
         assertEquals(7L, shown(done(typeStock(b, ALICE, item, 5)), done(tick(b, BOB, item, true, 2))))
     }

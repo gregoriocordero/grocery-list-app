@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Random
 
-/** One phone's edits, the views, and the rules of spec sections 2.5, 3 and 4. */
+/** One phone's edits, what the pages show of a list, and the rules for names, limits and stock counts. */
 @RunWith(RobolectricTestRunner::class)  // decodes snapshots: the codec reads org.json
 class EditsTest {
     private val cat = "CAT00001"

@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -84,6 +85,7 @@ import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.HelpIcon
 import app.grocerylist.ui.components.MenuIcon
+import app.grocerylist.ui.components.SyncIcon
 import app.grocerylist.ui.components.MessageDialog
 import app.grocerylist.ui.components.MinusIcon
 import app.grocerylist.ui.components.ButtonRow
@@ -103,14 +105,16 @@ import app.grocerylist.ui.tour.tourStop
 import kotlinx.coroutines.launch
 
 /**
- * The List page (2.2). Not in this phase: the sync icon (phase 7), Share and
- * Export (phases 5 and 7). Their places are marked where they go.
+ * The List page. The sync icon and the List menu lead to the Share page.
  */
 @Composable
-fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit) {
+fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, shares: ShareTools? = null) {
     val state by produceState<ListState?>(null, listId) { lists.store.observe(listId).collect { value = it } }
     val access by produceState<Access?>(null, state) { value = lists.access(listId) }
     val s = state
+    // The sync state of a shared list: the icon opens the Share page.
+    val local by lists.store.observeLocal(listId).collectAsState(initial = null)
+    val sharedList = s != null && s.relays.isNotEmpty()
     val writable = access == Access.WRITABLE
     val inventoryOn = settings.inventoryOn
     val tour = rememberTour()
@@ -241,7 +245,17 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                     Icon(BasketIcon, contentDescription = stringResource(R.string.inventory_button), tint = appColors().textPrimary)
                                 }
                             }
-                            // Phase 7: the sync icon.
+                            val l = local
+                            if (sharedList && l != null && s != null) {
+                                val amber = l.acceptedRelays < 2
+                                IconButton(onClick = { go(Page.Share(listId)) }, modifier = Modifier.size(48.dp).tourStop(tour, "sync")) {
+                                    Icon(
+                                        SyncIcon,
+                                        contentDescription = stringResource(if (amber) R.string.list_sync_amber else R.string.list_sync_icon, l.acceptedRelays, s.relays.size),
+                                        tint = if (amber) appColors().amber else appColors().textPrimary,
+                                    )
+                                }
+                            }
                             if (writable) {
                                 Box {
                                     IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp).tourStop(tour, "menu")) {
@@ -252,7 +266,10 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                             text = { Text(stringResource(R.string.list_reorder)) },
                                             onClick = { menuOpen = false; reordering = true },
                                         )
-                                        // Phase 7: Share.
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.list_share)) },
+                                            onClick = { menuOpen = false; go(Page.Share(listId)) },
+                                        )
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.list_export)) },
                                             onClick = {
@@ -298,6 +315,16 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     style = MaterialTheme.typography.bodyMedium,
                     color = appColors().textSecondary,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            // Removed, or not in the new member list: the list stays editable here, its changes go nowhere. Tap opens the Share page.
+            if (local?.notInList == true && access != Access.LEFT) {
+                Text(
+                    stringResource(R.string.list_not_in_list),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = appColors().textSecondary,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { go(Page.Share(listId)) }
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
                 )
             }
 
@@ -424,7 +451,22 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         )
     }
 
-    if (deleting && s != null) {
+    // A shared list is deleted only through ShareTools.deleteShared. Without it the question closes.
+    LaunchedEffect(deleting, sharedList, shares) { if (deleting && sharedList && shares == null) deleting = false }
+    if (deleting && s != null && sharedList && shares != null) {
+        // A shared list: this phone's copy and keys go, the others keep theirs. The creator is warned first.
+        val creator = local?.let { it.ownMemberPub == it.creatorPub } == true
+        ConfirmDialog(
+            title = stringResource(R.string.list_delete_shared_title, s.name.value),
+            text = stringResource(R.string.list_delete_shared_text) + if (creator) "\n\n" + stringResource(R.string.list_delete_shared_creator) else "",
+            confirm = stringResource(R.string.list_delete_confirm),
+            onConfirm = {
+                deleting = false
+                writes.launch { shares.deleteShared(listId)?.let { problem.value = it } ?: onBack() }
+            },
+            onDismiss = { deleting = false },
+        )
+    } else if (deleting && s != null && !sharedList) {
         ConfirmDialog(
             title = stringResource(R.string.list_delete_title, s.name.value),
             text = stringResource(R.string.list_delete_text),
@@ -434,7 +476,8 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                 writes.launch {
                     when (lists.delete(listId)) {
                         app.grocerylist.data.DeleteResult.Deleted -> onBack()
-                        app.grocerylist.data.DeleteResult.Shared -> problem.value = R.string.list_delete_shared
+                        // The list became shared meanwhile: the page shows the shared question and nothing was deleted.
+                        app.grocerylist.data.DeleteResult.Shared -> deleting = true
                         app.grocerylist.data.DeleteResult.Failed -> problem.value = R.string.save_failed
                     }
                 }
@@ -690,7 +733,7 @@ private fun BoughtDialog(initial: Long, onSave: (Long) -> Unit, onDismiss: () ->
     )
 }
 
-/** The List tour (spec 2.2). Stops for parts that are not on screen are skipped: grips and Done only in Reorder mode. */
+/** The List tour. Stops for parts that are not on screen are skipped: grips and Done only in Reorder mode. */
 private val LIST_TOUR = listOf(
     TourStop("help", R.string.tour_list_help_title, R.string.tour_list_help),
     TourStop("filter", R.string.tour_list_filter_title, R.string.tour_list_filter),
@@ -701,6 +744,7 @@ private val LIST_TOUR = listOf(
     TourStop("inventory", R.string.tour_list_inventory_title, R.string.tour_list_inventory),
     TourStop("add_item", R.string.tour_list_add_item_title, R.string.tour_list_add_item),
     TourStop("add_category", R.string.tour_list_add_category_title, R.string.tour_list_add_category),
+    TourStop("sync", R.string.tour_share_sync_title, R.string.tour_share_sync),
     TourStop("menu", R.string.tour_list_menu_title, R.string.tour_list_menu),
     TourStop("grip", R.string.tour_list_grip_title, R.string.tour_list_grip),
     TourStop("done", R.string.tour_list_done_title, R.string.tour_list_done),

@@ -1,0 +1,1 @@
+Condividi una lista con un massimo di 8 membri, cifrata, tramite relay gratuiti. Invita con un link o un codice QR e approva ognuno con il suo codice. Passa le liste condivise a un nuovo telefono. Scegli i relay nelle Impostazioni. Nuovo permesso: fotocamera, solo per i codici QR. I tuoi dati restano.

@@ -1,6 +1,5 @@
 package app.grocerylist.messages
 
-import app.grocerylist.crypto.Aead
 import app.grocerylist.crypto.Base64Text
 import app.grocerylist.crypto.Derive
 import app.grocerylist.crypto.GROCERY_KIND
@@ -9,7 +8,6 @@ import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Nip44
 import app.grocerylist.crypto.Nostr
 import app.grocerylist.crypto.NostrEvent
-import app.grocerylist.crypto.Schnorr
 import app.grocerylist.crypto.Secp256k1
 import app.grocerylist.shared.AddRecord
 import app.grocerylist.shared.Ids
@@ -19,7 +17,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.security.SecureRandom
 
 /**
- * The Welcome (B1a, B2.6): the approver's signed event, NIP-44 wrapped for the joiner, under HMAC(J, "welcome" || B).
+ * The Welcome: the approver's signed event, NIP-44 wrapped for the joiner, under HMAC(J, "welcome" || B).
  * Plaintext: purpose, listId, epoch, key (K_e), creatorPub, nonce, bundle (JSON text, or null at epoch 0),
  * chain (the adds from the approver back to the base), add (the joiner's add), relays.
  */
@@ -38,7 +36,10 @@ object Welcome {
         BadChainAdd, BadAdd, UnknownApprover, BadRelays,
     }
 
-    class Joined(val key: ByteArray, val epoch: Long, val creatorPub: String, val nonce: ByteArray, val roster: Roster.Result, val relays: List<String>)
+    /** [bundle]: the creator's bundle event as the Welcome carried it (null at epoch 0). */
+    class Joined(val key: ByteArray, val epoch: Long, val creatorPub: String, val nonce: ByteArray, val roster: Roster.Result, val relays: List<String>, val bundle: NostrEvent?) {
+        override fun toString(): String = "Joined(epoch=$epoch, redacted)"
+    }
 
     sealed interface Opened {
         data class Ok(val joined: Joined) : Opened
@@ -98,7 +99,7 @@ object Welcome {
         return Made.Ok(event, add)
     }
 
-    /** The joiner's side: every check of B1a, B2.6 and B10 number 9. Never throws. */
+    /** The joiner's side: every check of the joiner's side. Never throws. */
     fun open(event: NostrEvent, joinKey: ByteArray, listId16: ByteArray, me: KeyPair): Opened {
         if (!Nostr.verify(event)) return fail(Reason.BadSignature)
         if (event.kind != GROCERY_KIND) return fail(Reason.WrongKind)
@@ -120,12 +121,14 @@ object Welcome {
         if (!Derive.listId(creator, nonce).contentEquals(listId16)) return fail(Reason.WrongCreator)
         val key = Wire.key(o, "key") ?: return fail(Reason.BadKey)
         val creatorHex = Hex.encode(creator)
+        var bundleEvent: NostrEvent? = null
         val base: List<Roster.Member>? = if (epoch == 0L) {
             if (o.opt("bundle") != JSONObject.NULL) return fail(Reason.BundleUnexpected)
             null
         } else {
             val text = Wire.text(o, "bundle") ?: return fail(Reason.BundleMissing)
             val bundle = Nostr.fromJson(text) ?: return fail(Reason.BundleMalformed)
+            bundleEvent = bundle
             when (val r = Bundle.rosterWithKey(bundle, creatorHex, listId16, epoch, key)) {
                 is Bundle.RosterRead.Ok -> r.roster
                 is Bundle.RosterRead.Ignored -> return fail(bundleReason(r.reason))
@@ -141,7 +144,7 @@ object Welcome {
         if (roster.members[event.pubkey] == null) return fail(Reason.UnknownApprover)
         if (roster.winners[ownAdd.member] != ownAdd) return fail(Reason.BadAdd)
         if (mine.size !in 1..Limits.MAX_RELAYS || !mine.all { Hosts.isRelayHost(it) }) return fail(Reason.BadRelays)
-        return Opened.Ok(Joined(key, epoch, creatorHex, nonce, roster, mine))
+        return Opened.Ok(Joined(key, epoch, creatorHex, nonce, roster, mine, bundleEvent))
     }
 
     private fun fail(r: Reason) = Opened.Ignored(r)

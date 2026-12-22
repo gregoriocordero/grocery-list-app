@@ -2,11 +2,7 @@ package app.grocerylist.messages
 
 import app.grocerylist.crypto.Derive
 import app.grocerylist.crypto.Hex
-import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Nostr
-import app.grocerylist.shared.Field
-import app.grocerylist.shared.ListState
-import app.grocerylist.shared.Stamp
 import app.grocerylist.shared.AddRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,7 +63,7 @@ class StoryTest {
         val aliceRoster = roster(listOf(welcomeC.add, welcomeB.add))
         val remaining = Roster.afterRemoval(aliceRoster, Fixture.hex(carol), keepAddedBy = true)!!
         assertEquals(setOf(Fixture.hex(alice), Fixture.hex(bob)), remaining.map { it.key }.toSet())
-        val bundle = Bundle.make(alice, listId, 1, k1, remaining, emptyList(), now + 30, Fixture.rnd())
+        val bundle = Bundle.make(alice, listId, 1, k1, remaining, now + 30, Fixture.rnd())
 
         // 5. Bob opens the bundle and is in the new list; Carol is not.
         val bobNew = Bundle.open(bundle, Fixture.hex(alice), listId, 0, bob)

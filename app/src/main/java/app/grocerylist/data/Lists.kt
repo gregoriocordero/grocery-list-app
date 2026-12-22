@@ -6,6 +6,7 @@ import app.grocerylist.crypto.Hex
 import app.grocerylist.crypto.KeyPair
 import app.grocerylist.crypto.Schnorr
 import app.grocerylist.messages.KeyFile
+import app.grocerylist.messages.Limits
 import app.grocerylist.messages.ListKeys
 import app.grocerylist.shared.Field
 import app.grocerylist.shared.Ids
@@ -73,10 +74,15 @@ object ListNames {
  * The app's one place for list data. Order of writes: a new list gets its key first, then its rows, so a
  * list without its key cannot exist. Deleting removes the rows first, then the keys.
  */
-class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureRandom = SecureRandom()) {
+class Lists(
+    val store: ListStore,
+    val keys: KeyFile,
+    private val random: SecureRandom = SecureRandom(),
+    /** Called after an edit that was Done, with the list id: the sync schedule starts its round. */
+    private val onEdited: (String) -> Unit = {},
+) {
     /** Creates and removes keys and rows together: one at a time. */
     private val gate = Mutex()
-
 
     fun observeOverview() = store.observeOverview()
 
@@ -165,7 +171,7 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
                     importedState(p.token, me, p.data, random) to
                         LocalList(p.token, me, Base64Text.encodeUrl(p.nonce), me, 0, LocalState.NORMAL)
                 })
-                CreateAllResult.Created(plans.map { it.token })
+                CreateAllResult.Created(plans.map { it.token }).also { r -> r.listIds.forEach(onEdited) }
             } catch (e: Exception) {
                 keys.update { d -> d.copy(lists = d.lists - plans.map { it.token }.toSet()) }
                 CreateAllResult.Failed
@@ -191,14 +197,23 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
     /** Runs one edit from Edits.kt as this phone's member. [change] gets the state and the phone's member key. */
     suspend fun edit(listId: String, change: (ListState, String) -> Outcome): EditResult {
         var outcome: Outcome? = null
+        var added = 0
         try {
             if (access(listId) != Access.WRITABLE) return EditResult.ReadOnly
             val local = store.local(listId) ?: return EditResult.ReadOnly
             store.update(listId) { s ->
                 val o = change(s, local.ownMemberPub)
+                added = if (o is Outcome.Done && s.relays.isNotEmpty()) addedBytes(s, o.state) else 0
+                // At 48,000 measured bytes a shared list takes no new item or category. Everything else stays allowed.
+                if (added > 0 && local.lastSize >= Limits.REFUSE_BYTES) {
+                    outcome = Outcome.Refused(Refusal.SIZE_LIMIT)
+                    return@update s
+                }
                 outcome = o
                 (o as? Outcome.Done)?.state ?: s
             }
+            // Offline, no round measures the list: count what was just added, so that the next add sees it. A round replaces the number.
+            if (added > 0 && outcome is Outcome.Done) store.changeLocal(listId) { it.copy(lastSize = it.lastSize + added) }
         } catch (e: ListLocked) {
             // The list started to move to a new phone after the check above.
             return EditResult.ReadOnly
@@ -209,10 +224,26 @@ class Lists(val store: ListStore, val keys: KeyFile, private val random: SecureR
             return EditResult.SaveFailed
         }
         return when (val o = outcome) {
-            is Outcome.Done -> EditResult.Done(o.state)
+            is Outcome.Done -> EditResult.Done(o.state).also { onEdited(listId) }
             is Outcome.Refused -> EditResult.Refused(o.reason)
             null -> EditResult.ReadOnly
         }
+    }
+
+    /** Bytes that the items and categories new in [after] add to a snapshot, by estimate: their names plus a fixed share each. */
+    private fun addedBytes(before: ListState, after: ListState): Int {
+        val items = (after.items.keys - before.items.keys).sumOf { ITEM_SHARE + after.items.getValue(it).name.value.toByteArray(Charsets.UTF_8).size }
+        val categories = (after.categories.keys - before.categories.keys).sumOf { CATEGORY_SHARE + after.categories.getValue(it).name.value.toByteArray(Charsets.UTF_8).size }
+        return items + categories
+    }
+
+    companion object {
+        /**
+         * The size table gives 60,000 / 467 = 128 bytes for the worst item of an 8-member list (its names included),
+         * 60,000 / 738 = 81 for a realistic one. 128 plus the name is on the safe side. A category has three fields and a name.
+         */
+        const val ITEM_SHARE = 128
+        const val CATEGORY_SHARE = 100
     }
 
     private fun done(o: Outcome): ListState = when (o) {

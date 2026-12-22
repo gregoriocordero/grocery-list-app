@@ -1,0 +1,227 @@
+#import "index.typ": *
+#import "shots.typ" as s
+#set document(title: "Lista della spesa: come si usa", author: "Grocery List", date: none)
+#set page(paper: "a4", margin: 2cm, numbering: "1")
+#set text(size: 11pt, lang: "it")
+#set par(justify: true)
+#set heading(numbering: "1.")
+#set figure(gap: 0.6em)
+
+#let ready = ("lists", "list", "item-editor", "list-reorder", "inventory", "template", "new-list", "import", "settings", "share-invite", "join", "join-waiting", "share-request", "share-members", "move-old", "move-new", "settings-privacy")
+#let shot(name, caption) = s.shot("images/it/", ready, name, caption)
+#let pair = s.pair
+
+#align(center)[
+  #v(2cm)
+  #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
+  #v(0.4cm)
+  #text(size: 12pt)[Versione 0.2.0 per Android]
+  #v(1cm)
+]
+
+#outline(title: [Indice], depth: 1)
+#pagebreak()
+
+Le parole in grassetto sono pulsanti e titoli sullo schermo. Il pulsante *?* in alto in una pagina avvia il tour di quella pagina. I dati nelle immagini sono inventati.
+
+= La prima lista
+#idx("Lista", "crearla")
+
++ Apri l'app. La prima volta, tocca *Mostra il tour* oppure *Inizia*.
++ Tocca *Nuova lista*, scrivi il *Nome*, sotto *Parti da* scegli *Modello* o *Lista vuota*, poi tocca *Crea*.
++ Se ti serve un'altra categoria tocca *Aggiungi categoria*, poi *Aggiungi elemento*.
++ Tocca un elemento per cambiarne *Nome*, *Categoria*, *Unità* o *Numero da comprare*, poi tocca *Salva*.
+
+*Risultato:* la lista mostra categorie ed elementi.
+
+#pair(shot("lists", [La pagina Liste.]), shot("new-list", [Una nuova lista.]))
+#pair(shot("list", [Una lista.]), shot("item-editor", [Modifica di un elemento.]))
+
+Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocca *Fine*. Con TalkBack puoi usare *Sposta su* e *Sposta giù*.
+
+#shot("list-reorder", [Il riordino.])
+
+= Fare la spesa
+#idx("Spesa")
+
++ Scegli *Da comprare* per vedere solo quello che manca.
++ Tocca il cerchio accanto a un elemento quando l'hai preso. Con l'inventario attivo, rispondi a *Quanti ne hai comprati?* e tocca *Salva*.
++ Per rimetterlo nella lista, scegli *Tutti* e tocca di nuovo il cerchio. La scorta non cambia.
+
+*Risultato:* l'elemento esce dalla vista *Da comprare*.
+
+= Le scorte
+#idx("Inventario")
+#see-also("Scorta", "Inventario")
+
++ In una lista, tocca il pulsante *Inventario* in alto.
++ Usa i pulsanti meno e più, oppure tocca il numero e scrivi quello giusto.
++ Quando il meno porta la scorta a 0, rispondi a *Rimettilo nella lista?*.
++ Tocca *Torna alla lista*.
+
+*Risultato:* un elemento senza scorta mostra *Esaurito* e resta nella pagina.
+
+#shot("inventory", [La pagina Inventario.])
+
+Per non contare più, apri *Impostazioni* e disattiva *Inventario*. I numeri restano.
+
+= Il modello
+#idx("Modello")
+
+Il modello è l'insieme di categorie con cui inizia una nuova lista.
+
++ Apri *Impostazioni*, poi *Modello*.
++ Tocca *Aggiungi categoria*, oppure tocca una categoria per rinominarla o eliminarla. *Riordina* cambia l'ordine.
++ *Reimposta i 12 nomi originali* riporta i primi nomi; scegli *Tieni le mie categorie* o *Togli le mie categorie*.
+
+*Risultato:* la prossima lista nuova usa il nuovo modello. Le liste esistenti non cambiano.
+
+#shot("template", [La pagina Modello.])
+
+= Esportare e importare
+#idx("Esporta")
+#idx("Importa")
+
++ In una lista, apri *Menu* e tocca *Esporta*. Scegli dove mandare il file.
++ Per aprire un file così, tocca *Importa file* nella pagina Liste e scegli il file.
++ Controlla nomi e conteggi, poi tocca *Crea lista*, oppure *Annulla*.
+
+*Risultato:* una nuova lista su questo telefono. Non è condivisa. Non cambia nulla finché non tocchi un pulsante.
+
+*Attenzione:* il file non è cifrato. Chi lo ha può leggere la lista.
+
+La pagina *Modello* ha *Esporta modello* e *Importa modello*.
+
+#shot("import", [La pagina Importa.])
+
+= Backup e ripristino
+#idx("Backup")
+#idx("Ripristino")
+
++ Apri *Impostazioni*, tocca *Salva backup di tutte le liste*, leggi l'avviso e tocca *Salva backup*.
++ Conserva il file in un posto sicuro, fuori dal telefono.
++ Per ripristinare, tocca *Ripristina backup* e scegli il file.
++ Spunta *Sostituisci anche il modello* solo se vuoi il modello del backup, poi tocca *Crea tutte le liste*.
+
+*Risultato:* le liste del backup vengono aggiunte come liste nuove. Nessuna delle tue liste viene sostituita. Non sono condivise.
+
+*Attenzione:* il backup non è cifrato. Non contiene chiavi né membri, quindi non può far tornare condivisa una lista.
+
+#shot("settings", [Le Impostazioni.])
+
+= Condividere una lista
+#idx("Condividi")
+#idx("Invito")
+#idx("Partecipa a una lista")
+
+Una lista condivisa viaggia cifrata attraverso i relay, server gratuiti gestiti da sconosciuti. Chi la condivide per primo ne è il creatore. Una lista ha al massimo 8 membri.
+
+== Tu inviti
+
++ Apri la lista, poi *Menu*, *Condividi*.
++ Scrivi *Il tuo nome (facoltativo)* e tocca *Condividi*.
++ Se vuoi, attiva *Per una sola persona*, poi tocca *Nuovo invito*.
++ Fai scansionare il codice QR all'altra persona, oppure tocca *Invia il link*. L'invito vale 24 ore.
+
+#shot("share-invite", [Un invito.])
+
+== La nuova persona chiede di entrare
+
++ Da *Partecipa a una lista* scansiona il codice con *Scansiona il codice QR*, oppure apri il link. Se si apre una pagina web, tocca *Apri nell'app*.
++ Scrivi *Il tuo nome* e tocca *Chiedi di partecipare*.
++ La pagina mostra *Il tuo codice*, 16 caratteri. Daglielo tu a un membro: di persona, in chiamata o con un messaggio dal tuo account. Aiutano *Invia il mio codice* e *Mostra come QR*.
++ Aspetta. Puoi chiudere l'app.
+
+#pair(shot("join", [L'invito.]), shot("join-waiting", [In attesa di approvazione.]))
+
+== Tu approvi
+#idx("Approva")
+
++ Riapri la pagina Condividi. Le domande compaiono sotto *Richieste*; *Controlla le richieste* guarda subito.
++ Inserisci il codice in *Codice della nuova persona*: *Scansiona il codice*, *Incolla* oppure scrivilo.
++ Tocca *Approva* accanto alla richiesta, poi di nuovo *Approva*.
+
+*Risultato:* la nuova persona riceve la lista al prossimo controllo del suo telefono. *Approva* resta grigio finché il codice non corrisponde. Un codice arrivato in una chat di gruppo non prova nulla: chiedi alla persona.
+
+#shot("share-request", [Una richiesta da approvare.])
+
+Non ci sono notifiche. Un membro vede una richiesta solo aprendo l'app. Con l'app chiusa, le modifiche possono arrivare dopo ore. Apri l'app per sincronizzare subito.
+
+= Rimuovere una persona
+#idx("Rimuovi un membro")
+
+Può farlo solo chi ha creato la lista.
+
++ Apri la pagina Condividi e trova la persona sotto *Membri*.
++ Tocca *Rimuovi*. Compaiono le persone che ha aggiunto: spunta *Tieni* per chi resta.
++ Tocca *Rimuovi*.
+
+*Risultato:* gli inviti aperti si chiudono e chi resta riceve una nuova chiave alla prossima apertura dell'app. La persona rimossa conserva la copia sul suo telefono ma non legge le nuove modifiche. Finché ogni altro telefono non è passato alla nuova chiave, può ancora modificare la vecchia copia che quei telefoni usano.
+
+#shot("share-members", [I membri di una lista.])
+
+= Uscire da una lista
+#idx("Uscire da una lista")
+
++ Apri la pagina Condividi e tocca *Esci da questa lista*.
++ Conferma.
+
+*Risultato:* il telefono tiene una copia di sola lettura e cancella le sue chiavi. Per rientrare, un membro deve invitarti. *Elimina questa copia* la toglie.
+
+Chi ha creato la lista non può uscire. Può usare *Elimina lista*, e dopo nessuno potrà più rimuovere persone da quella lista.
+
+= Passare a un nuovo telefono
+#idx("Nuovo telefono")
+
+Servono tutti e due i telefoni in mano e una fotocamera sul vecchio. Passano solo le liste condivise; le altre portale con *Salva backup di tutte le liste*.
+
++ Telefono nuovo: *Impostazioni*, *Ricevi le mie liste*, *Mostra il mio codice*.
++ Telefono vecchio: *Impostazioni*, *Passa a un nuovo telefono*, *Scansiona il codice del nuovo telefono*.
++ Telefono nuovo: *Scansiona il codice del vecchio telefono*, oppure scrivi il *Codice di spostamento*, poi *Sposta qui le liste*.
++ Telefono vecchio: tocca *Controlla di nuovo* finché compare *Fatto*.
+
+*Risultato:* le liste sono solo sul telefono nuovo.
+
+#pair(shot("move-old", [Il telefono vecchio.]), shot("move-new", [Il telefono nuovo.]))
+
+*Attenzione:* usalo solo per un tuo telefono: passa chi sei nella lista e, per il creatore, il diritto di rimuovere persone. Tocca *Annulla lo spostamento* solo se il telefono nuovo mostra un errore. Cancella il vecchio telefono prima di darlo via.
+
+= I relay
+#idx("Relay")
+
+Le Impostazioni mostrano i relay usati da questo telefono. *Aggiungi relay* vuole un indirizzo come `relay.example.org` e chiede *Usarlo anche per le liste condivise?*. *Rimuovi* cambia solo l'elenco del tuo telefono, e *Ripristina i suggeriti* riporta i primi quattro.
+
+Per non usare più un relay per una lista, apri la sua pagina Condividi, tocca *Relay di questa lista*, poi *Smetti di usarlo su questo telefono*. I membri che usano solo quel relay non avranno più tue notizie.
+
+Nella pagina Condividi, *Salvato su 1 relay su 4* in ambra significa che meno di 2 relay hanno accettato l'ultimo invio.
+
+== Cosa vede un relay
+#idx("Privacy")
+
+Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei membri. Vede il tuo indirizzo internet, quando sincronizzi, la dimensione della lista, il numero dei membri e un nome dall'aspetto casuale per ogni membro e lista. I dati possono restare sui relay anche dopo che hai eliminato una lista. Il testo completo è in *Impostazioni*, sotto *Privacy*.
+
+#shot("settings-privacy", [Il testo sulla privacy.])
+
+= Aggiornamenti
+#idx("Aggiornamenti")
+
++ Apri *Impostazioni* e tocca *Controlla aggiornamenti*.
++ Se c'è una versione più recente, tocca *Scarica*, poi apri il file e installalo.
+
+*Controlla gli aggiornamenti automaticamente* controlla una volta al giorno, quando apri l'app. È spento finché non lo attivi. Finché è spento, l'app te lo ricorda una volta alla settimana. Le liste restano.
+
+= Cosa fare se
+#idx("Problemi")
+
+/ Non c'è connessione: Continua a modificare. Le modifiche restano sul telefono e partono quando sei online. Per entrare, approvare e rimuovere serve la connessione.
+/ Il codice non corrisponde: L'app dice *Questo codice non corrisponde a nessuna richiesta.* Chiedi alla persona di rileggerlo o rimandarlo. Controllate di usare lo stesso invito confrontando il *Codice della lista*.
+/ L'invito è chiuso o scaduto: L'app dice *Questo invito non è più valido* o *Questo invito è scaduto*. Chiedi a un membro di mandartene uno nuovo.
+/ Ti dice che non sei un membro: *Non sei nel nuovo elenco dei membri.* Chiedi a un membro di invitarti di nuovo. Le tue modifiche restano sul telefono.
+/ Un membro non vede mai le tue modifiche: Se *Ultime notizie* diventa ambra dopo 3 giorni, confrontate *Relay di questa lista*.
+/ Hai perso il telefono e non sei il creatore: Installa l'app su un altro telefono e chiedi un invito a un membro. Chi ha creato la lista può togliere la tua vecchia voce. Le liste non condivise tornano solo da un backup.
+/ Si è perso il telefono del creatore: Gli altri continuano a usare la lista, ma nessuno può più rimuovere persone. Per ripartire, esportate la lista, importatela e condividete quella nuova.
+/ Lo spostamento dice che non è stato spostato nulla: Il codice non corrisponde o una lista non si è potuta verificare. Sul telefono nuovo non è salvato nulla e *Annulla lo spostamento* sul vecchio è sicuro.
+
+#pagebreak()
+#heading(numbering: none)[Indice analitico]
+#analytical-index()

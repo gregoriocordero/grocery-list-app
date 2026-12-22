@@ -4,7 +4,7 @@ import app.grocerylist.crypto.Base64Text
 import app.grocerylist.crypto.Crockford
 import app.grocerylist.shared.isRelayHost
 
-/** A parsed invitation link (B2.1). [joinKey] is the secret J: never printed. */
+/** A parsed invitation link. [joinKey] is the secret J: never printed. */
 class Link(val listId16: ByteArray, val joinKey: ByteArray, val expiry: Long, val hosts: List<String>) {
     override fun toString(): String = "InviteLink(redacted)"
 }
@@ -18,7 +18,7 @@ sealed interface LinkResult {
 
 object InviteLink {
     const val PREFIX = "https://gregoriocordero.github.io/join#"
-    private const val BODY_MAX = 200
+    const val BODY_MAX = 200
     private const val EXPIRY_BITS = 36
     private const val BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     private val BODY = Regex("v(\\d{1,9})\\.([A-Za-z0-9_-]{22})\\.([A-Za-z0-9_-]{22})\\.([A-Za-z0-9_-]{6})\\.(.+)")

@@ -4,7 +4,6 @@ import app.grocerylist.crypto.Base64Text
 import app.grocerylist.crypto.Derive
 import app.grocerylist.crypto.Hex
 import app.grocerylist.crypto.KeyPair
-import app.grocerylist.crypto.Nip44
 import app.grocerylist.crypto.Nostr
 import app.grocerylist.crypto.NostrEvent
 import app.grocerylist.shared.AddRecord
@@ -15,7 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.nio.charset.StandardCharsets.UTF_8
 
 @RunWith(RobolectricTestRunner::class)
 class WelcomeTest {
@@ -102,7 +100,7 @@ class WelcomeTest {
     @Test
     fun removedApproverIsUnknown() {
         // Dan was removed at epoch 1: the bundle roster is Alice and Bob. Dan signs an add for Erin.
-        val bundleEvent = Bundle.make(alice, listId, 1, k0, listOf(member(alice, "Ana", null), member(bob, "Bob", Fixture.hex(alice))), emptyList(), Fixture.NOW, Fixture.rnd())
+        val bundleEvent = Bundle.make(alice, listId, 1, k0, listOf(member(alice, "Ana", null), member(bob, "Bob", Fixture.hex(alice))), Fixture.NOW, Fixture.rnd())
         val add = addOf(dan, erin, "Erin", 1, epoch = 1)
         val e = forged(joiner = erin, approver = dan, epoch = 1, bundle = Nostr.toJson(bundleEvent), chain = emptyList(), add = add)
         assertEquals(Welcome.Reason.UnknownApprover, reason(open(e, erin)))
@@ -113,13 +111,13 @@ class WelcomeTest {
         val otherList = addOf(alice, bob, "Bob", 1, lid = Fixture.listId(carol))
         assertEquals(Welcome.Reason.BadAdd, reason(open(forged(add = otherList), bob)))
         val oldEpoch = addOf(alice, bob, "Bob", 1, epoch = 0)
-        val bundleEvent = Bundle.make(alice, listId, 1, k0, listOf(member(alice, "Ana", null)), emptyList(), Fixture.NOW, Fixture.rnd())
+        val bundleEvent = Bundle.make(alice, listId, 1, k0, listOf(member(alice, "Ana", null)), Fixture.NOW, Fixture.rnd())
         assertEquals(Welcome.Reason.BadAdd, reason(open(forged(epoch = 1, bundle = Nostr.toJson(bundleEvent), add = oldEpoch), bob)))
     }
 
     @Test
     fun bundleFromAMemberIsRefused() {
-        val fakeBundle = Bundle.make(bob, listId, 1, k0, listOf(member(alice, "Ana", null), member(bob, "Bob", null)), emptyList(), Fixture.NOW, Fixture.rnd())
+        val fakeBundle = Bundle.make(bob, listId, 1, k0, listOf(member(alice, "Ana", null), member(bob, "Bob", null)), Fixture.NOW, Fixture.rnd())
         val e = forged(epoch = 1, bundle = Nostr.toJson(fakeBundle), add = addOf(alice, bob, "Bob", 1, epoch = 1))
         assertEquals(Welcome.Reason.BundleNotFromCreator, reason(open(e, bob)))
     }

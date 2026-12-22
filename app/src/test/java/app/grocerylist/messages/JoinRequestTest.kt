@@ -102,9 +102,11 @@ class JoinRequestTest {
         val ok = JoinRequest.Request(Fixture.hex(bob), "Bob", invitedAt + 500)
         val tooFuture = JoinRequest.Request(Fixture.hex(carol), "Carol", now + 901)
         val justInTime = JoinRequest.Request(Fixture.hex(carol), "Carol2", now + 900)
-        val beforeInvitation = JoinRequest.Request(Fixture.hex(Fixture.key(7)), "Early", invitedAt - 1)
-        val shown = JoinRequest.shown(listOf(ok, tooFuture, justInTime, beforeInvitation), now, invitedAt).requests
-        assertEquals(listOf("Bob", "Carol2"), shown.map { it.name })
+        val beforeInvitation = JoinRequest.Request(Fixture.hex(Fixture.key(7)), "Early", invitedAt - 901)
+        // A joiner whose clock is up to 15 minutes behind is still shown.
+        val clockBehind = JoinRequest.Request(Fixture.hex(Fixture.key(8)), "Behind", invitedAt - 900)
+        val shown = JoinRequest.shown(listOf(ok, tooFuture, justInTime, beforeInvitation, clockBehind), now, invitedAt).requests
+        assertEquals(listOf("Behind", "Bob", "Carol2"), shown.map { it.name })
     }
 
     @Test

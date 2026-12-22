@@ -30,6 +30,23 @@ class RelayUrlTest {
         assertNull(RelayAddress.url("10.0.2.2", port = 443, debug = true))
     }
 
+    @Test fun debugConnectionsToTheFourInvalidNamesGoToTheEmulatorRelays() {
+        listOf("relay-a.invalid", "relay-b.invalid", "relay-c.invalid", "relay-d.invalid").forEachIndexed { i, n ->
+            val url = RelayAddress.url(n, debug = true)!!
+            assertEquals("the name stays in lists, links and reports", "wss://$n/", url)
+            assertEquals("http://10.0.2.2:${9001 + i}/", RelayAddress.httpUrl(url, debug = true))
+        }
+        assertEquals("https://relay-e.invalid/", RelayAddress.httpUrl("wss://relay-e.invalid/", debug = true))
+    }
+
+    @Test fun releaseBuildDoesNotKnowTheEmulatorRelays() {
+        for (n in listOf("relay-a.invalid", "relay-b.invalid", "relay-c.invalid", "relay-d.invalid")) {
+            assertEquals("https://$n/", RelayAddress.httpUrl("wss://$n/", debug = false))
+        }
+        for (port in 9001..9004) assertFalse(RelayAddress.accepts("ws://10.0.2.2:$port/", debug = false))
+        assertNull(RelayAddress.url("10.0.2.2", port = 9001, debug = false))
+    }
+
     @Test fun parseFrameShapes() {
         assertEquals(Frame.Ok("ab", true, ""), parseFrame("[\"OK\",\"ab\",true,\"\"]"))
         assertEquals(Frame.Eose("s"), parseFrame("[\"EOSE\",\"s\"]"))

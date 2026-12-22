@@ -20,6 +20,14 @@ captures/
 *.csv
 !app/src/test/resources/**/*.csv
 *.zip
+*.p12
+*.pfx
+
+# Build and tool leftovers
+*.log
+docs/**/*.aux
+docs/**/*.out
+docs/**/*.tmp
 
 # Local-only files
 CLAUDE.md

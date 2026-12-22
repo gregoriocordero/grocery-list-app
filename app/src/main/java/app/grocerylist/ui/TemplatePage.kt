@@ -74,8 +74,8 @@ import app.grocerylist.ui.tour.tourStop
 import java.util.Locale
 
 /**
- * The Template page (2.8): the categories every new list starts with. It changes only the phone's template;
- * existing lists are never touched. Export and Import (phase 5) go in the bottom area, with their own tour stops.
+ * The Template page: the categories every new list starts with. It changes only the phone's template;
+ * Existing lists are never touched. Export and Import go in the bottom area, with their own tour stops.
  */
 @Composable
 fun TemplatePage(settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit = {}) {
@@ -438,7 +438,7 @@ private class Once {
     }
 }
 
-/** The Template tour (2.8). A stop whose part is not on screen (no categories, for example) is skipped. */
+/** The Template tour. A stop whose part is not on screen (no categories, for example) is skipped. */
 private val TEMPLATE_TOUR = listOf(
     TourStop("help", R.string.tour_template_help_title, R.string.tour_template_help),
     TourStop("row", R.string.tour_template_row_title, R.string.tour_template_row),

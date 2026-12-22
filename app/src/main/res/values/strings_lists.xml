@@ -18,7 +18,7 @@
     <string name="name_empty">Enter a name.</string>
     <string name="name_too_long">Use at most 100 characters.</string>
     <string name="welcome_title">Welcome</string>
-    <string name="welcome_text">Your lists stay on this phone. Tap Show the tour to see what each part does, or Start to begin.</string>
+    <string name="welcome_text">A list stays on this phone unless you share it. A shared list is sent encrypted through free relays run by strangers. Tap Show the tour to see what each part does, or Start to begin.</string>
     <string name="lists_keys_damaged">The key file cannot be read, so every list is read-only here.</string>
     <string name="welcome_tour">Show the tour</string>
     <string name="welcome_start">Start</string>
@@ -30,4 +30,6 @@
     <string name="tour_lists_new">Give the list a name, then choose whether to start from the template or with an empty list.</string>
     <string name="tour_lists_settings_title">Settings</string>
     <string name="tour_lists_settings">Settings holds the inventory switch and the template. From there you can also save a backup of all your lists and restore one.</string>
+    <string name="lists_move_in_open">A move to this phone is not finished yet. It goes on by itself when this phone can reach the relays. Open Settings to see it.</string>
+    <string name="lists_not_in_list">You are no longer in this list</string>
 </resources>

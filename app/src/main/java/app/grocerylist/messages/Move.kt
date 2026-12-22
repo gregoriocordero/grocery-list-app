@@ -20,8 +20,8 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.security.SecureRandom
 
 /**
- * Moving to a new phone (B4). The old phone sends its lists in one or more events, each encrypted from its own
- * throwaway key to the new phone's ephemeral key E. Keys inside the payload are base64url (43 characters, B4.2).
+ * Moving to a new phone. The old phone sends its lists in one or more events, each encrypted from its own
+ * Throwaway key to the new phone's ephemeral key E. Keys inside the payload are base64url.
  * An event is closed when it would pass Limits.MOVE_LISTS_PER_EVENT lists or Limits.RELAY_BYTES bytes.
  */
 object Move {
@@ -30,14 +30,18 @@ object Move {
         override fun toString(): String = "Move.Entry(redacted)"
     }
 
-    /** [fits] is false when an event is over the relay limit: such a move must not be sent. */
-    class Made(val events: List<NostrEvent>, val code: String, val sizes: List<Int>) {
+    /** [fits] is false when an event is over the relay limit: such a move must not be sent. [signers]: the secret of each event's key. */
+    class Made(val events: List<NostrEvent>, val code: String, val sizes: List<Int>, val signers: List<ByteArray>) {
+        override fun toString(): String = "Made(events=${events.size}, redacted)"
+
         val fits: Boolean get() = sizes.all { it <= Limits.RELAY_BYTES }
     }
 
     enum class Reason {
         Malformed, BadSignature, WrongKind, WrongD, RepeatedAuthor, Undecryptable, PartsMismatch,
         BadRelays, BadList, DuplicateList, CodeMismatch,
+        /** An emptied event: the old phone cancelled or finished the move. */
+        Cancelled,
     }
 
     sealed interface Opened {
@@ -45,10 +49,10 @@ object Move {
         data class Ignored(val reason: Reason) : Opened
     }
 
-    /** movedAck: the first 8 bytes of SHA-256(E) (B4.4). */
+    /** MovedAck: the first 8 bytes of SHA-256(E). */
     fun ack(ephemeralPub: ByteArray): ByteArray = Hashing.sha256(ephemeralPub).copyOf(8)
 
-    /** The move code over E and every list (B4.3), 16 characters. */
+    /** The move code over E and every list, 16 characters. */
     fun code(ephemeralPub: ByteArray, entries: List<Entry>): String =
         Derive.moveCode(ephemeralPub, entries.map { MoveList(it.listId16, Schnorr.publicKey(it.member)) })
 
@@ -86,8 +90,15 @@ object Move {
             eventOf(k, ephemeralPub, relays, part, i + 1, groups.size, createdAt, random)
         }
         val sizes = events.map { Nostr.toJson(it).toByteArray(UTF_8).size }
-        return Made(events, code(ephemeralPub, entries), sizes)
+        return Made(events, code(ephemeralPub, entries), sizes, groups.map { it.first.secret.bytes() })
     }
+
+    /** The empty event that replaces a move event: same author, kind and d tag, newer created_at, no content. */
+    fun emptied(signer: ByteArray, ephemeralPub: ByteArray, createdAt: Long, random: SecureRandom): NostrEvent =
+        Nostr.sign(
+            SecretKey.fromBytes(signer) ?: throw IllegalArgumentException("signer"),
+            createdAt, GROCERY_KIND, listOf(listOf("d", Derive.dMove(ephemeralPub))), "", random,
+        )
 
     private fun eventOf(
         s: KeyPair,
@@ -121,28 +132,56 @@ object Move {
 
     private fun b64(bytes: ByteArray): String = Base64Text.encodeUrl(bytes)
 
-    // A stranger who saw the new phone's QR code can post a part that does not fit: the move is refused, a new QR code solves it.
-    /** The new phone's side: every check of B4.3 that needs no relay. The caller checks non-creator lists against the roster. */
+    /** One event read with the new phone's secret: its part number and the JSON of the part. */
+    private class Read(val event: NostrEvent, val part: JSONObject?, val reason: Reason?)
+
+    /**
+     * The new phone's side: every check that needs no relay. Each event is read on its own; an event of one part
+     * That matches the code counts alone, so a forged event is skipped. Only when no one-part event matches,
+     * the events of several parts are checked together: all of them, as one move. The caller checks non-creator lists
+     * against the roster.
+     */
     fun open(events: List<NostrEvent>, ephemeral: SecretKey, ephemeralPub: ByteArray, typedCode: String): Opened {
         if (events.isEmpty()) return Opened.Ignored(Reason.Malformed)
         val tag = Derive.dMove(ephemeralPub)
-        for (e in events) {
-            if (!Nostr.verify(e)) return Opened.Ignored(Reason.BadSignature)
-            if (e.kind != GROCERY_KIND) return Opened.Ignored(Reason.WrongKind)
-            val d = e.tags.filter { it.firstOrNull() == "d" }
-            if (d.size != 1 || d[0].size != 2 || d[0][1] != tag) return Opened.Ignored(Reason.WrongD)
+        val reads = events.map { readEvent(it, ephemeral, tag) }
+        val good = reads.filter { it.reason == null }
+        if (good.isEmpty()) return Opened.Ignored(reads.first().reason ?: Reason.Malformed)
+        var last: Opened = Opened.Ignored(Reason.CodeMismatch)
+        for (r in good.filter { Wire.number(it.part!!, "parts") == 1L }) {
+            val o = assemble(listOf(r), ephemeralPub, typedCode)
+            if (o is Opened.Ok) return o
+            last = o
         }
+        val several = good.filter { Wire.number(it.part!!, "parts")!! > 1L }
+        if (several.isNotEmpty()) {
+            val o = assemble(several, ephemeralPub, typedCode)
+            if (o is Opened.Ok) return o
+            last = o
+        }
+        return last
+    }
+
+    private fun readEvent(e: NostrEvent, ephemeral: SecretKey, tag: String): Read {
+        if (e.content.isEmpty()) return Read(e, null, Reason.Cancelled)
+        if (!Nostr.verify(e)) return Read(e, null, Reason.BadSignature)
+        if (e.kind != GROCERY_KIND) return Read(e, null, Reason.WrongKind)
+        val d = e.tags.filter { it.firstOrNull() == "d" }
+        if (d.size != 1 || d[0].size != 2 || d[0][1] != tag) return Read(e, null, Reason.WrongD)
+        val authorKey = Hex.decode(e.pubkey) ?: return Read(e, null, Reason.Malformed)
+        val conv = Nip44.conversationKey(ephemeral, authorKey) ?: return Read(e, null, Reason.Undecryptable)
+        val plain = Nip44.decrypt(e.content, conv) ?: return Read(e, null, Reason.Undecryptable)
+        val o = Wire.parse(String(plain, UTF_8), setOf("purpose", "part", "parts", "relays", "lists")) ?: return Read(e, null, Reason.Malformed)
+        if (o.opt("purpose") != "move") return Read(e, null, Reason.Malformed)
+        if (Wire.number(o, "parts") == null || Wire.number(o, "part") == null) return Read(e, null, Reason.Malformed)
+        return Read(e, o, null)
+    }
+
+    /** The checks across the parts of one move: [reads] are the events of one move, each with its part. */
+    private fun assemble(reads: List<Read>, ephemeralPub: ByteArray, typedCode: String): Opened {
+        val events = reads.map { it.event }
+        val parts = reads.map { it.part!! }
         if (events.map { it.pubkey }.toSet().size != events.size) return Opened.Ignored(Reason.RepeatedAuthor)
-        val parts = ArrayList<JSONObject>()
-        for (e in events) {
-            val authorKey = Hex.decode(e.pubkey) ?: return Opened.Ignored(Reason.Malformed)
-            val conv = Nip44.conversationKey(ephemeral, authorKey) ?: return Opened.Ignored(Reason.Undecryptable)
-            val plain = Nip44.decrypt(e.content, conv) ?: return Opened.Ignored(Reason.Undecryptable)
-            val o = Wire.parse(String(plain, UTF_8), setOf("purpose", "part", "parts", "relays", "lists"))
-                ?: return Opened.Ignored(Reason.Malformed)
-            if (o.opt("purpose") != "move") return Opened.Ignored(Reason.Malformed)
-            parts.add(o)
-        }
         // Long, not Int: toInt() would read 4294967297 as 1
         val count = Wire.number(parts[0], "parts") ?: return Opened.Ignored(Reason.Malformed)
         if (count != events.size.toLong() || parts.any { Wire.number(it, "parts") != count }) return Opened.Ignored(Reason.PartsMismatch)

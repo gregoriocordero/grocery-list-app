@@ -1,0 +1,12 @@
+Lista della spesa tiene le tue liste sul telefono. Nessun account, nessuna pubblicità, nessuna analisi.
+
+• Liste con categorie ed elementi, un modello di dodici categorie, il filtro Da comprare, quantità e unità.
+• Inventario: conta quello che hai in casa. Si può disattivare.
+• Condividi una lista con un massimo di 8 membri. Invita con un link o un codice QR; un membro approva ogni nuova persona con il codice che quella persona gli dà.
+• Passa le liste condivise a un nuovo telefono.
+• Esporta, importa, salva e ripristina i backup.
+• Un tour in ogni pagina. Italiano e inglese.
+
+Come funziona la condivisione: le modifiche vengono cifrate sul telefono e passano da relay gratuiti gestiti da sconosciuti. Non c'è un server dello sviluppatore. I relay non possono leggere le tue liste, ma vedono il tuo indirizzo internet, quando sincronizzi, la dimensione della lista e il numero dei membri. I dati possono restare sui relay anche dopo che hai eliminato una lista. Puoi scegliere i relay nelle Impostazioni.
+
+Internet serve per i relay e per controllare gli aggiornamenti su GitHub. La fotocamera serve solo a leggere i codici QR. I file esportati e i backup non sono cifrati.

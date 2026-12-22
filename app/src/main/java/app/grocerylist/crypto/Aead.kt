@@ -10,7 +10,7 @@ object Aead {
     private const val IV_BYTES = 12
     private const val TAG_BYTES = 16
 
-    /** B1a: listId16 || epoch (8 bytes, big-endian) || purpose (ASCII). */
+    /** ListId16 || epoch (8 bytes, big-endian) || purpose (ASCII). */
     fun aad(listId16: ByteArray, epoch: Long, purpose: String): ByteArray =
         listId16 + Derive.epochBytes(epoch) + purpose.toByteArray(Charsets.US_ASCII)
 

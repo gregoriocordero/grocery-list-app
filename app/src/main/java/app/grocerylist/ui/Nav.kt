@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import android.widget.Toast
 import app.grocerylist.R
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.LifecycleStartEffect
 import app.grocerylist.GroceryApp
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,10 +29,10 @@ import androidx.compose.ui.Modifier
 import app.grocerylist.data.Lists
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.data.exportBackup
+import app.grocerylist.ui.JoinRuns
 
 /**
- * Every page of the app. Entries for later phases exist here, with no file and no button yet:
- * Import (phase 5), Share, Join, MoveOld, MoveNew (phase 7).
+ * Every page of the app.
  */
 sealed interface Page {
     data object Lists : Page
@@ -44,7 +46,8 @@ sealed interface Page {
     data class Inventory(val listId: String) : Page
     data object Import : Page
     data class Share(val listId: String) : Page
-    data object Join : Page
+    /** [listId] null: an invitation to be read from [JoinRuns]; set: the waiting card of that list. */
+    data class Join(val listId: String?) : Page
     data object MoveOld : Page
     data object MoveNew : Page
 }
@@ -60,7 +63,7 @@ private fun Page.encode(): String = when (this) {
     is Page.Inventory -> "inventory/$listId"
     Page.Import -> "import"
     is Page.Share -> "share/$listId"
-    Page.Join -> "join"
+    is Page.Join -> "join/${listId ?: "-"}"
     Page.MoveOld -> "move-old"
     Page.MoveNew -> "move-new"
 }
@@ -76,7 +79,7 @@ private fun decode(text: String): Page {
         "inventory" -> Page.Inventory(p[1])
         "import" -> Page.Import
         "share" -> Page.Share(p[1])
-        "join" -> Page.Join
+        "join" -> Page.Join(p.getOrNull(1)?.takeIf { it != "-" })
         "move-old" -> Page.MoveOld
         "move-new" -> Page.MoveNew
         else -> Page.Lists
@@ -124,11 +127,15 @@ fun rememberNavigator(): Navigator {
  * page is open and dropped when it leaves the stack. The system back gesture goes to [Navigator.back].
  */
 @Composable
-fun AppNav(lists: Lists, settings: PhoneSettings) {
+fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTools, shares: ShareTools? = null) {
     val nav = rememberNavigator()
     val holder = rememberSaveableStateHolder()
     val backupScope = rememberCoroutineScope()
     val backupContext = LocalContext.current
+    // One backup for the Settings button and the Move page: every list on this phone.
+    val backup: () -> Unit = {
+        backupScope.launch { if (!exportBackup(backupContext, lists, settings)) Toast.makeText(backupContext, R.string.export_failed, Toast.LENGTH_LONG).show() }
+    }
     val back: () -> Unit = { nav.back()?.let { holder.removeState(it.key) } }
     BackHandler(enabled = nav.canGoBack, onBack = back)
     val open: (Page) -> Unit = { nav.open(it) }
@@ -137,6 +144,14 @@ fun AppNav(lists: Lists, settings: PhoneSettings) {
     val showTour: () -> Unit = {
         while (nav.canGoBack) back()
         tourOnLists = true
+    }
+    // A link from outside opens the Join page; a page already open takes it itself (JoinPage counts the arrivals).
+    val arrived by joins.arrivalPending.collectAsState()
+    LaunchedEffect(arrived) {
+        if (arrived) {
+            if (nav.current !is Page.Join) open(Page.Join(null))
+            joins.arrivalShown()
+        }
     }
     val updates = (backupContext.applicationContext as GroceryApp).updates
     LifecycleStartEffect(Unit) {
@@ -148,21 +163,21 @@ fun AppNav(lists: Lists, settings: PhoneSettings) {
         val entry = nav.currentEntry
         holder.SaveableStateProvider(entry.key) {
             when (val page = entry.page) {
-                Page.Lists -> ListsPage(lists, settings, onNavigate = open, tourRequested = tourOnLists, onTourStarted = { tourOnLists = false })
-                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open)
+                Page.Lists -> ListsPage(lists, settings, onNavigate = open, tourRequested = tourOnLists, onTourStarted = { tourOnLists = false }, joins = joins, moveOpen = { moves.moveOpen() }, moveInOpen = { moves.moveInOpen() }, cleanupPending = { moves.cleanupPending() })
+                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open, shares = shares)
                 is Page.ItemEditor -> ItemEditorPage(page.listId, page.itemId, lists, settings, onBack = back)
                 is Page.CategoryEditor -> CategoryEditorPage(page.listId, page.categoryId, lists, settings, onBack = back)
                 is Page.Inventory -> InventoryRoute(page.listId, lists, settings, inventoryOn = settings.inventoryOn, onBack = back, onNavigate = open)
                 Page.Template -> TemplatePage(settings, onBack = back, onNavigate = open)
                 Page.Settings -> SettingsPage(
-                    settings, onBack = back, onNavigate = open, onShowTour = showTour,
-                    onBackup = {
-                        backupScope.launch { if (!exportBackup(backupContext, lists, settings)) Toast.makeText(backupContext, R.string.export_failed, Toast.LENGTH_LONG).show() }
-                    },
+                    settings, lists, onBack = back, onNavigate = open, onShowTour = showTour,
+                    onBackup = backup,
                 )
                 Page.Import -> ImportPage(lists, settings, onBack = back)
-                // Later phases: no file yet, no button opens them.
-                else -> ListsPage(lists, settings, onNavigate = open)
+                is Page.Join -> JoinPage(page.listId, joins, onBack = back, onOpenList = { back(); open(Page.List(it)) })
+                Page.MoveOld -> MoveOutPage(lists, settings, moves, onBack = back, onBackup = backup)
+                Page.MoveNew -> MoveInPage(settings, moves, onBack = back)
+                is Page.Share -> if (shares != null) SharePage(page.listId, shares, onBack = back) else ListsPage(lists, settings, onNavigate = open)
             }
         }
     }

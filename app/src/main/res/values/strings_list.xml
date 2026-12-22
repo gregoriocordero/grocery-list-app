@@ -20,7 +20,6 @@
     <string name="list_delete_title">Delete %1$s?</string>
     <string name="list_delete_text">The list and its items are deleted from this phone.</string>
     <string name="list_delete_confirm">Delete</string>
-    <string name="list_delete_shared">This list is shared, so it cannot be deleted here.</string>
     <string name="list_done">Done</string>
     <string name="list_grip">Drag to move</string>
     <string name="list_move_up">Move up</string>
@@ -50,9 +49,10 @@
     <string name="tour_list_add_category_title">Add category</string>
     <string name="tour_list_add_category">Add a new category at the end of the list.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Reorder the categories and items, export the list, rename it or delete it.</string>
+    <string name="tour_list_menu">Reorder the categories and items, export the list, rename it or delete it. A new name reaches every member of a shared list.</string>
     <string name="tour_list_grip_title">Grip</string>
     <string name="tour_list_grip">Drag a grip to move a category or an item. TalkBack can also use Move up and Move down.</string>
     <string name="tour_list_done_title">Done</string>
     <string name="tour_list_done">Tap Done to leave reorder mode. The rows open their editors again.</string>
+    <string name="list_not_in_list">You are no longer in this list. Your changes stay on this phone. Ask a member to invite you again.</string>
 </resources>

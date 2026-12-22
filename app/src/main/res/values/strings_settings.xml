@@ -12,7 +12,7 @@
     <string name="settings_version">Version</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_privacy_head">Privacy</string>
-    <string name="settings_privacy">No account, no ads, no analytics and no crash reporter. The app has one permission, internet, used only to check for updates: when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, which sees your internet address and that the app is looking for a new version. Your lists stay on this phone. Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. Android\'s own backup and phone transfer skip the app\'s data.</string>
+    <string name="settings_privacy">No account, no ads, no analytics and no crash reporter. The app uses the internet to check for updates and to share lists. It checks for updates when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, which sees your internet address and that the app is looking for a new version. Your lists stay on this phone unless you share them. A shared list is sent encrypted through free relays run by strangers. A relay sees your internet address, when you sync, the size of the list, the number of members, and one random-looking name per member and list. Anyone who asks a relay for the stored messages can learn the same, except your internet address. They can also see when the creator last changed the list key, how often that happened, and about how many people are in the list. Someone who holds an invitation link can also read the names of people who ask to join with that link. Opening a valid invitation link already asks the relays named in it and the relays in your settings whether it is still valid, so they see your internet address then, before you ask to join. Apart from that, nobody outside the list can read the list name, the item names, the numbers or the member names. A relay can delete, hold back or refuse data, but it cannot change data without it being noticed. Relays copy from each other, and a request to delete cannot reach every copy, so encrypted data can stay on relays after you delete a list. The app syncs in the background only while a list is shared. Exported and backup files are not encrypted. They go where you send them, and anyone who has one can read your lists. Android\'s own backup and phone transfer skip the app\'s data.</string>
     <string name="tour_settings_help_title">Help</string>
     <string name="tour_settings_help">Tap this button at any time to see what this page does.</string>
     <string name="tour_settings_inventory_title">Inventory</string>
@@ -26,16 +26,15 @@
     <string name="tour_settings_licences_title">Licences</string>
     <string name="tour_settings_licences">Shows the licence of this app and of the libraries it uses, with their copyright lines.</string>
     <string name="tour_settings_privacy_title">Privacy</string>
-    <string name="tour_settings_privacy">Your lists stay on this phone. Only the files you export or back up leave it, and those files are not encrypted. The app uses the internet only to check for updates.</string>
+    <string name="tour_settings_privacy">Your lists stay on this phone unless you share them. This text says what the relays can see, including when the list key changed and about how many people are in a list. It also says what someone with an invitation link can read, when the app syncs in the background (only while a list is shared), and that exported and backup files are not encrypted. The app uses the internet only to check for updates and for shared lists.</string>
     <string name="licences_title">Open-source licences</string>
     <string name="licences_head_app">This app</string>
     <string name="licences_app">This app is licensed under the GNU General Public License, version 3 only (GPL-3.0-only). The full text is below.</string>
     <string name="licences_head_libraries">Libraries</string>
-    <string name="licences_libraries">Each library in this app, with its version, its licence and its copyright holder.</string>
+    <string name="licences_libraries">Each library in this app, with its version and its licence, and its copyright holder when its own files name one.</string>
     <string name="licences_head_apache">Apache License 2.0</string>
     <string name="licences_apache">Several libraries are licensed under the Apache License, version 2.0. Its full text is below.</string>
     <string name="licences_head_bouncy">Bouncy Castle licence</string>
     <string name="licences_bouncy">Bouncy Castle (bcprov) is licensed under the Bouncy Castle licence, shown below with its copyright line.</string>
-    <!-- Phase 7 adds: the relay list and its status (2.10), Move to a new phone and Receive my lists (2.11). -->
-    <!-- Libraries added by later phases (OkHttp 5.4.0, WorkManager 2.12.0, CameraX 1.7.0, ZXing core 3.5.4) go in assets/licences/libraries.txt. -->
+    <!-- Libraries (OkHttp 5.4.0, WorkManager 2.12.0, CameraX 1.7.0, ZXing core 3.5.4) go in assets/licences/libraries.txt. -->
 </resources>

@@ -19,7 +19,7 @@
     <string name="name_empty">Inserisci un nome.</string>
     <string name="name_too_long">Usa al massimo 100 caratteri.</string>
     <string name="welcome_title">Benvenuto</string>
-    <string name="welcome_text">Le tue liste restano su questo telefono. Tocca Mostra il tour per vedere a cosa serve ogni parte, oppure Inizia per cominciare.</string>
+    <string name="welcome_text">Una lista resta su questo telefono, a meno che tu non la condivida. Una lista condivisa viaggia cifrata attraverso relay gratuiti gestiti da sconosciuti. Tocca Mostra il tour per vedere a cosa serve ogni parte, oppure Inizia per cominciare.</string>
     <string name="lists_keys_damaged">Il file delle chiavi non si può leggere, quindi qui tutte le liste sono in sola lettura.</string>
     <string name="welcome_tour">Mostra il tour</string>
     <string name="welcome_start">Inizia</string>
@@ -31,4 +31,6 @@
     <string name="tour_lists_new">Dai un nome alla lista, poi scegli se partire dal modello o da una lista vuota.</string>
     <string name="tour_lists_settings_title">Impostazioni</string>
     <string name="tour_lists_settings">Le impostazioni contengono l\'interruttore dell\'inventario e il modello. Da qui puoi anche salvare un backup di tutte le liste e ripristinarne uno.</string>
+    <string name="lists_move_in_open">Un passaggio a questo telefono non è ancora finito. Continua da solo quando il telefono raggiunge i relay. Apri Impostazioni per vederlo.</string>
+    <string name="lists_not_in_list">Non fai più parte di questa lista</string>
 </resources>

@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // Plain literals: F-Droid reads them with a regular expression and never runs this file.
         // The code is major*10000 + minor*100 + patch. It must only grow, or Android refuses the update.
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 200
+        versionName = "0.2.0"
     }
 
     // This block is encrypted with a Google key, F-Droid's scanner reports it.
@@ -45,7 +45,7 @@ android {
 
     buildTypes {
         release {
-            // No R8 yet, as the spec says nothing about it.
+            // No R8 yet.
             isMinifyEnabled = false
             // Git state would make the APK differ between two builds of the same source.
             vcsInfo.include = false
@@ -87,6 +87,13 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.bouncycastle.bcprov)
     implementation(libs.okhttp)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    // Video is not used; camera-video needs guava, which is not in the offline cache and is not allowed here.
+    implementation(libs.androidx.camera.view) { exclude(group = "androidx.camera", module = "camera-video") }
+    implementation(libs.zxing.core)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
@@ -104,5 +111,6 @@ tasks.withType<Test>().configureEach {
     maxParallelForks = 3
     val serve = providers.gradleProperty("relay.serve").orElse("")
     systemProperty("relay.serve", serve.get())
+    systemProperty("relay.control", providers.gradleProperty("relay.control").orElse("").get())
     if (serve.get().isNotEmpty()) testLogging.showStandardStreams = true
 }

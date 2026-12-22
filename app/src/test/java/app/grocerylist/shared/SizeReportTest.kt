@@ -10,9 +10,9 @@ import java.util.zip.Deflater
 import java.util.zip.GZIPOutputStream
 
 /**
- * Regression for the B6 refusal point: the event of a worst and a realistic list at the table's
+ * Regression for the refusal at the size limit: the event of a worst and a realistic list at the table's
  * item counts must stay within 48,000 bytes. Invented data. Event = JSON template + base64(gzip(canonical)
- * + 28 bytes), the same arithmetic as the B6 table with its roster extras, list meta and 2000 marks.
+ * + 28 bytes), the same arithmetic as the size table with its roster extras, list meta and 2000 marks.
  */
 class SizeReportTest {
     private val words = listOf("Milk", "Bread", "Apple", "Rice", "Tuna", "Soap", "Tea", "Pear", "Oat", "Salt")

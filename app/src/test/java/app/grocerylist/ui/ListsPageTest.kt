@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.data.AppDatabase
-import app.grocerylist.data.CreateResult
 import app.grocerylist.data.ListStore
 import app.grocerylist.data.Lists
 import app.grocerylist.data.PhoneSettings
@@ -131,16 +130,16 @@ class ListsPageTest {
         seed("Weekend shop")
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 5").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 6").assertIsDisplayed()
         rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Step 2 of 5").assertIsDisplayed()
+        rule.onNodeWithText("Step 2 of 6").assertIsDisplayed()
     }
 
     @Test
     fun `the tour skips the list stop when there are no lists`() {
         showPage()
         rule.onNodeWithContentDescription("Show help").performClick()
-        rule.onNodeWithText("Step 1 of 4").assertIsDisplayed()
+        rule.onNodeWithText("Step 1 of 5").assertIsDisplayed()
     }
 
     @Test

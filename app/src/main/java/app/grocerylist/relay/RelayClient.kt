@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Largest event, in UTF-8 bytes of its JSON (the relay test's strfry limit). */
 const val MAX_EVENT_BYTES = 65_536
 
-/** Most connections for one list at a time (B1a). */
+/** Most connections for one list at a time. */
 const val MAX_CONNECTIONS = 12
 
 /** Time limit for one publish or one query of one relay, connecting included. */
@@ -235,6 +235,6 @@ class RelayClient(maxBytesPerConnection: Long = MAX_CONNECTION_BYTES) {
     }
 }
 
-/** Connections for a list, in B1a order: the list's relay set (alphabetical), then the phone's own relays; at most 12, no invalid host. */
+/** Connections for a list, in this order: the list's relay set (alphabetical), then the phone's own relays; at most 12, no invalid host. */
 fun connectionOrder(listSet: Collection<String>, ownRelays: List<String>): List<String> =
     (listSet.sorted() + ownRelays).mapNotNull { RelayAddress.url(it) }.distinct().take(MAX_CONNECTIONS)

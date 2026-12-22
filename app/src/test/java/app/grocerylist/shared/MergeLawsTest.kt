@@ -111,7 +111,7 @@ class MergeLawsTest {
         else (keys.shuffled(r).take(r.nextInt(4)) + (if (r.nextInt(4) == 0) listOf(hex(r)) else emptyList()))
             .associateWith { Tally(num(r), num(r)) }
 
-    /** The reviewer's generator: hostile, often refused, sometimes accepted. Equal stamps, marks on both sides, missing categories. */
+    /** Generator of hostile inputs: often refused, sometimes accepted. Equal stamps, marks on both sides, missing categories. */
     private fun hostileState(r: Random): ListState {
         val cats = catIds.shuffled(r).take(r.nextInt(5)).associateWith {
             CategoryRecord(field(r, names[r.nextInt(names.size)]), field(r, position(r)), field(r, r.nextBoolean()))

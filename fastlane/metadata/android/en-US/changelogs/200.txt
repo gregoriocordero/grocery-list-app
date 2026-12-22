@@ -1,0 +1,1 @@
+Share a list with up to 8 members, encrypted, through free relays. Invite with a link or a QR code and approve each person with their code. Move shared lists to a new phone. Choose your relays in Settings. New permission: camera, only for QR codes. Your data is kept.

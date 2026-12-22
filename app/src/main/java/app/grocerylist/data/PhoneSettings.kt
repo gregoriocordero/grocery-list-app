@@ -4,9 +4,15 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import app.grocerylist.R
+import app.grocerylist.messages.Limits
+import app.grocerylist.relay.DefaultRelays
+import app.grocerylist.relay.RelayAddress
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import java.util.Locale
 
 /** Settings of this phone only (never shared, never merged). The template is kept here, not in a list. */
 class PhoneSettings internal constructor(context: Context, private val prefs: SharedPreferences) {
@@ -15,7 +21,7 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
     private val app = context.applicationContext
 
     /**
-     * Inventory is on at first start (spec 4). The setter is for set-up and tests; pages call [setInventoryOn], which
+     * Inventory is on at first start. The setter is for set-up and tests; pages call [setInventoryOn], which
      * reports a write that failed.
      */
     var inventoryOn: Boolean
@@ -86,12 +92,52 @@ class PhoneSettings internal constructor(context: Context, private val prefs: Sh
         prefs.edit { remove(KEY_TEMPLATE) }
     }
 
+    /** Each change reads the list and writes it inside this lock, so two changes at once cannot lose one. */
+    private val relayLock = Mutex()
+
+    /** The phone's own relay hosts, in order: the saved list, or the defaults until the person changes it. */
+    fun relays(): List<String> {
+        val saved = prefs.getString(KEY_RELAYS, null) ?: return DefaultRelays.hosts()
+        val array = JSONArray(saved)
+        return List(array.length()) { array.getString(it) }
+    }
+
+    /** Adds a host (lower-cased), checked with the relay package's rule. Nothing changes unless the result is ADDED. SAVE_FAILED: the write failed, the old list stays. */
+    suspend fun addRelay(host: String): RelayChange = relayLock.withLock {
+        val h = host.lowercase(Locale.ROOT)
+        val current = relays()
+        when {
+            RelayAddress.url(h) == null -> RelayChange.NOT_A_RELAY
+            h in current -> RelayChange.ALREADY_THERE
+            current.size >= Limits.MAX_RELAYS -> RelayChange.FULL
+            else -> if (saveRelays(current + h)) RelayChange.ADDED else RelayChange.SAVE_FAILED
+        }
+    }
+
+    /** False when the write failed (a full disk): the old list stays. */
+    suspend fun removeRelay(host: String): Boolean = relayLock.withLock { saveRelays(relays() - host.lowercase(Locale.ROOT)) }
+
+    /** Reset: forgets the saved list, so the defaults come back. False when the write failed. */
+    suspend fun resetRelays(): Boolean = relayLock.withLock {
+        val old = prefs.getString(KEY_RELAYS, null)
+        write({ remove(KEY_RELAYS) }, { if (old == null) remove(KEY_RELAYS) else putString(KEY_RELAYS, old) })
+    }
+
+    private suspend fun saveRelays(hosts: List<String>): Boolean {
+        val old = prefs.getString(KEY_RELAYS, null)
+        return write({ putString(KEY_RELAYS, JSONArray(hosts).toString()) }, { if (old == null) remove(KEY_RELAYS) else putString(KEY_RELAYS, old) })
+    }
+
     fun defaultTemplate(): List<String> = app.resources.getStringArray(R.array.template_names).toList()
 
     private companion object {
         const val KEY_INVENTORY = "inventory_on"
         const val KEY_FIRST_START = "first_start_done"
         const val KEY_TEMPLATE = "template"
+        const val KEY_RELAYS = "relays"
         const val KEY_AUTO_UPDATE = "update_check"
     }
 }
+
+/** What [PhoneSettings.addRelay] did. Each value has its own text on the Settings page. */
+enum class RelayChange { ADDED, NOT_A_RELAY, ALREADY_THERE, FULL, SAVE_FAILED }

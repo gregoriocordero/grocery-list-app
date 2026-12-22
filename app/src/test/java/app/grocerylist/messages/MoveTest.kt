@@ -137,4 +137,30 @@ class MoveTest {
         assertTrue(Schnorr.publicKey(list[0].member).size == 32)
         assertTrue(c1 != Move.code(e.publicKey, listOf(list[0])))
     }
+
+    /** A stranger's list: its own creator, member key and key, so its code is not the real one. */
+    private fun forged(i: Int): List<Move.Entry> = listOf(
+        Move.Entry(
+            listId16 = Fixture.listId(Fixture.key(2000 + i), uniqueNonce(i)),
+            member = Fixture.key(6000 + i).secret,
+            key = ByteArray(32) { (it + 7 * i).toByte() },
+            epoch = 0,
+            creatorPub = Fixture.key(2000 + i).publicKey,
+            nonce16 = uniqueNonce(i),
+        ),
+    )
+
+    @Test
+    fun twoForgedOnePartEventsAndTheRealOneOpenInEveryOrder() {
+        val real = Move.make(e.publicKey, relays, entries(2), Fixture.NOW, Fixture.rnd(7))
+        val f1 = Move.make(e.publicKey, relays, forged(1), Fixture.NOW, Fixture.rnd(8))
+        val f2 = Move.make(e.publicKey, relays, forged(2), Fixture.NOW, Fixture.rnd(9))
+        assertEquals(1, real.events.size)
+        val all = listOf(real.events[0], f1.events[0], f2.events[0])
+        val orders = listOf(listOf(0, 1, 2), listOf(0, 2, 1), listOf(1, 0, 2), listOf(1, 2, 0), listOf(2, 0, 1), listOf(2, 1, 0))
+        for (order in orders) {
+            val opened = Move.open(order.map { all[it] }, e.secret, e.publicKey, real.code)
+            assertTrue("order $order: $opened", opened is Move.Opened.Ok)
+        }
+    }
 }

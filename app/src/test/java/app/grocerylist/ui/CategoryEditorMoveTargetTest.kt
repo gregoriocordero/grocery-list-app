@@ -23,7 +23,6 @@ import app.grocerylist.shared.Ids
 import app.grocerylist.shared.ListState
 import app.grocerylist.shared.addItem
 import app.grocerylist.shared.itemsOf
-import app.grocerylist.shared.visibleCategories
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -1,0 +1,167 @@
+#import "index.typ": *
+#set document(title: "Grocery List: app documentation", author: "Grocery List", date: none)
+#set page(paper: "a4", margin: 2cm, numbering: "1")
+#set text(size: 11pt, lang: "en")
+#set par(justify: true)
+#set heading(numbering: "1.")
+
+#align(center)[
+  #v(2cm)
+  #text(size: 24pt, weight: "bold")[Grocery List: app documentation]
+  #v(0.4cm)
+  #text(size: 12pt)[Version 0.2.0 for Android]
+  #v(1cm)
+]
+#outline(title: [Contents], depth: 2)
+#pagebreak()
+
+Every page and rule of the app. For steps, see the manual "How to use it". Button names are those of the English version.
+
+= Rules for every page
+#idx("Tour")
+
+The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app follows the phone's language (English or Italian) and light or dark theme. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
+
+= Lists
+#idx("Lists page")
+
+Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Settings*.
+
+Rules: list names have 1 to 100 characters. *New list* starts from the template (preselected) or empty. A list shows whether it is shared, read-only, or no longer yours; a request you sent shows *Waiting for approval* or *Invitation expired*.
+
+= List
+#idx("List")
+
+Parts: categories with their items, tick circle, buy number, *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Rename*, *Delete list*.
+
+Rules:
+- Ticking an item marks it bought. With inventory on it asks how many (starting at the buy number, or 1) and adds that to the stock. Unticking puts it back to buy and keeps the stock.
+- *Reorder* shows a grip on every category and item; TalkBack has *Move up*, *Move down*. Items change category in the item editor.
+- The sync icon is amber when fewer than 2 relays took the last upload. It opens the Share page.
+- *Rename* reaches every member. *Delete list* on a shared list deletes the list and its keys from this phone only; the creator is warned that nobody can remove people afterwards.
+- A list is read-only when you left it, while it is moving to a new phone, or when its keys are not on the phone or cannot be read.
+
+= Item editor and category editor
+#idx("Item")
+#idx("Category")
+
+Item: *Name* (1 to 100 characters), *Category*, *Unit* (optional, up to 20), *To buy*, *Buy number* (optional), *Stock* (inventory on; an empty field changes nothing), *Save*, *Delete*. Deleting removes the item for all members.
+
+Category: *Name*, *Save*, *Delete*. An empty category is only confirmed. Otherwise you choose *Move the items* (to another category) or *Delete the items too*. If another member adds an item to a deleted category, the category comes back with it.
+
+= Inventory
+#idx("Inventory")
+
+One list's items with their stock, unit, minus and plus, and *Back to the list*. Stock is a whole number; it is shown as 0 at lowest. Tapping the number types a correction. Items at 0 show *Out*. When minus reaches 0 the app asks *Put it back on the list?*. With *Inventory* off in Settings, the page and every way to it are hidden and the numbers are kept. The switch is per phone.
+
+= Template
+#idx("Template")
+
+Twelve categories at first start. *Add category*, tap to rename or delete, *Reorder*, *Reset to the 12 original names* (your own categories stay if you choose), *Export template*, *Import template*. Changes do not touch existing lists. The template is kept per phone.
+
+= Import
+#idx("Import")
+
+Shows the file name, list names and counts. *Create list*, or *Replace template* for a template file, or *Create all lists* for a backup, with *Also replace the template* off by default. *Cancel* changes nothing. An imported list is a new list on this phone, not shared.
+
+= Settings
+#idx("Settings")
+
+*Inventory*, *Template*, *Back up all lists*, *Restore backup*, *Move to a new phone*, *Receive my lists*, *Relays* and *Relays used by your shared lists*, *Show the tour*, the language note, the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+
+= Share
+#idx("Share")
+
+The first share asks for *Your name (optional)* and warns that if this phone is lost before a move, nobody can remove people. Then:
+- Invitation: *New invitation* (with *For one person only*), QR code, *Send link*, *List code*, expiry after 24 hours, *Close invitation* (creator only).
+- *Requests*: name of each person. *Code from the new person* with *Scan code* and *Paste*. *Approve* is enabled only when the code matches that request. *Hide* hides it on this phone. More than 10 requests for one invitation show a flooding notice. The page looks for requests when opened and every 30 seconds while an invitation is open; *Check for requests* looks at once.
+- *Members*: name, *Key code*, *Last heard* (amber after more than 3 days), *Added by*, creator mark, phones that have not switched to a new key, *Remove* (creator), *Leave this list* (others).
+- *Relays*: *Saved on N of M relays*, *Relays of this list* with the state of each and *Stop using on this phone*.
+
+= Join a list
+#idx("Join a list")
+
+Opened by *Join a list* or by an invitation link. Shows the list code and the expiry, never the list name. Without a valid link it offers *Invitation link* (paste) and *Scan QR code*. *Your name* (1 to 40 characters), *Request to join*. While waiting: the 16-character code, *Send my code*, *Show as QR*, *Check again*, *Cancel request*. The page checks every 10 seconds while open. End states: accepted, expired, cancelled on this phone, no longer valid, no relay reached.
+
+= Move to a new phone
+#idx("New phone")
+
+Old phone: lists that move and lists that stay, *Back up all lists*, *Scan the code on the new phone*, then the *Move code* as text and QR, *Check again*, *The new phone works: delete here*, *Cancel move* (with a warning; it first looks whether the new phone has finished). New phone: *Show my code*, then *Scan the code of the old phone* or type it, *Move the lists here*, *Stop receiving*. Only shared lists move, all in one go. The old phone stays locked until the new one confirms.
+
+= Scanner
+#idx("QR scanner")
+
+Full screen camera with a frame, *Cancel*, *Type or paste instead* (not on the old phone during a move). If the camera is refused, a text field takes its place. Codes are read on the phone.
+
+= Storage and files
+#idx("Storage")
+#idx("File format")
+
+- Lists: a Room (SQLite) database, version 1, in the app's private storage.
+- Member keys and list keys: one key file outside the database, written atomically. A list whose keys are missing is read-only; the app never makes new keys for it.
+- Phone settings (inventory, template, relays, update check): shared preferences.
+- Android backup and phone-to-phone transfer exclude all app data.
+
+Export, template and backup files are JSON in UTF-8, at most 10 MB, nesting at most 8. Header: `"format": "grocery-list"`, `"version": 1`, `"kind"`: `list`, `template` or `backup`. A list: `name`, `categories` (each `name`, `items`). An item: `name`, `unit` (text or null), `toBuy` (true or false), `buyNumber` (number or null), `stock` (number; can be below 0). A template file has `names`; a backup has `template` and `lists`. Missing or extra keys, a newer version or a number out of range refuse the whole file. The code is `app/src/main/java/app/grocerylist/data/ListFile.kt`.
+
+= Sharing design in short
+#idx("Encryption")
+#idx("Relays")
+
+Packages under `app/src/main/java/app/grocerylist/`: `crypto` (signatures, key exchange, encryption), `messages` (what goes to relays), `relay` (the connection), `shared` (the list state and merge), `sync` (rounds, sharing, joining, removal, moving).
+
+- Each member of each list has its own secp256k1 key (BIP-340 signatures). The list ID is derived from the creator's key, so the creator cannot be swapped.
+- Each list has a symmetric key. The state is compressed and encrypted with AES-256-GCM before upload. Removing a person makes a new key, wrapped with NIP-44 for each member who stays.
+- Relays are Nostr relays over `wss`; phones never talk to each other. Events have kind 33217.
+- An invitation link holds the list ID, a join secret, the expiry and two relay names. It holds no list key and no list name.
+- The 16-character code is a hash of the list ID and the new person's key, so a member approves the person who gave it.
+- Merging: each field takes the newest change (a counter, not the clock). Deletion beats editing. Stock counts add up. Two people who each add 2 get +4.
+- A round runs 5 seconds after an edit (at most one every 10 seconds per list), when the app comes to the front, on leaving it with unsent changes, and every 15 minutes while a list is shared. Android may delay background work, to once a day for an app not opened for days.
+
+= Limits
+#idx("Limits")
+
+#table(columns: (1fr, auto), stroke: 0.5pt + gray,
+  [Members of a list], [8],
+  [Relays of a list, and of a phone], [8 each],
+  [Invitation validity], [24 hours],
+  [Names of members], [1 to 40 characters],
+  [List, category and item names], [1 to 100 characters],
+  [Unit], [20 characters],
+  [List size: warning], [39,000 bytes (65 %)],
+  [List size: no new items or categories], [48,000 bytes (80 %)],
+  [List size: relay limit], [60,000 bytes],
+  [Import file], [10 MB],
+)
+
+The size is that of one encrypted upload. Deleting items makes room. Each deleted item leaves a small mark, so a list with very many deletions should be exported, imported and shared again.
+
+= Known limits
+#idx("Known limits")
+
+- No notifications. With the app closed, changes can take hours.
+- How long relays keep data is not known. A change is safe once another member's phone has merged it. A change not yet uploaded is lost if the phone is wiped.
+- A relay can delete, hold back or refuse data. The default relays may run the same software, so one fault could hit all.
+- When two phones change the same field, one change wins and nobody is told. There is no undo and no history.
+- Deleting an item drops changes that others made to it meanwhile.
+- Stock shows 0 at lowest. After two people use the last items at once, the true total can be lower than shown; a typed count after unseen purchases adds them on top.
+- Members trust each other. A member can rename or delete things, inflate their own counts or add junk. One who changes the app can block all later edits; the creator then starts a new list from an export.
+- An invitation for one person only can still let two people in if two members approve at the same moment.
+- A removed person can disturb the old copy of phones that have not switched to the new key.
+- A lost creator phone means nobody can remove people.
+- A copy of an old phone that still holds the keys can act as you. Wipe an old phone before you give it away.
+- *Cancel move* leaves a few seconds in which the new phone can still finish; the lists would then be live on two phones.
+- Two members with no relay in common receive nothing from each other; the app can only show that someone has been silent.
+
+= Privacy
+#idx("Privacy")
+
+No account, ads, analytics or crash reporter, and no developer server. Internet is used for the update check (GitHub) and for shared lists (relays). The camera only reads QR codes. WorkManager adds the permissions for network state, wake lock and start-up.
+
+A relay sees your internet address, when you sync, the size of the list, the number of members and one random-looking name per member and list. Anyone who asks a relay for the stored messages learns the same except the address, and also when the creator last changed the list key, how often, and about how many people are in the list. A holder of an invitation link can read the names of people who ask to join with it. Opening a valid link already contacts the relays named in it and those in your settings. Apart from that, nobody outside the list can read the list name, item names, numbers or member names. A request to delete cannot reach every copy, so encrypted data can stay on relays.
+
+The Join, Share and Move pages are kept out of screenshots and the recent-apps picture. Export and backup files are not encrypted.
+
+#pagebreak()
+#heading(numbering: none)[Index]
+#analytical-index()

@@ -53,7 +53,7 @@ class ReaderRobustnessTest {
     private fun rosterOf(rosterText: String): Bundle.RosterRead {
         val blob = Aead.seal(k1, Aead.aad(listId, 1, "roster"), rosterText.toByteArray(UTF_8), Fixture.rnd())
         val content = JSONObject().put("v", 1).put("epoch", 1).put("roster", Base64Text.encode(blob))
-            .put("wraps", JSONArray()).put("cancelled", JSONArray()).toString()
+            .put("wraps", JSONArray()).toString()
         val event = signed(alice, listOf(listOf("d", Derive.dBundle(listId))), content)
         return Bundle.rosterWithKey(event, Fixture.hex(alice), listId, 1, k1)
     }
@@ -90,7 +90,7 @@ class ReaderRobustnessTest {
 
     private fun bundleContent(): String = Bundle.make(alice, listId, 1, k1,
         listOf(Roster.Member(Fixture.hex(alice), "Ana", null), Roster.Member(Fixture.hex(bob), "Bob", Fixture.hex(alice))),
-        listOf(Fixture.inv(1)), Fixture.NOW, Fixture.rnd()).content
+        Fixture.NOW, Fixture.rnd()).content
 
     private fun rosterPlain(): String = JSONArray(listOf(
         JSONArray(listOf(Fixture.hex(alice), "Ana", JSONObject.NULL)),

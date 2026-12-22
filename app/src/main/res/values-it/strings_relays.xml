@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="relays_head">Relay</string>
+    <string name="relays_intro">Le liste condivise inviano le modifiche attraverso questi relay. Un relay è un server gratuito gestito da un altro soggetto.</string>
+    <string name="relays_status_none">Non ancora usato da una lista condivisa.</string>
+    <string name="relays_status_not_tried">Non ancora provato.</string>
+    <string name="relays_status_accepted">Ha accettato l\'ultimo invio.</string>
+    <string name="relays_status_duplicate">Aveva già l\'ultimo invio.</string>
+    <string name="relays_status_refused">Ha rifiutato l\'ultimo invio: %1$s</string>
+    <string name="relays_status_no_answer">Nessuna risposta all\'ultimo invio.</string>
+    <string name="relays_status_unreachable">Non raggiungibile.</string>
+    <string name="relays_status_dropped">La connessione si è interrotta durante l\'ultimo invio.</string>
+    <string name="relays_none_left">Non resta nessun relay. La condivisione non funziona su questo telefono finché non ne aggiungi uno o non ripristini i relay suggeriti.</string>
+    <string name="relays_remove">Rimuovi</string>
+    <string name="relays_remove_description">Rimuovi %1$s</string>
+    <string name="relays_remove_note">Rimuovere un relay cambia solo l\'elenco di questo telefono. Le liste condivise continuano a usarlo finché non smetti di usarlo nella loro pagina Condividi.</string>
+    <string name="relays_reset">Ripristina i suggeriti</string>
+    <string name="relays_add_label">Indirizzo del relay</string>
+    <string name="relays_add">Aggiungi relay</string>
+    <string name="relays_bad_address">Scrivi solo l\'indirizzo, per esempio relay.example.org. Niente https://, niente porta, niente percorso.</string>
+    <string name="relays_already">Questo relay è già nell\'elenco.</string>
+    <string name="relays_full">Il telefono usa già 8 relay. Rimuovine uno prima.</string>
+    <string name="relays_ask_title">Usarlo anche per le liste condivise?</string>
+    <string name="relays_ask_text">Ogni lista condivisa userà anche questo relay. Una lista che usa già 8 relay non può accoglierlo.</string>
+    <string name="relays_yes">Sì</string>
+    <string name="relays_no">No</string>
+    <string name="relays_added_all">Aggiunto alle tue liste condivise.</string>
+    <string name="relays_not_added_readonly">Non aggiunto a %1$s. Quella lista è di sola lettura su questo telefono.</string>
+    <string name="relays_shared_head">Relay usati dalle tue liste condivise</string>
+    <string name="relays_shared_none">Nessuna delle tue liste è condivisa.</string>
+    <string name="relays_shared_line">%1$s: %2$s</string>
+    <string name="tour_relays_title">Relay</string>
+    <string name="tour_relays">Elenca i relay che usa questo telefono, con il risultato dell\'ultimo invio e il suo errore, se c\'è. Rimuovi toglie un relay solo dall\'elenco di questo telefono.</string>
+    <string name="tour_relayadd_title">Aggiungi un relay</string>
+    <string name="tour_relayadd">Scrivi l\'indirizzo di un relay. Poi l\'app chiede se anche le tue liste condivise devono usarlo.</string>
+    <string name="tour_relayshared_title">Relay usati dalle tue liste condivise</string>
+    <string name="tour_relayshared">Ogni lista condivisa e i relay che usa. Le modifiche all\'elenco di questo telefono non cambiano questi.</string>
+</resources>

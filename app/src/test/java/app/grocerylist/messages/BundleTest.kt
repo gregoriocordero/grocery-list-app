@@ -1,10 +1,15 @@
 package app.grocerylist.messages
 
+import app.grocerylist.crypto.GROCERY_KIND
 import app.grocerylist.crypto.Hex
+import app.grocerylist.crypto.Nostr
 import app.grocerylist.shared.AddRecord
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -22,8 +27,8 @@ class BundleTest {
         Roster.Member(Fixture.hex(bob), "Bob", Fixture.hex(alice)),
     )
 
-    private fun bundle(createdAt: Long = Fixture.NOW, cancelled: List<String> = listOf(Fixture.inv(3)), m: List<Roster.Member> = members) =
-        Bundle.make(alice, listId, 1, k1, m, cancelled, createdAt, Fixture.rnd())
+    private fun bundle(createdAt: Long = Fixture.NOW, m: List<Roster.Member> = members) =
+        Bundle.make(alice, listId, 1, k1, m, createdAt, Fixture.rnd())
 
     @Test
     fun memberGetsKeyAndRoster() {
@@ -31,7 +36,6 @@ class BundleTest {
         assertEquals(1L, r.epoch)
         assertTrue(k1.contentEquals(r.key))
         assertEquals(members.map { it.key }.sorted(), r.roster.map { it.key })
-        assertEquals(listOf(Fixture.inv(3)), r.cancelled)
     }
 
     @Test
@@ -46,9 +50,9 @@ class BundleTest {
 
     @Test
     fun bundleFromAMemberIsNotFromTheCreator() {
-        val fake = Bundle.make(bob, listId, 1, k1, members + Roster.Member(Fixture.hex(bob), "Bob", null), emptyList(), Fixture.NOW, Fixture.rnd())
+        val fake = Bundle.make(bob, listId, 1, k1, members + Roster.Member(Fixture.hex(bob), "Bob", null), Fixture.NOW, Fixture.rnd())
         assertEquals(Bundle.Opened.Ignored(Bundle.Reason.NotFromCreator), Bundle.open(fake, Fixture.hex(alice), listId, 0, carol))
-        assertEquals(Bundle.Cancelled.Ignored(Bundle.Reason.NotFromCreator), Bundle.cancelledIds(fake, Fixture.hex(alice), listId))
+        assertNull(Bundle.epochOf(fake, Fixture.hex(alice), listId))
     }
 
     @Test
@@ -58,15 +62,23 @@ class BundleTest {
     }
 
     @Test
-    fun cancelledIdsReadWithoutAnyKey() {
-        val r = Bundle.cancelledIds(bundle(cancelled = listOf(Fixture.inv(4), Fixture.inv(2))), Fixture.hex(alice), listId)
-        assertEquals(Bundle.Cancelled.Ok(1, listOf(Fixture.inv(2), Fixture.inv(4))), r)
+    fun theEpochIsReadWithoutAnyKey() {
+        assertEquals(1L, Bundle.epochOf(bundle(), Fixture.hex(alice), listId))
+        assertNull(Bundle.epochOf(bundle(), Fixture.hex(bob), listId))
+    }
+
+    @Test
+    fun aBundleThatStillListsCancelledIdsIsMalformed() {
+        val e = bundle()
+        val body = JSONObject(e.content).put("cancelled", JSONArray())
+        val forged = Nostr.sign(alice.secret, e.createdAt, GROCERY_KIND, e.tags, body.toString(), Fixture.rnd())
+        assertEquals(Bundle.Opened.Ignored(Bundle.Reason.Malformed), Bundle.open(forged, Fixture.hex(alice), listId, 0, bob))
     }
 
     @Test
     fun retryWithTheSameKeyNeedsALaterCreatedAt() {
         val first = bundle(createdAt = Fixture.NOW)
-        val again = Bundle.make(alice, listId, 1, k1, members, listOf(Fixture.inv(3)), nextCreatedAt(Fixture.NOW, first.createdAt), Fixture.rnd())
+        val again = Bundle.make(alice, listId, 1, k1, members, nextCreatedAt(Fixture.NOW, first.createdAt), Fixture.rnd())
         assertTrue(again.createdAt > first.createdAt)
         assertEquals(first.tags, again.tags)
         assertEquals(101L, nextCreatedAt(100, 100))
@@ -83,10 +95,10 @@ class BundleTest {
         assertEquals(listOf(Fixture.hex(alice)), without.map { it.key })
         assertEquals(listOf(Fixture.hex(alice), Fixture.hex(dan)), kept.map { it.key })
         // the bundle for each case carries exactly those people
-        val b = Bundle.make(alice, listId, 1, k1, kept, emptyList(), Fixture.NOW, Fixture.rnd())
+        val b = Bundle.make(alice, listId, 1, k1, kept, Fixture.NOW, Fixture.rnd())
         val read = Bundle.open(b, Fixture.hex(alice), listId, 0, dan) as Bundle.Opened.Member
         assertEquals(kept.map { it.key }.sorted(), read.roster.map { it.key })
-        assertEquals(Bundle.Opened.NotInList, Bundle.open(Bundle.make(alice, listId, 1, k1, without, emptyList(), Fixture.NOW, Fixture.rnd()), Fixture.hex(alice), listId, 0, dan))
+        assertEquals(Bundle.Opened.NotInList, Bundle.open(Bundle.make(alice, listId, 1, k1, without, Fixture.NOW, Fixture.rnd()), Fixture.hex(alice), listId, 0, dan))
     }
 
     @Test

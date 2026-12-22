@@ -14,8 +14,9 @@ sealed interface Outcome {
  * COUNTER_LIMIT: the next counter would pass 2^53. RELAY_LIMIT: 8 relays. ITEM_GONE, CATEGORY_GONE: the target
  * was deleted or never known here (another phone may have deleted it while the page was open).
  * NUMBER_LIMIT: a result would hold a number above 2^53 (tally, count value, buy number).
+ * SIZE_LIMIT: a shared list at 80 % of the event limit takes no new item or category; Lists.edit decides it.
  */
-enum class Refusal { COUNTER_LIMIT, RELAY_LIMIT, ITEM_GONE, CATEGORY_GONE, NUMBER_LIMIT }
+enum class Refusal { COUNTER_LIMIT, RELAY_LIMIT, ITEM_GONE, CATEGORY_GONE, NUMBER_LIMIT, SIZE_LIMIT }
 
 data class Stock(val total: Long, val shown: Long)
 
@@ -213,7 +214,7 @@ fun addRelay(s: ListState, key: String, host: String): Outcome {
     return edit(s, key, if (full) Refusal.RELAY_LIMIT else null) { x, _ -> x.copy(relays = x.relays + host) }
 }
 
-/** A plain set union. Members are counted against the real roster when they are checked (Phase 2c). */
+/** A plain set union. Members are counted against the real roster when they are checked. */
 fun addAdd(s: ListState, key: String, add: AddRecord): Outcome {
     require(isHex(add.member, 64) && isHex(add.approver, 64) && isHex(add.signature, 128)) { "add record keys" }
     require(Ids.isId(add.invitation)) { "add record invitation" }

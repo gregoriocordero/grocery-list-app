@@ -2,7 +2,6 @@ package app.grocerylist.relay
 
 import app.grocerylist.crypto.GROCERY_KIND
 import app.grocerylist.crypto.Nostr
-import app.grocerylist.crypto.NostrEvent
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.toByteString
@@ -123,9 +122,8 @@ class RelayHardeningTest {
 
     @Test fun endlessSmallFramesAreBoundedByTheByteBudget() {
         relay.faults.flood = true
-        val (mb, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 10_000)) } }
+        val (_, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 10_000)) } }
         val sent = relay.faults.floodBytes.get()
-        println("REVIEW_FIX endlessSmallFrames: status=${r.status} floodBytes=$sent peakHeapGrowthMB=%.1f".format(mb))
         assertEquals(QueryStatus.LIMIT, r.status)
         // Not the heap (the collector decides that): the flood ends at the byte budget, so the relay could hand over
         // no more than the budget plus what the sockets hold on each side.
@@ -137,9 +135,7 @@ class RelayHardeningTest {
         // OkHttp refuses to queue more than 16 MB in one message, so 15 MB is the largest frame this relay can send
         val bytes = ByteArray(15 * 1024 * 1024) { 97 }
         relay.faults.bigBinary = bytes.toByteString()
-        val t0 = System.nanoTime()
         val (mb, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 20_000)) } }
-        println("REVIEW_FIX giantFrame15MB: status=${r.status} peakHeapGrowthMB=%.1f ms=${(System.nanoTime() - t0) / 1_000_000}".format(mb))
         assertEquals(QueryStatus.LIMIT, r.status)
         assertTrue("heap grew ${"%.1f".format(mb)} MB", mb < 96)
     }
@@ -148,8 +144,7 @@ class RelayHardeningTest {
         val bad = Fx.event(createdAt = now, kind = GROCERY_KIND, d = "list").copy(sig = "00".repeat(64))
         val frame = "[\"EVENT\",\"SUB\"," + Nostr.toJson(bad) + "]"
         relay.faults.extraFrames = { sub -> generateSequence(0) { it + 1 }.take(20_000).map { frame.replace("SUB", sub) } }
-        val (mb, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 20_000)) } }
-        println("REVIEW_FIX badSignatures20000: status=${r.status} events=${r.events.size} peakHeapGrowthMB=%.1f".format(mb))
+        val (_, r) = peakGrowthMb { run { client.query(relay.url, filter, QueryLimits(timeoutMs = 20_000)) } }
         assertEquals(QueryStatus.LIMIT, r.status)
         assertEquals(0, r.events.size)
     }

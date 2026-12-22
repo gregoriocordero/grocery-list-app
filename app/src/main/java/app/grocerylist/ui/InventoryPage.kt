@@ -76,7 +76,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The Inventory page (spec 2.3): the stock of one list. Every change runs in turn, so quick taps all count.
+ * The Inventory page: the stock of one list. Every change runs in turn, so quick taps all count.
  * Reached only with inventory on: [InventoryRoute] shows the List page otherwise.
  */
 @Composable
@@ -237,7 +237,7 @@ fun InventoryPage(listId: String, lists: Lists, onBack: () -> Unit) {
 }
 
 /**
- * Shows the Inventory page when [inventoryOn] is true, and the List page of the same list when it is false (spec 4).
+ * Shows the Inventory page when [inventoryOn] is true, and the List page of the same list when it is false.
  * The value is a parameter, so a change of the switch always recomposes this route.
  */
 @Composable
@@ -393,7 +393,7 @@ private fun StockDialog(name: String, initial: Long, onSave: (Long) -> Unit, onD
     )
 }
 
-/** The Inventory tour (spec 2.3). Stops for parts that are not on screen are skipped, such as Out or a unit. */
+/** The Inventory tour. Stops for parts that are not on screen are skipped, such as Out or a unit. */
 private val INVENTORY_TOUR = listOf(
     TourStop("help", R.string.tour_inventory_help_title, R.string.tour_inventory_help),
     TourStop("title", R.string.tour_inventory_title_title, R.string.tour_inventory_title),

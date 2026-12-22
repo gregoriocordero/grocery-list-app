@@ -11,8 +11,9 @@
     <string name="tour_back">Back</string>
     <string name="tour_next">Next</string>
     <string name="tour_done">Done</string>
-    <string name="refusal_counter">This list cannot take more changes. Start a new list from an export.</string>
+    <string name="refusal_counter">This list is blocked. The creator removes the member who caused it and starts a new list from an export.</string>
     <string name="refusal_number">This number is too large to save.</string>
+    <string name="refusal_size">This shared list is full. Nothing can be added to it for now. You can still change, tick, move and delete items. Deleting items makes room, and so does a new list made from an export.</string>
     <string name="refusal_item_gone">This item is no longer on this list.</string>
     <string name="refusal_category_gone">This category is no longer on this list.</string>
     <string name="refusal_relay_limit">This list already uses 8 relays.</string>

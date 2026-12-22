@@ -12,7 +12,7 @@ data class CategoryData(val name: String, val items: List<ItemData>)
 data class ListData(val name: String, val categories: List<CategoryData>)
 
 /**
- * The JSON file for one list, the template, or a backup of all lists (spec 5). Holds names, order, to-buy,
+ * The JSON file for one list, the template, or a backup of all lists. Holds names, order, to-buy,
  * buy numbers and stock only: no ids, keys, members, relays or invitations.
  *
  * The file can come from anybody, so reading is strict: any problem refuses the whole file and nothing is

@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The ways to the Inventory page exist only with inventory on (spec 4); with it off, the page shows the list. */
+/** The ways to the Inventory page exist only with inventory on; with it off, the page shows the list. */
 @RunWith(RobolectricTestRunner::class)
 class InventoryRouteTest {
     @get:Rule

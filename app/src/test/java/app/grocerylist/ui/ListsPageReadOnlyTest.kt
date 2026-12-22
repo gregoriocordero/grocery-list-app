@@ -17,7 +17,6 @@ import app.grocerylist.data.PhoneSettings
 import app.grocerylist.messages.KeyFile
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
