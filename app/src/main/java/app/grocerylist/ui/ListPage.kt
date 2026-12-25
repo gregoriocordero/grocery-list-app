@@ -53,10 +53,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
@@ -78,6 +80,7 @@ import app.grocerylist.shared.itemsOf
 import app.grocerylist.shared.moveCategory
 import app.grocerylist.shared.moveItem
 import app.grocerylist.shared.renameList
+import app.grocerylist.shared.stock
 import app.grocerylist.shared.tick
 import app.grocerylist.shared.untick
 import app.grocerylist.shared.visibleCategories
@@ -115,7 +118,9 @@ import kotlinx.coroutines.launch
 fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, shares: ShareTools? = null, itemId: String? = null) {
     val state by produceState<ListState?>(null, listId) { lists.store.observe(listId).collect { value = it } }
     val access by produceState<Access?>(null, state) { value = lists.access(listId) }
-    val s = state
+    // Null until the access level is known: it decides the rows around the list, and a row added after a scroll to the
+    // end covers that end.
+    val s = state.takeIf { access != null }
     // The sync state of a shared list: the icon opens the Share page.
     val local by lists.store.observeLocal(listId).collectAsState(initial = null)
     val sharedList = s != null && s.relays.isNotEmpty()
@@ -413,7 +418,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
 
                 val firstHeading = lines.firstOrNull { it is HeadingLine && it.name != null }?.key
                 val firstItem = lines.firstOrNull { it is ItemLine }?.key
-                val firstBuy = lines.firstOrNull { it is ItemLine && it.buy != null }?.key
+                val firstBuy = lines.firstOrNull { it is ItemLine && (inventoryOn || it.buy != null) }?.key
                 val firstGrip = lines.firstOrNull { it is ItemLine }?.key
                 LazyColumn(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding(), state = listState) {
                     items(lines, key = { it.key }) { line ->
@@ -435,6 +440,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                 tour = tour,
                                 isFirstItem = line.key == firstItem,
                                 isFirstBuy = line.key == firstBuy,
+                                inventoryOn = inventoryOn,
                                 isFirstGrip = line.key == firstGrip,
                                 reorderOn = reorderOn,
                                 reorder = reorder,
@@ -619,7 +625,7 @@ internal class HeadingLine(val categoryId: String, val name: String?) : ListLine
     override val key: String get() = "c:$categoryId"
 }
 
-internal class ItemLine(val id: String, val categoryId: String, val categoryName: String?, val name: String, val buy: Long?, val ticked: Boolean) : ListLine {
+internal class ItemLine(val id: String, val categoryId: String, val categoryName: String?, val name: String, val buy: Long?, val ticked: Boolean, val stock: Long) : ListLine {
     override val key: String get() = "i:$id"
 }
 
@@ -653,10 +659,24 @@ internal fun buildLines(s: ListState, toBuyOnly: Boolean, kept: Set<String>, pre
         lines += HeadingLine(g.categoryId, g.name)
         for (id in g.items) {
             val item = s.items.getValue(id)
-            lines += ItemLine(id, g.categoryId, g.name, item.name.value, item.buyQty.value, !item.toBuy.value)
+            lines += ItemLine(id, g.categoryId, g.name, item.name.value, item.buyQty.value, !item.toBuy.value, stock(s, id).shown)
         }
     }
     return lines
+}
+
+internal fun quantityText(buy: Long?, stock: Long): String = "${buy ?: "\u2013"}/$stock"
+
+/** At most 112 dp: "100/100" stays on one line at 320 dp and font scale 2 and the name keeps 80 dp; a longer quantity wraps after the slash (the drawn text has a zero-width space there), a number wider than the line wraps inside, and no digit is cut off. */
+@Composable
+internal fun QuantityLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.replace("/", "/\u200B"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = appColors().textSecondary,
+        textAlign = TextAlign.End,
+        modifier = Modifier.widthIn(max = 112.dp).then(modifier),
+    )
 }
 
 @Composable
@@ -708,6 +728,7 @@ private fun ItemRow(
     isFirstItem: Boolean,
     isFirstBuy: Boolean,
     isFirstGrip: Boolean,
+    inventoryOn: Boolean,
     reorderOn: Boolean,
     reorder: ReorderController,
     onTick: (Boolean) -> Unit,
@@ -754,13 +775,24 @@ private fun ItemRow(
                 color = if (line.ticked) t.textSecondary else t.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            line.buy?.let {
-                Text(
-                    stringResource(R.string.list_buy_number, it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = t.textSecondary,
-                    modifier = Modifier.padding(start = 8.dp).then(if (isFirstBuy) Modifier.tourStop(tour, "buy") else Modifier),
+            if (inventoryOn) {
+                val buy = line.buy
+                val spoken = if (buy == null) stringResource(R.string.list_quantity_spoken_none, line.stock)
+                else stringResource(R.string.list_quantity_spoken, buy, line.stock)
+                QuantityLabel(
+                    quantityText(buy, line.stock),
+                    Modifier.padding(start = 8.dp).clearAndSetSemantics { contentDescription = spoken }
+                        .then(if (isFirstBuy) Modifier.tourStop(tour, "quantity") else Modifier),
                 )
+            } else {
+                line.buy?.let {
+                    Text(
+                        stringResource(R.string.list_buy_number, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = t.textSecondary,
+                        modifier = Modifier.padding(start = 8.dp).then(if (isFirstBuy) Modifier.tourStop(tour, "buy") else Modifier),
+                    )
+                }
             }
             if (!reorderOn) {
                 Icon(ChevronRightIcon, contentDescription = null, tint = t.textSecondary, modifier = Modifier.padding(start = 4.dp).size(20.dp))
@@ -858,6 +890,7 @@ private val LIST_TOUR = listOf(
     TourStop("tick", R.string.tour_list_tick_title, R.string.tour_list_tick),
     TourStop("row", R.string.tour_list_row_title, R.string.tour_list_row),
     TourStop("buy", R.string.tour_list_buy_title, R.string.tour_list_buy),
+    TourStop("quantity", R.string.tour_list_quantity_title, R.string.tour_list_quantity),
     TourStop("inventory", R.string.tour_list_inventory_title, R.string.tour_list_inventory),
     TourStop("add_item", R.string.tour_list_add_item_title, R.string.tour_list_add_item),
     TourStop("add_category", R.string.tour_list_add_category_title, R.string.tour_list_add_category),

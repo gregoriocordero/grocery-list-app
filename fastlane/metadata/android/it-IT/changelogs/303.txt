@@ -1,0 +1,1 @@
+Con l'inventario attivo, ogni riga della Lista mostra il numero da comprare e la scorta, come 3/1: 3 da comprare, 1 in scorta. Senza numero da comprare, un trattino: –/1. Le Impostazioni mostrano un testo breve sulla privacy; il testo completo è a un tocco. Corretto: dopo Aggiungi categoria, la nuova categoria poteva restare nascosta sotto i pulsanti. I tuoi dati restano.

@@ -94,7 +94,7 @@ class LanguageTest {
         assertEquals(app.resources.getStringArray(R.array.template_names).toList(), PhoneSettings(app).defaultTemplate())
         assertTrue(PhoneSettings(app).defaultTemplate().any { "FRUTTA" in it })
         assertEquals("it", app.resources.configuration.locales[0].language)
-        assertTrue(whatsNew().startsWith("Corretto:"))
+        assertTrue(whatsNew().startsWith("Con l'inventario"))
         choose(Choice.PHONE)
         assertEquals("Settings", app.getString(R.string.lists_settings))
     }

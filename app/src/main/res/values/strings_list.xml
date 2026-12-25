@@ -9,6 +9,8 @@
     <string name="list_add_item_first">Add a category first.</string>
     <string name="list_other_items">Other items</string>
     <string name="list_buy_number">Buy %1$d</string>
+    <string name="list_quantity_spoken">%1$d to buy, %2$d in stock</string>
+    <string name="list_quantity_spoken_none">No buy number, %1$d in stock</string>
     <string name="list_tick_label">Bought: %1$s</string>
     <string name="list_add_item">Add item</string>
     <string name="list_add_category">Add category</string>
@@ -44,6 +46,8 @@
     <string name="tour_list_row">Tap an item to change its name, category, unit or buy number.</string>
     <string name="tour_list_buy_title">Buy number</string>
     <string name="tour_list_buy">The number after an item is how many to buy.</string>
+    <string name="tour_list_quantity_title">Buy and stock</string>
+    <string name="tour_list_quantity">The first number is how many to buy, the second how many you have in stock. A dash means no buy number is set.</string>
     <string name="tour_list_add_item_title">Add item</string>
     <string name="tour_list_add_item">Add an item to a category. Add a category first if the list has none.</string>
     <string name="tour_list_add_category_title">Add category</string>

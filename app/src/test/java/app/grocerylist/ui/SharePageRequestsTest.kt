@@ -52,6 +52,8 @@ class SharePageRequestsTest {
         rule.setContent { AppTheme { SharePage(listId, tools, onBack = {}) } }
         rule.waitForIdle()
         rule.awaitShareLoaded(rule.activity.getString(R.string.share_loading))
+        // The QR code comes from its own read and stands above the requests: arriving late, it pushes a button away before the tap.
+        rule.awaitNode(hasContentDescription(s(R.string.share_qr_description)))
         // The page's own first read of the requests must finish before a test puts its requests in: a read that ends later replaces them.
         rule.awaitRequestsRead(tools, listId)
     }

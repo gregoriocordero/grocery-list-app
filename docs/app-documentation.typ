@@ -9,7 +9,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: app documentation]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.1 for Android]
+  #text(size: 12pt)[Version 0.3.3 for Android]
   #v(1cm)
 ]
 #outline(title: [Contents], depth: 2)
@@ -32,10 +32,11 @@ Rules: list names have 1 to 100 characters. *New list* starts from the template 
 = List
 #idx("List")
 
-Parts: categories with their items, tick circle, buy number, *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Copy list*, *Rename*, *Delete list*, and *Search* at the end of the filter row.
+Parts: categories with their items, tick circle, buy number and stock (with *Inventory* on), *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Copy list*, *Rename*, *Delete list*, and *Search* at the end of the filter row.
 
 Rules:
 - Ticking an item marks it bought. With inventory on it asks how many (starting at the buy number, or 1) and adds that to the stock. Unticking puts it back to buy and keeps the stock.
+- With *Inventory* on, each row shows the buy number and the stock as *3/1* (3 to buy, 1 in stock). Without a buy number it shows *–/1*. The screen reader says both numbers in words; the unit is not shown. With *Inventory* off, a row shows *Buy 3* when it has a buy number, and nothing otherwise.
 - *Reorder* shows a grip on every category and item; TalkBack has *Move up*, *Move down*. Items change category in the item editor.
 - The sync icon is amber when fewer than 2 relays took the last upload. It opens the Share page.
 - *Rename* reaches every member. *Delete list* on a shared list deletes the list and its keys from this phone only; the creator is warned that nobody can remove people afterwards.
@@ -74,7 +75,7 @@ Shows the file name, list names and counts. *Create list*, or *Replace template*
 = Settings
 #idx("Settings")
 
-Three groups and *About*. *Lists*: *Inventory*, *Template*, *Back up all lists*, *Automatic backup*, *Restore backup*, *Relays* and *Relays used by your shared lists*, *Move to a new phone*, *Receive my lists*. *App*: *Button vibration* (on by default; the drag grip always vibrates), *Language* (*Phone language*, *English*, *Italiano*). *Help*: *Show the tour*, *User manual* (in the app's language), *App documentation*; the last two open the PDF of the installed version in the browser. *About*: the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*.
+Three groups and *About*. *Lists*: *Inventory*, *Template*, *Back up all lists*, *Automatic backup*, *Restore backup*, *Relays* and *Relays used by your shared lists*, *Move to a new phone*, *Receive my lists*. *App*: *Button vibration* (on by default; the drag grip always vibrates), *Language* (*Phone language*, *English*, *Italiano*). *Help*: *Show the tour*, *User manual* (in the app's language), *App documentation*; the last two open the PDF of the installed version in the browser. *About*: the version, *Check for updates*, *Check for updates automatically*, *Releases*, *Open-source licences*, *Privacy*: a short text and the row *Full privacy text*, which opens the full text on its own page.
 
 *Language*: the change shows at once. It covers the texts of the app, dates, the text shown after an update and the manual that *Settings* opens. Names of lists, categories and items stay as written, and a new list from the template takes the names as before. On Android 13 and later the choice is the app language of the phone's settings; on older versions the app keeps it. It is not in a backup file or a shared list.
 

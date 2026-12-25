@@ -98,9 +98,12 @@ class CategoryEditorPageTest {
         awaitReady()
     }
 
-    /** The page has read its list: its "Name" label is on screen. The read happens on a background thread. */
+    /**
+     * The page has read its list and what may be done with it: the Name field is on screen. Both reads happen on a
+     * background thread, and until the second one ends the page shows "Name" as a read-only row.
+     */
     private fun awaitReady() {
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 

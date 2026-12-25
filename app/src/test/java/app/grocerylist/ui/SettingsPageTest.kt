@@ -1,14 +1,18 @@
 package app.grocerylist.ui
 
 import android.content.Context
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.data.PhoneSettings
 import org.junit.After
@@ -99,6 +104,7 @@ class SettingsPageTest {
     fun `the privacy note states what a relay can see and when sync runs, without promising deletion`() {
         showPage()
         rule.onNodeWithText("Privacy").performScrollTo()
+        openPrivacyPage()
         rule.onNodeWithText(
             "No account, no ads, no analytics and no crash reporter. The app uses the internet to check for updates and to share lists. " +
                 "It checks for updates when you tap Check for updates, or once a day if you turn on the automatic check. The request goes to GitHub, " +
@@ -142,12 +148,105 @@ class SettingsPageTest {
     fun `the privacy note says what leaves the phone and what does not`() {
         showPage()
         rule.onNodeWithText("Privacy").performScrollTo()
+        openPrivacyPage()
         rule.onNodeWithText("to check for updates and to share lists", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(
             "Exported and backup files are not encrypted. They go where you send or save them, and anyone who has one can read your lists. " +
                 "Android's own backup and phone transfer skip the app's data.",
             substring = true,
         ).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the Settings page shows the short privacy text and a row to the full text, not the full text`() {
+        showPage()
+        rule.onNodeWithText(
+            "No account, ads or analytics. Lists stay on this phone unless you share, export or back them up. " +
+                "Shared lists go encrypted through relays, which see your internet address. Exports and backups are not encrypted.",
+        ).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Full privacy text").performScrollTo().assertIsDisplayed()
+        rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the row opens the full privacy text, and Back returns to Settings`() {
+        showPage()
+        rule.onNodeWithText("Full privacy text").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
+            rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { rule.onAllNodesWithText("Full privacy text").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Full privacy text").assertIsDisplayed()
+        rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the system back gesture closes the full privacy text and returns to Settings`() {
+        var owner: OnBackPressedDispatcherOwner? = null
+        rule.setContent {
+            owner = LocalOnBackPressedDispatcherOwner.current
+            AppTheme { SettingsPage(settings, emptyLists(context), onBack = {}, onNavigate = { opened = it }, onShowTour = {}) }
+        }
+        rule.onNodeWithText("Full privacy text").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
+            rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.runOnUiThread { owner!!.onBackPressedDispatcher.onBackPressed() }
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) { rule.onAllNodesWithText("Full privacy text").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the privacy page has its own tour of help and text`() {
+        showPage()
+        openPrivacyPage()
+        rule.onNodeWithContentDescription("Show help").performClick()
+        rule.onNodeWithText("Step 1 of 2").assertIsDisplayed()
+        rule.onNodeWithText("Tap this button at any time to see what this page does.").assertIsDisplayed()
+        rule.onNodeWithText("Next").performClick()
+        rule.onNodeWithText("Step 2 of 2").assertIsDisplayed()
+        rule.onNodeWithText("This text says what the relays can see", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Done").performClick()
+        rule.onAllNodesWithText("Step 2 of 2").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the privacy page stays open after the activity is recreated`() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent {
+            AppTheme { SettingsPage(settings, emptyLists(context), onBack = {}, onNavigate = {}, onShowTour = {}) }
+        }
+        rule.onNodeWithText("Full privacy text").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
+            rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        rule.onNodeWithText("Exported and backup files are not encrypted", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the short privacy text has no banned words and at most 215 characters in English and 265 in Italian`() {
+        val english: Context = ApplicationProvider.getApplicationContext()
+        val italian = english.createConfigurationContext(android.content.res.Configuration(english.resources.configuration).apply { setLocale(java.util.Locale.ITALIAN) })
+        for ((c, limit) in listOf(english to 215, italian to 265)) {
+            val text = c.getString(app.grocerylist.R.string.settings_privacy_short)
+            assertTrue("too long: ${text.length} characters", text.length <= limit)
+            assertTrue(!text.contains("peer-to-peer") && !text.contains("\u2014") && !text.contains("\u2013"))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w320dp-h640dp")
+    fun `at 320 dp and font scale 2 the full privacy row is at least 48 dp high and the full text scrolls`() {
+        showPage(fontScale = 2f)
+        rule.onNode(hasClickAction().and(hasText("Full privacy text"))).assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithText("Full privacy text").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
+            rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Exported and backup files are not encrypted", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -210,6 +309,38 @@ class SettingsPageTest {
         rule.onNodeWithText("Shows the licence of this app and of the libraries it uses, with their copyright lines.").assertIsDisplayed()
         rule.onNodeWithText("Done").performClick()
         rule.onAllNodesWithText("Step 2 of 2").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the Settings tour shows the short privacy text at the privacy stop`() {
+        showPage()
+        rule.onNodeWithContentDescription("Show help").performClick()
+        repeat(18) {
+            rule.onNodeWithText("Next").performClick()
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("Step 19 of 19").assertIsDisplayed()
+        rule.onNodeWithText("This is the short version. Tap Full privacy text to read what relays can see, what someone with an invitation link can read, and what is not encrypted.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `the short privacy tour text names the row label and has no banned words, in both languages`() {
+        val english: Context = ApplicationProvider.getApplicationContext()
+        val italian = english.createConfigurationContext(android.content.res.Configuration(english.resources.configuration).apply { setLocale(java.util.Locale.ITALIAN) })
+        for (c in listOf(english, italian)) {
+            val label = c.getString(app.grocerylist.R.string.settings_privacy_full)
+            val tour = c.getString(app.grocerylist.R.string.tour_settings_privacy_short)
+            assertTrue("label not in tour: $label", tour.contains(label))
+            assertTrue(!tour.contains("peer-to-peer") && !tour.contains("\u2014") && !tour.contains("\u2013"))
+        }
+    }
+
+    private fun openPrivacyPage() {
+        rule.onNodeWithText("Full privacy text").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = UI_WAIT_MS) {
+            rule.onAllNodes(hasText("Exported and backup files are not encrypted", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun openLicences() {

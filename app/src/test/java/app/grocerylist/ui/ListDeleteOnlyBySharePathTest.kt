@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import app.grocerylist.R
@@ -53,7 +54,8 @@ class ListDeleteOnlyBySharePathTest {
         val lists = Lists(p.store, p.keys)
         val tools = world.tools(p)
         rule.setContent { AppTheme { ListPage(id, lists, PhoneSettings(rule.activity), onBack = { backs++ }, onNavigate = {}, shares = tools) } }
-        rule.waitForIdle()
+        // The menu appears when the page has read the list's access on a background thread.
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithContentDescription(s(R.string.list_menu)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription(s(R.string.list_menu)).performClick()
         rule.onNode(hasText(s(R.string.list_delete))).performClick()
         rule.waitDb { rule.count(f(R.string.list_delete_title, "Weekend shop")) > 0 }
@@ -76,7 +78,8 @@ class ListDeleteOnlyBySharePathTest {
         val lists = Lists(p.store, p.keys)
         // No share tools on this page: the shared way is not there, so the page must not delete, loop or show a dead end.
         rule.setContent { AppTheme { ListPage(id, lists, PhoneSettings(rule.activity), onBack = { backs++ }, onNavigate = {}) } }
-        rule.waitForIdle()
+        // The menu appears when the page has read the list's access on a background thread.
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithContentDescription(s(R.string.list_menu)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription(s(R.string.list_menu)).performClick()
         rule.onNode(hasText(s(R.string.list_delete))).performClick()
         rule.waitDb { rule.count(f(R.string.list_delete_title, "Weekend shop")) > 0 }

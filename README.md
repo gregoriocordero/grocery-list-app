@@ -2,7 +2,7 @@
 
 Grocery List keeps your shopping lists on your phone, and you can share a list with other people. It has no account, no ads and no analytics.
 
-This is version 0.3.0. It is not in any app store; you install the APK from the Releases page (see Install).
+This is version 0.3.3. It is not in any app store; you install the APK from the Releases page (see Install).
 
 ## What it does
 
@@ -34,12 +34,12 @@ The data in the screenshots is made up.
 
 ## Install
 
-1. Download `grocery-list-0.3.0.apk` from the [Releases page](https://github.com/gregoriocordero/grocery-list-app/releases).
+1. Download `grocery-list-0.3.3.apk` from the [Releases page](https://github.com/gregoriocordero/grocery-list-app/releases).
 2. Open the file on your phone. The first time, Android asks you to allow installing from that app (your browser or file manager). Allow it, then install.
 
 To find updates, tap Check for updates in Settings, or turn on Check for updates automatically. Download opens your browser. Updates are installed the same way. They keep your lists.
 
-To check the APK, run `apksigner verify --print-certs grocery-list-0.3.0.apk` (from the Android SDK build-tools). The SHA-256 digest of the signing certificate must be `00:A6:DE:51:CA:B7:6C:4E:7A:79:31:2A:1F:57:D9:77:E4:D0:A0:CE:3F:71:2E:0A:B2:49:E4:C9:8C:D7:4B:21`. apksigner prints the digest without colons, in lower case; compare the two without them.
+To check the APK, run `apksigner verify --print-certs grocery-list-0.3.3.apk` (from the Android SDK build-tools). The SHA-256 digest of the signing certificate must be `00:A6:DE:51:CA:B7:6C:4E:7A:79:31:2A:1F:57:D9:77:E4:D0:A0:CE:3F:71:2E:0A:B2:49:E4:C9:8C:D7:4B:21`. apksigner prints the digest without colons, in lower case; compare the two without them.
 
 ## How sharing works
 

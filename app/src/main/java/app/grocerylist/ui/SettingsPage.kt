@@ -65,19 +65,23 @@ fun SettingsPage(
     var autoUpdate by rememberSaveable { mutableStateOf(settings.autoUpdateOn) }
     var haptics by rememberSaveable { mutableStateOf(settings.tapHapticsOn) }
     var licences by rememberSaveable { mutableStateOf(false) }
+    var privacyFull by rememberSaveable { mutableStateOf(false) }
     var backupAsking by rememberSaveable { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     val writes = rememberWrites()
     val pickRestore = rememberImportPicker { onNavigate(Page.Import) }
     val version = remember { versionName(context) }
-    // Kept here, not in the column, so the scroll position survives the licences page.
+    // Kept here, not in the column, so the scroll position survives the licences and privacy pages.
     val scroll = rememberScrollState()
     BackHandler(enabled = licences) { licences = false }
+    BackHandler(enabled = privacyFull) { privacyFull = false }
 
     Box(Modifier.fillMaxSize()) {
         if (licences) {
             // A full screen of its own: the Settings content is not composed, so TalkBack and taps cannot reach it.
             LicencesScreen(onClose = { licences = false })
+        } else if (privacyFull) {
+            PrivacyScreen(onClose = { privacyFull = false })
         } else {
             Column(Modifier.fillMaxSize()) {
                 TopBarBack(
@@ -212,10 +216,15 @@ fun SettingsPage(
                         )
                         SectionHeader(stringResource(R.string.settings_privacy_head))
                         Text(
-                            stringResource(R.string.settings_privacy),
+                            stringResource(R.string.settings_privacy_short),
                             style = MaterialTheme.typography.bodyMedium,
                             color = appColors().textSecondary,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp).tourStop(tour, "privacy"),
+                        )
+                        ListRow(
+                            label = stringResource(R.string.settings_privacy_full),
+                            chevron = true,
+                            onClick = { privacyFull = true },
                         )
                     }
                 }
@@ -279,6 +288,26 @@ private fun LicencesScreen(onClose: () -> Unit) {
     }
 }
 
+/** The full privacy text, on a page of its own so that the Settings page stays short. */
+@Composable
+private fun PrivacyScreen(onClose: () -> Unit) {
+    val tour = rememberTour()
+    Box(Modifier.fillMaxSize().background(appColors().background)) {
+        Column(Modifier.fillMaxSize()) {
+            TopBarBack(
+                title = stringResource(R.string.settings_privacy_head),
+                onBack = onClose,
+                trailing = { HelpButton(onClick = { tour.start() }, modifier = Modifier.tourStop(tour, "help")) },
+            )
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().tourStop(tour, "text")) {
+                BodyText(stringResource(R.string.settings_privacy))
+                Box(Modifier.size(24.dp))
+            }
+        }
+        TourOverlay(stops = PRIVACY_TOUR, tour = tour)
+    }
+}
+
 @Composable
 private fun BodyText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = appColors().textPrimary, modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
@@ -331,6 +360,11 @@ private val LICENCES_TOUR = listOf(
     TourStop("text", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
 )
 
+private val PRIVACY_TOUR = listOf(
+    TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
+    TourStop("text", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy),
+)
+
 /** The Settings tour. Every stop is a part of this page. */
 private val SETTINGS_TOUR = listOf(
     TourStop("help", R.string.tour_settings_help_title, R.string.tour_settings_help),
@@ -351,5 +385,5 @@ private val SETTINGS_TOUR = listOf(
     TourStop("documentation", R.string.tour_settings_documentation_title, R.string.tour_settings_documentation),
     TourStop("update", R.string.tour_settings_update_title, R.string.tour_settings_update),
     TourStop("licences", R.string.tour_settings_licences_title, R.string.tour_settings_licences),
-    TourStop("privacy", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy),
+    TourStop("privacy", R.string.tour_settings_privacy_title, R.string.tour_settings_privacy_short),
 )

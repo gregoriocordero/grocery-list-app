@@ -3,6 +3,8 @@ package app.grocerylist.ui
 import android.content.Context
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -79,5 +81,31 @@ class InventoryOffListTest {
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
         rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Buy 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `with inventory off the List page shows no stock`() {
+        rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasText("/", substring = true), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(hasContentDescription("in stock", substring = true), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `with inventory off the tour has the buy number stop and no quantity stop`() {
+        rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Add item").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Show help").performClick()
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Next").fetchSemanticsNodes().isNotEmpty() }
+        var steps = 0
+        while (rule.onAllNodesWithText("Buy number").fetchSemanticsNodes().isEmpty()) {
+            check(steps++ < 20) { "no buy number stop" }
+            rule.onNodeWithText("Next").performClick()
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("The number after an item is how many to buy.").assertIsDisplayed()
+        rule.onNodeWithText("Next").performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Buy and stock").assertCountEquals(0)
     }
 }

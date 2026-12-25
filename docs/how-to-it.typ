@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
   #v(0.4cm)
-  #text(size: 12pt)[Versione 0.3.1 per Android]
+  #text(size: 12pt)[Versione 0.3.3 per Android]
   #v(1cm)
 ]
 
@@ -61,6 +61,8 @@ Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocc
 
 *Risultato:* l'elemento esce dalla vista *Da comprare*.
 
+Con *Inventario* attivo nelle Impostazioni, ogni riga mostra due numeri, per esempio *3/1*: 3 da comprare, 1 in scorta. Senza numero da comprare la riga mostra un trattino: *–/1*. Con *Inventario* disattivato, una riga mostra *Compra 3* se ha un numero da comprare, altrimenti niente.
+
 = Le scorte
 #idx("Inventario")
 #see-also("Scorta", "Inventario")
@@ -71,6 +73,8 @@ Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocc
 + Tocca *Torna alla lista*.
 
 *Risultato:* un elemento senza scorta mostra *Esaurito* e resta nella pagina.
+
+Il secondo numero di una riga nella pagina Lista è questa scorta.
 
 #shot("inventory", [La pagina Inventario.])
 
@@ -217,7 +221,7 @@ Nella pagina Condividi, *Salvato su 1 relay su 4* in ambra significa che meno di
 == Cosa vede un relay
 #idx("Privacy")
 
-Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei membri. Vede il tuo indirizzo internet, quando sincronizzi, la dimensione della lista, il numero dei membri e un nome dall'aspetto casuale per ogni membro e lista. I dati possono restare sui relay anche dopo che hai eliminato una lista. Il testo completo è in *Impostazioni*, sotto *Privacy*.
+Non può leggere il nome della lista, gli elementi, i numeri né i nomi dei membri. Vede il tuo indirizzo internet, quando sincronizzi, la dimensione della lista, il numero dei membri e un nome dall'aspetto casuale per ogni membro e lista. I dati possono restare sui relay anche dopo che hai eliminato una lista. Impostazioni mostra una versione breve di questo testo. Tocca *Testo completo sulla privacy* sotto di essa per leggere tutto il testo.
 
 #shot("settings-privacy", [Il testo sulla privacy.])
 

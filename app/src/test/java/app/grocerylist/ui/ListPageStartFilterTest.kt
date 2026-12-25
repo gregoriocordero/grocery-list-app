@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -14,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.grocerylist.R
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -51,6 +53,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The filter a List page opens with: "All" for a list without items, so that its categories are seen; else "To buy". */
 @RunWith(RobolectricTestRunner::class)
@@ -58,6 +62,8 @@ class ListPageStartFilterTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private var file: ByteArray? = null
+    /** Runs before a read of the key file: a test holds the read of the access level with it. */
+    @Volatile private var onKeyRead: () -> Unit = {}
     private val now = 1_800_000_000L
     private lateinit var db: AppDatabase
     private lateinit var context: Context
@@ -78,7 +84,7 @@ class ListPageStartFilterTest {
         context = ApplicationProvider.getApplicationContext()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         store = ListStore(db)
-        keys = KeyFile(read = { file }, write = { file = it })
+        keys = KeyFile(read = { onKeyRead(); file }, write = { file = it })
         sync = Sync(store, keys, Silent, { now })
         lists = Lists(store, keys)
         settings = PhoneSettings(context)
@@ -178,6 +184,50 @@ class ListPageStartFilterTest {
         addCategory("Quux")
         assertFilter(R.string.list_filter_all)
         rule.onNodeWithText("Quux").assertIsDisplayed()
+    }
+
+    private fun typing() = rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * Runs [act] with the reads of the key file held where [holds] says so, as a sync writing that file holds them: the
+     * access level comes late. The page may show [row] before that or wait for it, so that wait has its own short limit.
+     */
+    private fun withLateAccess(row: String, holds: () -> Boolean = { true }, act: () -> Unit) {
+        val release = CountDownLatch(1)
+        onKeyRead = { if (holds()) release.await(UI_WAIT_MS, TimeUnit.MILLISECONDS) }
+        act()
+        runCatching { rule.waitUntil(5_000) { !typing() && shown(row) } }
+        release.countDown()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `the new category stays in view when the access level is read late`() {
+        val id = create((1..30).map { "Zone %02d".format(it) }, listOf("Milk"))
+        open()
+        // Only reads made after the new category is saved, so that the save itself goes through.
+        withLateAccess("Quux", holds = { db.listDao().categories(id).size > 30 }) {
+            rule.onNodeWithText(text(R.string.list_add_category)).performClick()
+            await(text(R.string.editor_field_name))
+            rule.onNode(hasSetTextAction()).performTextInput("Quux")
+            rule.onNodeWithText(text(R.string.save)).performClick()
+        }
+        rule.onNodeWithText("Quux").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an item opened from the search stays in view when the access level is read late`() {
+        create(listOf("Wibble"), (1..30).map { "Item %02d".format(it) })
+        settings.firstStartDone = true
+        val joins = newProcess()
+        rule.setContent { AppTheme { AppNav(lists, settings, joins, moves) } }
+        await("Zorblax")
+        rule.onNodeWithContentDescription(text(R.string.search_open)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("Item 30")
+        val result = rule.awaitNode(hasText("Item 30") and hasClickAction() and !hasSetTextAction())
+        withLateAccess("Item 30") { result.performClick() }
+        rule.onNodeWithText("Item 30").assertIsDisplayed()
     }
 
     @Test

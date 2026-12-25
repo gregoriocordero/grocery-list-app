@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: how to use it]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.1 for Android]
+  #text(size: 12pt)[Version 0.3.3 for Android]
   #v(1cm)
 ]
 
@@ -61,6 +61,8 @@ To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. 
 
 *Result:* the item leaves the *To buy* view.
 
+With *Inventory* on in Settings, each row shows two numbers, for example *3/1*: 3 to buy, 1 in stock. With no buy number, the row shows a dash: *–/1*. With *Inventory* off, a row shows *Buy 3* when it has a buy number, and nothing otherwise.
+
 = Stock
 #idx("Inventory")
 #see-also("Stock", "Inventory")
@@ -71,6 +73,8 @@ To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. 
 + Tap *Back to the list*.
 
 *Result:* an item with no stock shows *Out* and stays on the page.
+
+The second number in a row on the List page is this stock.
 
 #shot("inventory", [The Inventory page.])
 
@@ -218,7 +222,7 @@ On the Share page, *Saved on 1 of 4 relays* in amber means that fewer than 2 rel
 == What a relay sees
 #idx("Privacy")
 
-It cannot read the list name, the items, the numbers or the names of members. It does see your internet address, when you sync, the size of the list, the number of members and one random-looking name per member and list. Data can stay on relays after you delete a list. The full text is in *Settings*, under *Privacy*.
+It cannot read the list name, the items, the numbers or the names of members. It does see your internet address, when you sync, the size of the list, the number of members and one random-looking name per member and list. Data can stay on relays after you delete a list. Settings shows a short version of this text. Tap *Full privacy text* under it to read the whole text.
 
 #shot("settings-privacy", [The privacy text.])
 

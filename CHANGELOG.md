@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 (2026-12-25)
+
+- On the List page, with Inventory on, each row shows the buy number and the stock, like 3/1 (3 to buy, 1 in stock). Without a buy number: –/1.
+- Settings shows a short privacy text. Full privacy text opens the whole text on its own page.
+- Fixed: after Add category, the new category could stay hidden below the buttons.
+
 ## 0.3.2 (2026-12-22)
 
 - Fixed: the categories of a new list made from the template now show at once.

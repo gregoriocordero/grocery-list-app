@@ -9,6 +9,8 @@
     <string name="list_add_item_first">Aggiungi prima una categoria.</string>
     <string name="list_other_items">Altri elementi</string>
     <string name="list_buy_number">Compra %1$d</string>
+    <string name="list_quantity_spoken">%1$d da comprare, %2$d in scorta</string>
+    <string name="list_quantity_spoken_none">Nessun numero da comprare, %1$d in scorta</string>
     <string name="list_tick_label">Comprato: %1$s</string>
     <string name="list_add_item">Aggiungi elemento</string>
     <string name="list_add_category">Aggiungi categoria</string>
@@ -44,6 +46,8 @@
     <string name="tour_list_row">Tocca un elemento per cambiarne nome, categoria, unità o numero da comprare.</string>
     <string name="tour_list_buy_title">Numero da comprare</string>
     <string name="tour_list_buy">Il numero dopo un elemento indica quanti ne vanno comprati.</string>
+    <string name="tour_list_quantity_title">Da comprare e scorta</string>
+    <string name="tour_list_quantity">Il primo numero indica quanti ne vanno comprati, il secondo quanti ne hai in scorta. Un trattino vuol dire che non c\'è un numero da comprare.</string>
     <string name="tour_list_add_item_title">Aggiungi elemento</string>
     <string name="tour_list_add_item">Aggiungi un elemento a una categoria. Se la lista non ne ha, aggiungi prima una categoria.</string>
     <string name="tour_list_add_category_title">Aggiungi categoria</string>

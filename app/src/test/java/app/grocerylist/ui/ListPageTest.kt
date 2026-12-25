@@ -388,6 +388,7 @@ class ListPageTest {
         tester.setContent {
             AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) }
         }
+        awaitPage()
         rule.onNodeWithContentDescription("Menu").performClick()
         rule.onNodeWithText("Rename").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("Party")

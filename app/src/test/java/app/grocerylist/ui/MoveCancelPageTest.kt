@@ -316,6 +316,7 @@ class MoveCancelPageTest {
         rule.setContent { AppTheme { MoveInPage(settings, t, onBack = {}) } }
         assertShown(text(R.string.move_out_cleanup_notice))
         assertFalse(shown(text(R.string.move_out_giveup)))
+        assertShown(text(R.string.move_in_show))
         rule.onNodeWithText(text(R.string.move_in_show)).performClick()
         assertShown(text(R.string.move_in_cleanup))
         assertShown(text(R.string.move_out_giveup))
@@ -333,6 +334,7 @@ class MoveCancelPageTest {
         val t = tools(n)
         val show = androidx.compose.runtime.mutableStateOf(true)
         rule.setContent { AppTheme { if (show.value) MoveInPage(settings, t, onBack = {}) } }
+        assertShown(text(R.string.move_in_show))
         rule.onNodeWithText(text(R.string.move_in_show)).performClick()
         assertShown(text(R.string.move_in_stop))
         assertTrue(slot(n) is MoveSlot.Ephemeral)

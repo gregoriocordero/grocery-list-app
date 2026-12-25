@@ -2,9 +2,12 @@ package app.grocerylist.ui
 
 import app.grocerylist.shared.Field
 import app.grocerylist.shared.CategoryRecord
+import app.grocerylist.shared.CountRecord
 import app.grocerylist.shared.ItemRecord
 import app.grocerylist.shared.ListState
+import app.grocerylist.shared.Tally
 import app.grocerylist.shared.Stamp
+import app.grocerylist.shared.stock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -95,5 +98,26 @@ class ListLinesTest {
         assertEquals(3, placeIndex(all, shown, 2))
         assertEquals(0, placeIndex(all, shown, 0))
         assertEquals(3, placeIndex(all, emptyList(), 0))
+    }
+
+    @Test
+    fun `a line carries the shown stock from tallies and count, and never below 0`() {
+        val st = state()
+        val s = st.copy(items = st.items + mapOf(
+            "i1" to item("Milk", "c1", toBuy = true).copy(tallies = mapOf("k" to Tally(3, 1)), count = CountRecord(stamp, 5, emptyMap())),
+            "i2" to item("Bread", "c2", toBuy = false).copy(tallies = mapOf("k" to Tally(0, 4))),
+        ))
+        val lines = buildLines(s, toBuyOnly = false, kept = emptySet(), preview = null).filterIsInstance<ItemLine>()
+        assertEquals(7L, lines.single { it.id == "i1" }.stock)
+        assertEquals(0L, lines.single { it.id == "i2" }.stock)
+        assertEquals(stock(s, "i2").shown, lines.single { it.id == "i2" }.stock)
+    }
+
+    @Test
+    fun `the quantity text is the buy number over the stock, a dash when there is no buy number`() {
+        assertEquals("3/1", quantityText(3L, 1L))
+        assertEquals("\u2013/1", quantityText(null, 1L))
+        assertEquals("3/0", quantityText(3L, 0L))
+        assertEquals("\u2013/0", quantityText(null, 0L))
     }
 }
