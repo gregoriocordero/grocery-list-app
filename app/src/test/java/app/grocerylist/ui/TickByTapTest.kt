@@ -14,7 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -215,7 +215,7 @@ class TickByTapTest {
         val tap = circle().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.runOnUiThread { tap(); tap() }
         rule.waitDb { !toBuy() }
-        rule.waitForIdle()
+        rule.waitWrites()
         assertEquals(3L, stock())
     }
 

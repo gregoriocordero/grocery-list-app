@@ -1,0 +1,1 @@
+Corretto: nella pagina Liste, un elemento spuntato toccato nei risultati della ricerca non si vedeva se tutti gli elementi della sua lista erano spuntati. Ora si vede. I tuoi dati restano.

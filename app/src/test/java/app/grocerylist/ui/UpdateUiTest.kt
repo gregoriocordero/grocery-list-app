@@ -5,7 +5,7 @@ import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -91,7 +91,7 @@ class UpdateUiTest {
         show { Release("v9.0.0", "Invented notes", link) }
         tap("Check for updates")
         waitForText("Update available")
-        rule.onNodeWithText("Version 9.0.0 is available. You have 0.3.4.").assertIsDisplayed()
+        rule.onNodeWithText("Version 9.0.0 is available. You have 0.3.5.").assertIsDisplayed()
         rule.onNodeWithText("Your data stays on the phone. The update keeps it.").assertIsDisplayed()
         rule.onNodeWithText("Invented notes").assertIsDisplayed()
         rule.onNodeWithText("Download").performClick()

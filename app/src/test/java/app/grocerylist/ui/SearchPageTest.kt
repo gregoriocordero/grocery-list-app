@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -89,7 +89,10 @@ class SearchPageTest {
         await("Oat milk")
         rule.onNode(androidx.compose.ui.test.isToggleable()).assertIsOn().performClick()
         rule.waitDb { toBuy("Oat milk") }
-        rule.waitForIdle()
+        // The page reads the list again off the main thread.
+        rule.waitUntil(UI_WAIT_MS) {
+            rule.onAllNodes(androidx.compose.ui.test.isToggleable().and(androidx.compose.ui.test.isOff())).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNode(androidx.compose.ui.test.isToggleable()).assertIsOff()
     }
 

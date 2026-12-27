@@ -7,7 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -26,6 +26,7 @@ import app.grocerylist.messages.KeyFile
 import app.grocerylist.shared.Ids
 import app.grocerylist.shared.addItem
 import app.grocerylist.shared.itemsOf
+import app.grocerylist.shared.renameItem
 import app.grocerylist.shared.visibleCategories
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -98,6 +99,15 @@ class ReorderMovesTest {
     private fun rowWith(name: String) =
         rule.onNode(hasAnyDescendant(hasText(name)) and SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
 
+    /**
+     * The page draws these rows in this order, top to bottom. A TalkBack action works on the rows the page shows, and
+     * the page reads a saved move on a background thread, after the database has it.
+     */
+    private fun waitShown(vararg names: String) = rule.waitUntil(UI_WAIT_MS) {
+        val tops = names.map { rule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top }
+        tops == tops.sorted()
+    }
+
     private fun talkBack(name: String, label: String) {
         val action = rowWith(name).fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == label }
         rule.runOnIdle { action.action() }
@@ -128,20 +138,26 @@ class ReorderMovesTest {
         showList()
         talkBack("Milk", "Move down")
         rule.waitDb { itemOrder("Dairy") == listOf("Tea", "Milk", "Eggs") }
+        waitShown("Tea", "Milk", "Eggs")
         talkBack("Eggs", "Move up")
         rule.waitDb { itemOrder("Dairy") == listOf("Tea", "Eggs", "Milk") }
+        waitShown("Tea", "Eggs", "Milk")
         talkBack("Milk", "Move up")
         rule.waitDb { itemOrder("Dairy") == listOf("Tea", "Milk", "Eggs") }
     }
 
+    // A tall screen: all rows stay on screen, so the order that the page shows can be read after each move.
     @Test
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h700dp")
     fun `list page TalkBack moves a category down, up and to the top`() {
         seed(listOf("Dairy", "Bakery", "Drinks"), mapOf("Dairy" to listOf("Milk"), "Bakery" to listOf("Rye"), "Drinks" to listOf("Tea")))
         showList()
         talkBack("Dairy", "Move down")
         rule.waitDb { categoryOrder() == listOf("Bakery", "Dairy", "Drinks") }
+        waitShown("Bakery", "Dairy", "Drinks")
         talkBack("Drinks", "Move to top")
         rule.waitDb { categoryOrder() == listOf("Drinks", "Bakery", "Dairy") }
+        waitShown("Drinks", "Bakery", "Dairy")
         talkBack("Dairy", "Move up")
         rule.waitDb { categoryOrder() == listOf("Drinks", "Dairy", "Bakery") }
     }
@@ -230,9 +246,17 @@ class ReorderMovesTest {
         try { rule.waitDb { itemOrder("Dairy").indexOf(mover) < itemOrder("Dairy").indexOf(top) } } catch (e: AssertionError) {
             throw AssertionError("top=$top mover=$mover grips=$grips rows=${rows.take(6)} order=${itemOrder("Dairy").take(30)}")
         }
+        // Right after the drop the page may still show the old order: it reads the saved one on a background thread. A
+        // second change, to the old top row's name, shows when the page has read the database after the move.
+        val marker = "Marker"
+        runBlocking {
+            val id = lists.store.read(listId)!!.items.entries.first { it.value.name.value == top }.key
+            lists.edit(listId) { s, key -> renameItem(s, key, id, marker) }
+        }
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         val moverTop = rule.onNodeWithText(mover).fetchSemanticsNode().boundsInRoot.top
-        val topTop = rule.onNodeWithText(top).fetchSemanticsNode().boundsInRoot.top
+        val topTop = rule.onNodeWithText(marker).fetchSemanticsNode().boundsInRoot.top
         assertTrue("the moved row must stay on screen above the old top row", moverTop >= 0f && moverTop < topTop)
     }
 }

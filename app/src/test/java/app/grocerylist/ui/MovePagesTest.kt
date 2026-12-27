@@ -7,7 +7,7 @@ import android.content.res.Configuration
 import android.view.WindowManager
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -91,6 +91,21 @@ class MovePagesTest {
         assertTrue("not shown: $t", shown(t))
     }
     private fun assertNotShown(t: String) = assertTrue("shown: $t", !shown(t))
+
+    /** The new phone's page reads its slot off the main thread: wait for the button or the field before using it. */
+    private fun showMyCode() {
+        assertShown(text(R.string.move_in_show))
+        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
+    }
+
+    private fun waitForCodeField() = rule.waitUntil(UI_WAIT_MS) {
+        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun typeCode(code: String) {
+        waitForCodeField()
+        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput(code)
+    }
 
     private fun oldPage(p: Phone) {
         val t = tools(p)
@@ -177,7 +192,7 @@ class MovePagesTest {
     fun showMyCodeShowsTheQrAndKeepsItSecure() {
         val n = newPhone()
         val t = newPage(n)
-        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
+        showMyCode()
         rule.waitForIdle()
         assertEquals("message", null, t.inGate.message.value?.let { context.getString(it) })
         assertEquals(settings.relays().take(2), t.inHosts.value)
@@ -206,7 +221,7 @@ class MovePagesTest {
     private fun newQrCentred() {
         val n = newPhone()
         newPage(n)
-        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
+        showMyCode()
         rule.waitUntil(UI_WAIT_MS) { shown(text(R.string.move_in_qr_text)) }
         assertCentred(text(R.string.move_in_qr_desc))
     }
@@ -278,9 +293,8 @@ class MovePagesTest {
     fun aCodeNobodySentGivesTheNoEventText() {
         val n = newPhone()
         val t = newPage(n)
-        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput("ABCD-EFGH-JKMN-PQRS")
+        showMyCode()
+        typeCode("ABCD-EFGH-JKMN-PQRS")
         rule.onNodeWithText(text(R.string.move_in_confirm)).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(R.string.move_in_no_event, t.inGate.message.value)
@@ -290,10 +304,9 @@ class MovePagesTest {
     fun aCodeReadWithoutAConnectionSaysThatTheRelaysCannotBeReached() {
         val n = newPhone()
         val t = newPage(n)
-        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        showMyCode()
         t.inHosts.value.forEach { relays.relay("wss://$it/").silent = true }
-        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput("ABCD-EFGH-JKMN-PQRS")
+        typeCode("ABCD-EFGH-JKMN-PQRS")
         rule.onNodeWithText(text(R.string.move_in_confirm)).performScrollTo().performClick()
         assertShown(text(R.string.move_in_unreachable))
     }
@@ -306,7 +319,7 @@ class MovePagesTest {
         t.inHosts.value = hosts
         val code = runBlocking { tools(c.phones[1]).out.start(qrOf(n), emptyList()) } as MoveOut.Started.Shown
         newPage(n, t)
-        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput(code.code)
+        typeCode(code.code)
         rule.onNodeWithText(text(R.string.move_in_confirm)).performScrollTo().performClick()
         assertShown(text(R.string.move_in_old_entry))
     }
@@ -369,7 +382,7 @@ class MovePagesTest {
         t.inHosts.value = hosts
         val code = runBlocking { tools(c.phones[1]).out.start(qrOf(n), emptyList()) } as MoveOut.Started.Shown
         newPage(n, t)
-        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput(code.code)
+        typeCode(code.code)
         rule.onNodeWithText(text(R.string.move_in_confirm)).performScrollTo().performClick()
         rule.waitForIdle()
         val moved = t.inGate.message.value
@@ -383,15 +396,14 @@ class MovePagesTest {
         val t = tools(n)
         val show = androidx.compose.runtime.mutableStateOf(true)
         rule.setContent { AppTheme { if (show.value) MoveInPage(settings, t, onBack = {}) } }
-        rule.onNodeWithText(text(R.string.move_in_show)).performClick()
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].performTextInput("ABCD-EFGH")
+        showMyCode()
+        typeCode("ABCD-EFGH")
         rule.waitForIdle()
         // The page's own state goes with its composition; the code is in the tools, in memory.
         show.value = false
         rule.waitForIdle()
         show.value = true
-        rule.waitForIdle()
+        waitForCodeField()
         assertEquals("ABCDEFGH", t.typedCode.value.filter { it != '-' && it != ' ' })
         rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].assertTextContains("ABCD", substring = true)
     }

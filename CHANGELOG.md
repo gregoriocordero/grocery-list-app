@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 (2026-12-27)
+
+- Fixed: on the Lists page, if every item of a list was ticked and you tapped one in the search results, the list opened with "Nothing left to buy." and without that item. Now the item is shown.
+
 ## 0.3.4 (2026-12-27)
 
 - With Inventory on, one tap on the circle ticks an item and adds its buy number (or 1) to the stock at once, with no dialog. Hold the circle to enter another number. Tap the circle again while you stay on the same page to put the item back to buy and take back only the number the tick added.

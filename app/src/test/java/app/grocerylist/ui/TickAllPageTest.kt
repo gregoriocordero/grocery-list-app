@@ -23,7 +23,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -174,7 +174,7 @@ class TickAllPageTest {
         openMenu()
         rule.onNodeWithText("Tick all").performClick()
         rule.onNodeWithText("Cancel").performClick()
-        rule.waitForIdle()
+        rule.waitWrites()
         assertTrue(!tickedAll())
         rule.onAllNodesWithText("Tick all items?").assertCountEquals(0)
     }
@@ -281,7 +281,7 @@ class TickAllPageTest {
         rule.waitDb { tickedAll() }
         assertEquals(2L, stockOf("Milk"))
         assertEquals(4L, stockOf("Eggs"))
-        rule.onNodeWithText("Nothing left to buy.").assertIsDisplayed()
+        rule.awaitNode(hasText("Nothing left to buy.")).assertIsDisplayed()
     }
 
     @Test
@@ -294,7 +294,7 @@ class TickAllPageTest {
         typeNumber("Milk", "")
         rule.onNodeWithText("Use a whole number, 0 or more.").assertIsDisplayed()
         rule.onNodeWithText("Save").assertIsEnabled().performClick()
-        rule.waitForIdle()
+        rule.waitWrites()
         assertTrue(!tickedAll())
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
     }
@@ -368,6 +368,7 @@ class TickAllPageTest {
         rule.onNodeWithText("Cancel").performClick()
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("4", fieldText("Milk"))
+        rule.waitWrites()
         assertTrue(!tickedAll())
     }
 
@@ -493,7 +494,7 @@ class TickAllPageTest {
         val save = rule.onNodeWithText("Save").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.runOnUiThread { save(); save() }
         rule.waitDb { tickedAll() }
-        rule.waitForIdle()
+        rule.waitWrites()
         assertEquals(2L, stockOf("Milk"))
     }
 
@@ -546,7 +547,7 @@ class TickAllPageTest {
         typeNumber("Item 1", "1")
         rule.onAllNodesWithContentDescription("Number bought: Item 40", useUnmergedTree = true).assertCountEquals(0)
         rule.onNodeWithText("Save").performClick()
-        rule.waitForIdle()
+        rule.waitWrites()
         field("Item 40").assertIsDisplayed().assertIsFocused()
         rule.onNodeWithText("Use a whole number, 0 or more.").assertIsDisplayed()
         assertTrue(state().items.values.all { it.toBuy.value })
@@ -570,7 +571,7 @@ class TickAllPageTest {
         rule.waitForIdle()
         field("Eggs").assertIsFocused()
         rule.onNodeWithText("Save").performClick()
-        rule.waitForIdle()
+        rule.waitWrites()
         field("Milk").assertIsFocused()
         assertTrue(state().items.values.all { it.toBuy.value })
     }
@@ -611,7 +612,7 @@ class TickAllPageTest {
         openMenu()
         rule.onNodeWithText("Untick all").performClick()
         rule.onNodeWithText("Cancel").performClick()
-        rule.waitForIdle()
+        rule.waitWrites()
         rule.onAllNodesWithText(untickText(1)).assertCountEquals(0)
         assertEquals(before, state())
     }
@@ -671,9 +672,9 @@ abstract class TickAllLargeFontBase {
         // The phone's setting, not a LocalDensity override: a dialog is its own window and would not see that.
         RuntimeEnvironment.setFontScale(2f)
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription(context.getString(R.string.list_menu)).performClick()
-        rule.onNodeWithText(context.getString(R.string.list_tick_all)).performClick()
+        // The menu button and its entry each come once the page has read the list.
+        rule.awaitNode(hasContentDescription(context.getString(R.string.list_menu))).performClick()
+        rule.awaitNode(hasText(context.getString(R.string.list_tick_all))).performClick()
         rule.waitForIdle()
         checkButtons(R.string.cancel, R.string.list_bought_skip, R.string.save)
         // The buttons must leave the numbers room too.
@@ -688,9 +689,9 @@ abstract class TickAllLargeFontBase {
     protected fun checkUsableWhenShort() {
         RuntimeEnvironment.setFontScale(2f)
         rule.setContent { AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) } }
-        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription(context.getString(R.string.list_menu)).performClick()
-        rule.onNodeWithText(context.getString(R.string.list_tick_all)).performClick()
+        // The menu button and its entry each come once the page has read the list.
+        rule.awaitNode(hasContentDescription(context.getString(R.string.list_menu))).performClick()
+        rule.awaitNode(hasText(context.getString(R.string.list_tick_all))).performClick()
         rule.waitForIdle()
         val list = rule.onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog()))
         val label = context.getString(R.string.list_bought_number_of, "Eggs")

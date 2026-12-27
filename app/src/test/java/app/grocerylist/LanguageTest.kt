@@ -5,7 +5,7 @@ import android.content.Context
 import android.os.LocaleList
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
@@ -94,7 +94,7 @@ class LanguageTest {
         assertEquals(app.resources.getStringArray(R.array.template_names).toList(), PhoneSettings(app).defaultTemplate())
         assertTrue(PhoneSettings(app).defaultTemplate().any { "FRUTTA" in it })
         assertEquals("it", app.resources.configuration.locales[0].language)
-        assertTrue(whatsNew().startsWith("Con l'inventario attivo"))
+        assertTrue(whatsNew().startsWith("Corretto: nella pagina Liste"))
         choose(Choice.PHONE)
         assertEquals("Settings", app.getString(R.string.lists_settings))
     }

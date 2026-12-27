@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
   #v(0.4cm)
-  #text(size: 12pt)[Versione 0.3.4 per Android]
+  #text(size: 12pt)[Versione 0.3.5 per Android]
   #v(1cm)
 ]
 

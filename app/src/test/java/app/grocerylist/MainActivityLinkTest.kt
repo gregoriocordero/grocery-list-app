@@ -3,7 +3,7 @@ package app.grocerylist
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import app.grocerylist.ui.UI_WAIT_MS
 import app.grocerylist.messages.InviteLink

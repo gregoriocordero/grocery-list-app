@@ -12,7 +12,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -122,14 +122,16 @@ class InventoryPageTest {
         awaitPage(rows)
     }
 
-    /** The page works on other threads: wait until the access check has finished (the Back button shows). */
+    /** The page works on other threads: wait for its rows and for the access check, without which the buttons are off. */
     private fun awaitPage(rows: Int? = null) {
         val items = rows ?: runBlocking { lists.store.read(listId)?.items?.size ?: 0 }
         rule.waitUntil(UI_WAIT_MS) {
-            (rule.onAllNodesWithText("Back to the list").fetchSemanticsNodes().isNotEmpty() ||
-                rule.onAllNodesWithText("read-only", substring = true).fetchSemanticsNodes().isNotEmpty()) &&
-                // every item row is on the screen: each row has one plus button
-                rule.onAllNodesWithContentDescription("Add one to", substring = true).fetchSemanticsNodes().size == items
+            val readOnly = rule.onAllNodesWithText("read-only", substring = true).fetchSemanticsNodes().isNotEmpty()
+            (readOnly || rule.onAllNodesWithText("Back to the list").fetchSemanticsNodes().isNotEmpty()) &&
+                // every item row is on the screen, each with one plus button, on once the list is known to be writable
+                rule.onAllNodesWithContentDescription("Add one to", substring = true).fetchSemanticsNodes().let { plus ->
+                    plus.size == items && (readOnly || plus.none { SemanticsProperties.Disabled in it.config })
+                }
         }
     }
 
@@ -187,6 +189,7 @@ class InventoryPageTest {
     fun `an empty list shows the empty state and the Back button`() {
         seed(listOf("Dairy"))
         showPage()
+        waitFor("No stock counted yet. Tick items on the List page, or use plus here.")
         rule.onNodeWithText("No stock counted yet. Tick items on the List page, or use plus here.").assertIsDisplayed()
         rule.onNodeWithText("Back to the list").assertIsDisplayed()
     }
@@ -267,6 +270,7 @@ class InventoryPageTest {
         showPage()
         repeat(10) { rule.onNodeWithContentDescription(plusLabel("Milk")).performClick() }
         rule.waitDb { stockOf("Milk") == 10L }
+        waitFor("10")
         rule.onNodeWithText("10").assertIsDisplayed()
         assertEquals(10L, stockOf("Milk"))
     }

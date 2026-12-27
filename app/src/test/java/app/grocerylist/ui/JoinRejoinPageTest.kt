@@ -1,7 +1,7 @@
 package app.grocerylist.ui
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import app.grocerylist.R
 import app.grocerylist.crypto.Derive

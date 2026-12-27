@@ -1,0 +1,1 @@
+Fixed: on the Lists page, a ticked item tapped in the search results was not shown if every item of its list was ticked. Now it is. Your data is kept.

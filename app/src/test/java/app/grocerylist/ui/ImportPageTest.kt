@@ -6,7 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -90,6 +90,12 @@ class ImportPageTest {
 
     private fun showPage() {
         rule.setContent(pageContent())
+        awaitFile()
+    }
+
+    /** The page reads the kept file on a background thread. */
+    private fun awaitFile() {
+        rule.awaitNode(androidx.compose.ui.test.hasText("Cancel"))
     }
 
     private fun listCount(): Int = runBlocking { lists.observeOverview().first().size }
@@ -178,8 +184,10 @@ class ImportPageTest {
         keep("backup.json", backup)
         val tester = StateRestorationTester(rule)
         tester.setContent(pageContent())
+        awaitFile()
         rule.onNodeWithText("Also replace the template").performClick()
         tester.emulateSavedInstanceStateRestore()
+        awaitFile()
         rule.onNodeWithText("File: backup.json").assertExists()
         rule.onNodeWithText("Create all lists").performClick()
         rule.onNodeWithText("Create all lists").performClick()
@@ -194,12 +202,12 @@ class ImportPageTest {
         keep("backup.json", backup)
         val tester = StateRestorationTester(rule)
         tester.setContent(pageContent())
+        awaitFile()
         rule.onNodeWithText("Create all lists").performClick()
         rule.waitUntil(UI_WAIT_MS) { backed }
         // the new process: the file is gone, the page has nothing to apply
         tester.emulateSavedInstanceStateRestore()
-        rule.waitForIdle()
-        rule.onNodeWithText("The file cannot be opened.").assertExists()
+        rule.awaitNode(androidx.compose.ui.test.hasText("The file cannot be opened.")).assertExists()
         assertEquals(2, listCount())
     }
 

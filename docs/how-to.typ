@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: how to use it]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.4 for Android]
+  #text(size: 12pt)[Version 0.3.5 for Android]
   #v(1cm)
 ]
 

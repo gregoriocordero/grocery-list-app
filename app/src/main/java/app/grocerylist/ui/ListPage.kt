@@ -199,7 +199,8 @@ fun ListPage(
     }
 
     // A ticked item is kept, so that "To buy" shows it too.
-    LaunchedEffect(target, query == null, lines) {
+    // s is a key: the list loading with nothing to buy leaves lines equal to the empty ones before it.
+    LaunchedEffect(target, query == null, s != null, lines) {
         val id = target ?: return@LaunchedEffect
         if (s == null || query != null) return@LaunchedEffect
         val item = s.items[id]

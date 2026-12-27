@@ -7,9 +7,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
@@ -147,6 +148,11 @@ class ListsPageTest {
         seed("Weekend shop")
         file = "not a key file".toByteArray()
         showPage()
+        // The key file and the lists are read off the main thread.
+        rule.waitUntil(UI_WAIT_MS) {
+            rule.onAllNodesWithText("The key file cannot be read, so every list is read-only here.").fetchSemanticsNodes().isNotEmpty() &&
+                rule.onAllNodesWithText("Read-only on this phone").fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithText("The key file cannot be read, so every list is read-only here.").assertIsDisplayed()
         rule.onNodeWithText("Read-only on this phone").assertIsDisplayed()
     }

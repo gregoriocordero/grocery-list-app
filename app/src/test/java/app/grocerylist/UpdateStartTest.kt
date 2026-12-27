@@ -3,7 +3,7 @@ package app.grocerylist
 import app.grocerylist.ui.UI_WAIT_MS
 import android.content.Context
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ActivityScenario

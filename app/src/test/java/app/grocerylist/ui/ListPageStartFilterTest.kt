@@ -2,9 +2,10 @@ package app.grocerylist.ui
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -228,6 +229,101 @@ class ListPageStartFilterTest {
         val result = rule.awaitNode(hasText("Item 30") and hasClickAction() and !hasSetTextAction())
         withLateAccess("Item 30") { result.performClick() }
         rule.onNodeWithText("Item 30").assertIsDisplayed()
+    }
+
+    private fun tickAll(id: String) = runBlocking {
+        for (itemId in lists.store.read(id)!!.items.keys.toList()) lists.tickByCircle(id, itemId, true, false, mutableStateMapOf())
+    }
+
+    /** The Lists page with the search open and [query] typed; the result is in the tree. */
+    private fun openFromSearch(query: String): StateRestorationTester {
+        settings.firstStartDone = true
+        val tester = StateRestorationTester(rule)
+        val joins = newProcess()
+        tester.setContent { AppTheme { AppNav(lists, settings, joins, moves) } }
+        await("Zorblax")
+        rule.onNodeWithContentDescription(text(R.string.search_open)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput(query)
+        rule.awaitNode(hasText(query) and hasClickAction() and !hasSetTextAction())
+        return tester
+    }
+
+    private fun resultRow(name: String) = rule.onNode(hasText(name) and hasClickAction() and !hasSetTextAction())
+
+    @Test
+    fun `an item opened from the search is shown when everything on the list is ticked`() {
+        val id = create(listOf("Wibble"), listOf("Milk"))
+        tickAll(id)
+        openFromSearch("Milk")
+        resultRow("Milk").performClick()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+        assertFilter(R.string.list_filter_to_buy)
+        assertEquals(false, shown(text(R.string.list_nothing_to_buy)))
+        rule.onNodeWithText("Milk").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a ticked item opened from the search stays in view when the access level is read late`() {
+        val id = create(listOf("Wibble"), listOf("Milk"))
+        tickAll(id)
+        openFromSearch("Milk")
+        withLateAccess("Milk") { resultRow("Milk").performClick() }
+        assertFilter(R.string.list_filter_to_buy)
+        rule.onNodeWithText("Milk").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the last of many ticked items opened from the search is the one shown`() {
+        val id = create(listOf("Wibble"), (1..30).map { "Item %02d".format(it) })
+        tickAll(id)
+        openFromSearch("Item 30")
+        resultRow("Item 30").performClick()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+        assertFilter(R.string.list_filter_to_buy)
+        rule.onNodeWithText("Item 30").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping the filter after opening a ticked item from the search hides it again`() {
+        val id = create(listOf("Wibble"), listOf("Milk"))
+        tickAll(id)
+        openFromSearch("Milk")
+        resultRow("Milk").performClick()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+        rule.onNodeWithText("Milk").assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.list_filter_all)).performClick()
+        rule.onNodeWithText(text(R.string.list_filter_to_buy)).performClick()
+        rule.waitForIdle()
+        assertEquals(false, shown("Milk"))
+        assertEquals(true, shown(text(R.string.list_nothing_to_buy)))
+    }
+
+    @Test
+    fun `a ticked item opened from the search is still shown after the saved state is restored`() {
+        val id = create(listOf("Wibble"), listOf("Milk"))
+        tickAll(id)
+        val tester = openFromSearch("Milk")
+        resultRow("Milk").performClick()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+        tester.emulateSavedInstanceStateRestore()
+        await(text(R.string.list_add_item))
+        rule.waitForIdle()
+        assertFilter(R.string.list_filter_to_buy)
+        rule.onNodeWithText("Milk").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a list opened from its row with everything ticked shows nothing left to buy`() {
+        val id = create(listOf("Wibble"), listOf("Milk"))
+        tickAll(id)
+        open()
+        rule.waitForIdle()
+        assertEquals(true, shown(text(R.string.list_nothing_to_buy)))
+        assertEquals(false, shown("Milk"))
     }
 
     @Test

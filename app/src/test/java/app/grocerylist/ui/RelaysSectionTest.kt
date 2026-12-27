@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -89,6 +89,8 @@ class RelaysSectionTest {
         kotlinx.coroutines.runBlocking { settings.addRelay("relay.example.org") }
         showSection()
         rule.onNodeWithText("relay.example.org").assertIsDisplayed()
+        // The shared lists are read off the main thread.
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Refused the last upload: too large").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Refused the last upload: too large").assertIsDisplayed()
     }
 
@@ -168,6 +170,7 @@ class RelaysSectionTest {
         sharedList("Weekend shop")
         showSection()
         rule.onNodeWithText("Relays used by your shared lists").assertIsDisplayed()
+        rule.waitUntil(UI_WAIT_MS) { rule.onAllNodesWithText("Weekend shop", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Weekend shop", substring = true).assertIsDisplayed()
     }
 
