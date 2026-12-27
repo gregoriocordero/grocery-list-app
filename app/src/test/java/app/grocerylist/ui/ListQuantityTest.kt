@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -117,7 +119,7 @@ class ListQuantityTest {
         seedItem("Milk", buy = 3, stockValue = 0)
         showPage()
         awaitSpoken("3 to buy, 0 in stock")
-        rule.onNodeWithContentDescription("Bought: Milk").performClick()
+        rule.onNodeWithContentDescription("Bought: Milk").performTouchInput { longClick() }
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         rule.onNodeWithText("Save").performClick()
         rule.waitDb { stock(read(), idOf("Milk")).total == 3L }

@@ -41,7 +41,8 @@
     <string name="tour_list_category_title">Category</string>
     <string name="tour_list_category">Tap a category name to change it or delete it.</string>
     <string name="tour_list_tick_title">Tick</string>
-    <string name="tour_list_tick">Tap the circle when you have bought an item. With inventory on, you are asked how many. Tap it again to put the item back on the list.</string>
+    <string name="tour_list_tick">Tap the circle when you have bought an item. Tap it again to put the item back on the list. With inventory on, a tap also adds its buy number (or 1) to the stock; hold the circle to enter another number.</string>
+    <string name="list_tick_other_number">enter another number</string>
     <string name="tour_list_row_title">Item</string>
     <string name="tour_list_row">Tap an item to change its name, category, unit or buy number.</string>
     <string name="tour_list_buy_title">Buy number</string>
@@ -53,7 +54,7 @@
     <string name="tour_list_add_category_title">Add category</string>
     <string name="tour_list_add_category">Add a new category at the end of the list.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Reorder the categories and items, export the list, rename it or delete it. A new name reaches every member of a shared list.</string>
+    <string name="tour_list_menu">Tick all or untick all items, reorder categories and items, export the list, rename it or delete it. A new name reaches every member of a shared list.</string>
     <string name="tour_list_grip_title">Grip</string>
     <string name="tour_list_grip">Drag a grip to move a category or an item. TalkBack can also use Move up and Move down.</string>
     <string name="tour_list_done_title">Done</string>

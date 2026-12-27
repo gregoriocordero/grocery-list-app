@@ -26,6 +26,8 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
@@ -213,11 +215,11 @@ class ListPageTest {
     }
 
     @Test
-    fun `with inventory on the tick asks how many, starting at the buy number, and 0 is allowed`() {
+    fun `with inventory on a long press on the circle asks how many, starting at the buy number, and 0 is allowed`() {
         settings.inventoryOn = true
         seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")), buy = mapOf("Milk" to 3L))
         showPage()
-        rule.onNodeWithContentDescription("Bought: Milk").performClick()
+        rule.onNodeWithContentDescription("Bought: Milk").performTouchInput { longClick() }
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("3", fieldText())
         rule.onNode(hasSetTextAction()).performTextReplacement("0")
@@ -233,7 +235,7 @@ class ListPageTest {
         settings.inventoryOn = true
         seed(listOf("Dairy"), mapOf("Dairy" to listOf("Milk")))
         showPage()
-        rule.onNodeWithContentDescription("Bought: Milk").performClick()
+        rule.onNodeWithContentDescription("Bought: Milk").performTouchInput { longClick() }
         rule.onNode(hasSetTextAction()).performTextReplacement("")
         rule.onNodeWithText("Use a whole number, 0 or more.").assertIsDisplayed()
         rule.onNodeWithText("Save").assertIsNotEnabled()
@@ -248,7 +250,7 @@ class ListPageTest {
             AppTheme { ListPage(listId, lists, settings, onBack = {}, onNavigate = {}) }
         }
         awaitPage()
-        rule.onNodeWithContentDescription("Bought: Milk").performClick()
+        rule.onNodeWithContentDescription("Bought: Milk").performTouchInput { longClick() }
         rule.onNode(hasSetTextAction()).performTextReplacement("7")
         tester.emulateSavedInstanceStateRestore()
         // The list loads again from the database after the restore: wait for the dialog.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_delete_title">Delete the file %1$s?</string>
+    <string name="import_delete_done">The import is done.</string>
+    <string name="import_delete_yes">Delete</string>
+    <string name="import_delete_no">Keep</string>
+    <string name="import_delete_failed">The import is done, but the file could not be deleted.</string>
+</resources>

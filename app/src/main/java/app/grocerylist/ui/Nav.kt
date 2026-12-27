@@ -139,7 +139,10 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
     val backup: () -> Unit = {
         backupScope.launch { if (!exportBackup(backupContext, lists, settings)) Toast.makeText(backupContext, R.string.export_failed, Toast.LENGTH_LONG).show() }
     }
+    // What the tick circles can take back lasts for one visit of a page: every way to another page forgets it.
+    val ticks = rememberTickMemory()
     val back: () -> Unit = {
+        ticks.clear()
         nav.back()?.let {
             holder.removeState(it.key)
             if (it.page == Page.MoveOld) moves.leftOld()
@@ -150,6 +153,7 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
     val open: (Page) -> Unit = {
         // An invitation whose list is opened is used up: the Join page shows its paste field again.
         if (it is Page.List) joins.forget(it.listId)
+        ticks.clear()
         nav.open(it)
     }
     // "Show the tour" in Settings: back to the Lists page, which starts its tour once.
@@ -186,8 +190,8 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
         val entry = nav.currentEntry
         holder.SaveableStateProvider(entry.key) {
             when (val page = entry.page) {
-                Page.Lists -> ListsPage(lists, settings, onNavigate = open, tourRequested = tourOnLists, onTourStarted = { tourOnLists = false }, joins = joins, moveOpen = { moves.moveOpen() }, moveInOpen = { moves.moveInOpen() }, cleanupPending = { moves.cleanupPending() })
-                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open, shares = shares, itemId = page.itemId)
+                Page.Lists -> ListsPage(lists, settings, onNavigate = open, tourRequested = tourOnLists, onTourStarted = { tourOnLists = false }, joins = joins, moveOpen = { moves.moveOpen() }, moveInOpen = { moves.moveInOpen() }, cleanupPending = { moves.cleanupPending() }, ticks = ticks, shares = shares)
+                is Page.List -> ListPage(page.listId, lists, settings, onBack = back, onNavigate = open, shares = shares, itemId = page.itemId, ticks = ticks)
                 is Page.ItemEditor -> ItemEditorPage(
                     page.listId, page.itemId, lists, settings, onBack = back, copyOf = page.copyOf,
                     // The copy takes the place of the editor, so that Save returns to the list.
@@ -204,7 +208,7 @@ fun AppNav(lists: Lists, settings: PhoneSettings, joins: JoinRuns, moves: MoveTo
                 is Page.Join -> JoinPage(page.listId, joins, onBack = back, onOpenList = { back(); open(Page.List(it)) })
                 Page.MoveOld -> MoveOutPage(lists, settings, moves, onBack = back, onBackup = backup)
                 Page.MoveNew -> MoveInPage(settings, moves, onBack = back)
-                is Page.Share -> if (shares != null) SharePage(page.listId, shares, onBack = back, onDeleted = { while (nav.canGoBack) back() }) else ListsPage(lists, settings, onNavigate = open)
+                is Page.Share -> if (shares != null) SharePage(page.listId, shares, onBack = back, onDeleted = { while (nav.canGoBack) back() }) else ListsPage(lists, settings, onNavigate = open, ticks = ticks)
             }
         }
     }

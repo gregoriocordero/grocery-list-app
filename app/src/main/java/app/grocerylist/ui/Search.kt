@@ -20,9 +20,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -37,9 +39,6 @@ import app.grocerylist.data.Lists
 import app.grocerylist.data.SearchHit
 import app.grocerylist.data.searchItems
 import app.grocerylist.shared.ListState
-import app.grocerylist.shared.Outcome
-import app.grocerylist.shared.tick
-import app.grocerylist.shared.untick
 import app.grocerylist.ui.components.ChevronRightIcon
 import app.grocerylist.ui.components.CloseIcon
 import app.grocerylist.ui.components.EmptyState
@@ -96,6 +95,7 @@ internal fun SearchResults(
     lists: Lists,
     inventoryOn: Boolean,
     showList: Boolean,
+    ticks: SnapshotStateMap<String, String>,
     onOpen: (SearchHit) -> Unit,
     modifier: Modifier = Modifier,
     onTicked: (SearchHit) -> Unit = {},
@@ -106,15 +106,14 @@ internal fun SearchResults(
     var boughtFor by rememberSaveable { mutableStateOf<String?>(null) }
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    suspend fun write(hit: SearchHit, bought: Boolean, number: Long) {
+    // Lists whose circles have the long press: inventory on and the list can be changed.
+    val writable by produceState(emptySet<String>(), states) {
+        value = states.map { it.id }.filter { lists.access(it) == Access.WRITABLE }.toSet()
+    }
+
+    suspend fun write(hit: SearchHit, bought: Boolean, number: Long? = null) {
         onTicked(hit)
-        val result = lists.edit(hit.listId) { x, key ->
-            val toBuy = x.items[hit.itemId]?.toBuy?.value
-            if (bought && toBuy == true) tick(x, key, hit.itemId, inventoryOn, number)
-            else if (!bought && toBuy == false) untick(x, key, hit.itemId)
-            else Outcome.Done(x)
-        }
-        when (result) {
+        when (val result = lists.tickByCircle(hit.listId, hit.itemId, bought, inventoryOn, ticks, number)) {
             is EditResult.Refused -> problem = result.reason.textRes()
             EditResult.ReadOnly, EditResult.SaveFailed -> problem = R.string.save_failed
             is EditResult.Done -> Unit
@@ -138,9 +137,10 @@ internal fun SearchResults(
                         writes.launch {
                             // A read-only list: the circle does nothing, as on the List page.
                             if (lists.access(hit.listId) != Access.WRITABLE) return@launch
-                            if (bought && inventoryOn) boughtFor = "${hit.listId}/${hit.itemId}" else write(hit, bought, 0)
+                            write(hit, bought)
                         }
                     },
+                    onLongPress = if (inventoryOn && hit.toBuy && hit.listId in writable) ({ boughtFor = "${hit.listId}/${hit.itemId}" }) else null,
                 )
                 Row(
                     Modifier.weight(1f).heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(hit) }.tapHaptics(),

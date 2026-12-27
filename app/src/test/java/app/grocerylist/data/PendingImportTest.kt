@@ -83,4 +83,32 @@ class PendingImportTest {
         PendingImport(context).restore(claimed)
         assertEquals("names.json", PendingImport(context).load()!!.first)
     }
+
+    @Test
+    fun theAddressOfThePickedFileGoesWithTheKeptCopy() {
+        val picked = picked("names.json", good)
+        PendingImport(context).take(context, picked)
+        val claimed = PendingImport(context).claim()
+        assertEquals(picked.toString(), claimed!!.uri)
+        PendingImport(context).restore(claimed)
+        assertEquals(picked.toString(), PendingImport(context).claim()!!.uri)
+    }
+
+    @Test
+    fun clearForgetsTheAddressToo() {
+        PendingImport(context).take(context, picked("names.json", good))
+        PendingImport(context).clear()
+        assertNull(PendingImport(context).claim())
+        PendingImport(context).take(context, picked("other.json", good))
+        assertEquals("other.json", PendingImport(context).load()!!.first)
+    }
+
+    @Test
+    fun restoreWithoutAnAddressForgetsAnOldOne() {
+        PendingImport(context).take(context, picked("names.json", good))
+        val claimed = PendingImport(context).claim()!!
+        File(context.filesDir, "pending-import.uri").writeText("content://stale/address", Charsets.UTF_8)
+        PendingImport(context).restore(PendingImport.Claimed("names.json", claimed.bytes, claimed.file, null))
+        assertNull(PendingImport(context).claim()!!.uri)
+    }
 }

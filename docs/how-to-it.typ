@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Lista della spesa: come si usa]
   #v(0.4cm)
-  #text(size: 12pt)[Versione 0.3.3 per Android]
+  #text(size: 12pt)[Versione 0.3.4 per Android]
   #v(1cm)
 ]
 
@@ -37,7 +37,11 @@ Le parole in grassetto sono pulsanti e titoli sullo schermo. Il pulsante *?* in 
 #pair(shot("lists", [La pagina Liste.]), shot("new-list", [Una nuova lista.]))
 #pair(shot("list", [Una lista.]), shot("item-editor", [Modifica di un elemento.]))
 
+Nella pagina Liste, tieni premuta una lista per aprirne il menu senza aprire la lista. Il menu ha le stesse voci che ci sono dentro la lista, tranne *Riordina*: *Spunta tutti* e *Togli tutte le spunte* (ciascuna solo quando cambia qualcosa), *Condividi*, *Esporta*, *Copia lista*, *Rinomina* ed *Elimina lista*. Una lista di sola lettura offre solo *Copia lista*. Un tocco apre comunque la lista.
+
 Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocca *Fine*. Con TalkBack puoi usare *Sposta su* e *Sposta giù*.
+
+Per spuntare o togliere la spunta a tutti gli elementi in una volta, apri *Menu* e tocca *Spunta tutti* o *Togli tutte le spunte*. Valgono per tutti gli elementi della lista, anche per quelli che *Da comprare* nasconde, e non compaiono in una lista di sola lettura. *Togli tutte le spunte* chiede conferma e non cambia la scorta. *Spunta tutti* chiede conferma, tranne quando l'*Inventario* è attivo: allora mostra un'unica lista, *Quanti ne hai comprati?*, con ogni elemento ancora da comprare, ognuno con il suo numero (il numero da comprare, o 1). *Salva* spunta gli elementi e aggiunge i numeri alla scorta. *Salta* chiede se aggiungere alla scorta il numero da comprare di ogni elemento (1 se non ne ha uno) oppure non aggiungere nulla. In entrambi i casi gli elementi vengono spuntati. *Annulla* nella prima domanda non cambia nulla. *Annulla* nella seconda domanda torna alla prima.
 
 #shot("list-reorder", [Il riordino.])
 
@@ -56,8 +60,8 @@ Per cambiare l'ordine apri *Menu*, tocca *Riordina*, trascina le maniglie e tocc
 #idx("Spesa")
 
 + Scegli *Da comprare* per vedere solo quello che manca.
-+ Tocca il cerchio accanto a un elemento quando l'hai preso. Con l'inventario attivo, rispondi a *Quanti ne hai comprati?* e tocca *Salva*.
-+ Per rimetterlo nella lista, scegli *Tutti* e tocca di nuovo il cerchio. La scorta non cambia.
++ Tocca il cerchio accanto a un elemento quando l'hai preso. Con l'inventario attivo, il suo numero da comprare, o 1, va subito nella scorta. Per scrivere un altro numero, tieni premuto il cerchio, scrivi il numero e tocca *Salva*.
++ Per rimetterlo nella lista, tocca di nuovo il cerchio. Un elemento spuntato resta visibile in *Da comprare* finché non tocchi un filtro; dopo, scegli *Tutti* per trovarlo. Se lo fai restando su questa pagina, si toglie dalla scorta solo il numero che la spunta ha aggiunto. Quando cambi pagina, togliere la spunta lascia la scorta com'è.
 
 *Risultato:* l'elemento esce dalla vista *Da comprare*.
 
@@ -102,6 +106,8 @@ Il modello è l'insieme di categorie con cui inizia una nuova lista.
 + Controlla nomi e conteggi, poi tocca *Crea lista*, oppure *Annulla*.
 
 *Risultato:* una nuova lista su questo telefono. Non è condivisa. Non cambia nulla finché non tocchi un pulsante.
+
+L'importazione è già completata. Dopo *Crea lista* o *Sostituisci modello*, l'app chiede se eliminare il file. Tocca *Elimina* o *Tieni*. L'app chiede solo quando l'app di archiviazione permette di eliminare il file e il file non è cambiato da quando l'hai scelto, e mai dopo un backup.
 
 *Attenzione:* il file non è cifrato. Chi lo ha può leggere la lista.
 

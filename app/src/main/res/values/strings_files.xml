@@ -45,7 +45,7 @@
     <string name="tour_import_read_title">What was read</string>
     <string name="tour_import_read">The file name, the list names and the counts come from the file.</string>
     <string name="tour_import_buttons_title">The buttons</string>
-    <string name="tour_import_buttons">Create list, Replace template or Create all lists makes the change. Cancel leaves everything as it is.</string>
+    <string name="tour_import_buttons">Create list, Replace template or Create all lists makes the change. Cancel leaves everything as it is. Then you may delete the file, if the storage app allows it.</string>
     <string name="tour_import_template_title">Also replace the template</string>
     <string name="tour_import_template">Only for a backup. It is off by default, so your template stays unless you tick it.</string>
     <string name="tour_import_none_title">Nothing changes yet</string>

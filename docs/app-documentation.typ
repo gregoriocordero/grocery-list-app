@@ -9,7 +9,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: app documentation]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.3 for Android]
+  #text(size: 12pt)[Version 0.3.4 for Android]
   #v(1cm)
 ]
 #outline(title: [Contents], depth: 2)
@@ -20,22 +20,23 @@ Every page and rule of the app. For steps, see the manual "How to use it". Butto
 = Rules for every page
 #idx("Tour")
 
-The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app is in the language chosen under *Language* in *Settings*, by default the phone's (English or Italian), and follows the phone's light or dark theme. After an update the first start shows once what changed, from the store changelogs packed in the app; a first install shows nothing. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
+The *?* button starts a tour of the page's parts. The first start shows a welcome dialog with *Show the tour* and *Start*. The app is in the language chosen under *Language* in *Settings*, by default the phone's (English or Italian), and follows the phone's light or dark theme. On phones the app stays upright when the phone is turned; on tablets and large foldables (600 dp and wider), Android 16 can still turn it. After an update the first start shows once what changed, from the store changelogs packed in the app; a first install shows nothing. Phones without the English or Italian language get English. Touch targets are at least 48 dp; rows and the tick circle are 56 dp.
 
 = Lists
 #idx("Lists page")
 
 Parts: every list by name with the number still to buy, *New list*, *Join a list*, *Import file*, *Search*, and the gear at the top right, which opens *Settings*.
 
-Rules: list names have 1 to 100 characters. *New list* starts from the template (preselected) or empty. A list shows whether it is shared, read-only, or no longer yours; a request you sent shows *Waiting for approval* or *Invitation expired*.
+Rules: list names have 1 to 100 characters. *New list* starts from the template (preselected) or empty. A list shows whether it is shared, read-only, or no longer yours; a request you sent shows *Waiting for approval* or *Invitation expired*. Holding a list opens its menu without opening the list: the entries of the list menu except *Reorder*, with *Tick all* and *Untick all* only when they change something. A read-only list offers only *Copy list*. A tap still opens the list.
 
 = List
 #idx("List")
 
-Parts: categories with their items, tick circle, buy number and stock (with *Inventory* on), *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Reorder*, *Share*, *Export*, *Copy list*, *Rename*, *Delete list*, and *Search* at the end of the filter row.
+Parts: categories with their items, tick circle, buy number and stock (with *Inventory* on), *To buy* and *All* filter, *Add item*, *Add category*, *Inventory* button, sync icon (shared lists), *Menu* with *Tick all* and *Untick all*, *Reorder*, *Share*, *Export*, *Copy list*, *Rename*, *Delete list*, and *Search* at the end of the filter row.
 
 Rules:
-- Ticking an item marks it bought. With inventory on it asks how many (starting at the buy number, or 1) and adds that to the stock. Unticking puts it back to buy and keeps the stock.
+- Ticking an item marks it bought. With inventory on, one tap adds its buy number (or 1) to the stock at once, with no dialog. On an item still to buy, holding the circle opens *How many did you buy?* for another number. Tapping the circle again puts the item back to buy. While you stay on the same page, that also takes back only the number the tick added. After you leave the page, unticking keeps the stock. The circles in search results work the same way; on the Lists page, the take-back ends when the search closes. With inventory off, one tap only marks the item.
+- *Tick all* and *Untick all* in *Menu* act on every item of the list, also on those that *To buy* hides. *Tick all* is shown when an item is still to buy, *Untick all* when an item is ticked; neither is shown on a read-only list. *Untick all* asks for confirmation, says how many items will be marked as not bought, and keeps the stock. *Tick all* without *Inventory* asks for confirmation and says how many items are marked bought. With *Inventory* on, it opens *How many did you buy?* with every item still to buy, each with its number (its buy number, or 1). *Save* ticks the items and adds the numbers to the stock. *Skip* asks whether each buy number is added to the stock (1 where none is set) or nothing is added; the items are ticked in both cases. *Cancel* in the first question changes nothing. *Cancel* in the second question goes back to the first.
 - With *Inventory* on, each row shows the buy number and the stock as *3/1* (3 to buy, 1 in stock). Without a buy number it shows *–/1*. The screen reader says both numbers in words; the unit is not shown. With *Inventory* off, a row shows *Buy 3* when it has a buy number, and nothing otherwise.
 - *Reorder* shows a grip on every category and item; TalkBack has *Move up*, *Move down*. Items change category in the item editor.
 - The sync icon is amber when fewer than 2 relays took the last upload. It opens the Share page.
@@ -70,7 +71,7 @@ Twelve categories at first start. *Add category*, tap to rename or delete, *Reor
 = Import
 #idx("Import")
 
-Shows the file name, list names and counts. *Create list*, or *Replace template* for a template file, or *Create all lists* for a backup, with *Also replace the template* off by default. *Cancel* changes nothing. An imported list is a new list on this phone, not shared.
+Shows the file name, list names and counts. *Create list*, or *Replace template* for a template file, or *Create all lists* for a backup, with *Also replace the template* off by default. *Cancel* changes nothing. An imported list is a new list on this phone, not shared. The import is already done. After you import a list or template, the app asks whether to delete the file: *Delete* removes it, *Keep* leaves it. The question comes only when the storage app allows deleting the file and the file has not changed since it was picked, and never after a backup.
 
 = Settings
 #idx("Settings")

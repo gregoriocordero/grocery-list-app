@@ -102,6 +102,7 @@ class PendingImport(context: Context) {
     private val dir = context.applicationContext.filesDir
     private val body = File(dir, "pending-import.json")
     private val name = File(dir, "pending-import.name")
+    private val source = File(dir, "pending-import.uri")
 
     sealed interface Taken {
         data class Ok(val displayName: String) : Taken
@@ -128,8 +129,10 @@ class PendingImport(context: Context) {
             if (c.moveToFirst()) c.getString(0) else null
         } ?: uri.lastPathSegment ?: "file.json"
         try {
+            source.delete() // an address left by an earlier pick must not point at this file
             body.writeBytes(bytes)
             name.writeText(shown.take(200), Charsets.UTF_8)
+            source.writeText(uri.toString(), Charsets.UTF_8)
         } catch (e: java.io.IOException) {
             // A full disk: nothing half written stays, and the page says that the file could not be kept.
             clear()
@@ -147,10 +150,11 @@ class PendingImport(context: Context) {
     fun clear() {
         body.delete()
         name.delete()
+        source.delete()
     }
 
-    /** A kept file taken out for one import. [restore] puts it back when the import failed. */
-    class Claimed internal constructor(val name: String, val bytes: ByteArray, val file: ListFile)
+    /** A kept file taken out for one import. [uri] is the picked file's address, null when it was not kept. [restore] puts it back when the import failed. */
+    class Claimed internal constructor(val name: String, val bytes: ByteArray, val file: ListFile, val uri: String?)
 
     /**
      * Takes the kept file out, so that a second tap, a rotation or a new process cannot import it again. Null when no
@@ -161,8 +165,9 @@ class PendingImport(context: Context) {
         val bytes = body.readBytes()
         val file = (ListFile.read(bytes) as? ReadResult.Ok)?.file ?: return null
         val shown = name.readText(Charsets.UTF_8)
+        val uri = source.takeIf { it.isFile }?.readText(Charsets.UTF_8)
         clear()
-        Claimed(shown, bytes, file)
+        Claimed(shown, bytes, file, uri)
     }
 
     /** Puts a claimed file back. False when that failed (a full disk): then nothing is kept and the caller still holds [claimed]. */
@@ -170,6 +175,7 @@ class PendingImport(context: Context) {
         try {
             body.writeBytes(claimed.bytes)
             name.writeText(claimed.name, Charsets.UTF_8)
+            if (claimed.uri != null) source.writeText(claimed.uri, Charsets.UTF_8) else source.delete()
             true
         } catch (e: java.io.IOException) {
             clear()

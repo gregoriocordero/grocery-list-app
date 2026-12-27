@@ -1,5 +1,7 @@
 package app.grocerylist.ui.components
 
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,13 +143,21 @@ fun ListRow(
     chevron: Boolean = false,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String = "",
 ) {
     val t = appColors()
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick).tapHaptics() else Modifier)
+            .then(
+                when {
+                    onClick == null -> Modifier
+                    onLongClick == null -> Modifier.clickable(role = Role.Button, onClick = onClick).tapHaptics()
+                    else -> Modifier.tapOrLongPress(Role.Button, longClickLabel, onLongClick, onClick)
+                },
+            )
             .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -166,13 +176,18 @@ fun ListRow(
 
 /** Circle that shows a tick: a 56 dp target around a 28 dp circle. Filled with a check when [checked]. */
 @Composable
-fun TickCircle(checked: Boolean, label: String, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun TickCircle(checked: Boolean, label: String, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, onLongPress: (() -> Unit)? = null) {
     val t = appColors()
+    val press = if (onLongPress == null) {
+        Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange).tapHaptics()
+    } else {
+        Modifier.tapOrLongPress(Role.Checkbox, stringResource(R.string.list_tick_other_number), onLongPress) { onChange(!checked) }
+            .semantics { toggleableState = ToggleableState(checked) }
+    }
     Box(
         modifier
             .size(56.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
-            .tapHaptics()
+            .then(press)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

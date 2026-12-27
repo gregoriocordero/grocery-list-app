@@ -1,5 +1,6 @@
 package app.grocerylist.ui.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.remember
@@ -11,7 +12,28 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import app.grocerylist.data.PhoneSettings
+
+/**
+ * A tap and a long press on one target, with one vibration each. Not with [tapHaptics]: the finger lifting after a
+ * long press would vibrate a second time.
+ */
+fun Modifier.tapOrLongPress(role: Role, longPressLabel: String, onLongPress: () -> Unit, onClick: () -> Unit): Modifier = composed {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val settings = remember(context) { PhoneSettings(context) }
+    Modifier.combinedClickable(
+        role = role,
+        onLongClickLabel = longPressLabel,
+        onLongClick = onLongPress,
+        hapticFeedbackEnabled = settings.tapHapticsOn,
+        onClick = {
+            if (settings.tapHapticsOn) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+            onClick()
+        },
+    )
+}
 
 /**
  * One vibration for each tap that a child control takes. It only observes (Final pass, nothing consumed):

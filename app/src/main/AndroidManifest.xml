@@ -33,10 +33,12 @@
         </provider>
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
         <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" tools:node="remove" />
+        <!-- Android 16 ignores this on screens 600 dp and wider (targetSdk 36). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

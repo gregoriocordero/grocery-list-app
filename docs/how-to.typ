@@ -15,7 +15,7 @@
   #v(2cm)
   #text(size: 24pt, weight: "bold")[Grocery List: how to use it]
   #v(0.4cm)
-  #text(size: 12pt)[Version 0.3.3 for Android]
+  #text(size: 12pt)[Version 0.3.4 for Android]
   #v(1cm)
 ]
 
@@ -37,7 +37,11 @@ Bold words are buttons and titles on the screen. The *?* button at the top of a 
 #pair(shot("lists", [The Lists page.]), shot("new-list", [A new list.]))
 #pair(shot("list", [A list.]), shot("item-editor", [Editing an item.]))
 
+On the Lists page, hold a list to open its menu without opening the list. It has the same entries as inside the list, except *Reorder*: *Tick all* and *Untick all* (each only when it changes something), *Share*, *Export*, *Copy list*, *Rename* and *Delete list*. A read-only list offers only *Copy list*. A tap still opens the list.
+
 To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. TalkBack users can use *Move up* and *Move down*.
+
+To tick or untick every item at once, open *Menu* and tap *Tick all* or *Untick all*. They work on all items of the list, also those that *To buy* hides, and are not shown on a read-only list. *Untick all* asks for confirmation and does not change the stock. *Tick all* asks for confirmation too, unless *Inventory* is on: then it shows one list, *How many did you buy?*, with every item still to buy, each with its number (its buy number, or 1). *Save* ticks the items and adds the numbers to the stock. *Skip* asks whether to add each buy number to the stock (1 where none is set) or to add nothing. Either way the items are ticked. *Cancel* in the first question changes nothing. *Cancel* in the second question goes back to the first.
 
 #shot("list-reorder", [Reorder mode.])
 
@@ -56,8 +60,8 @@ To change the order, open *Menu*, tap *Reorder*, drag the grips and tap *Done*. 
 #idx("Buying")
 
 + Choose *To buy* to see only what is left.
-+ Tap the circle next to an item when you have it. With inventory on, answer *How many did you buy?* and tap *Save*.
-+ To put it back on the list, choose *All* and tap the circle again. The stock does not change.
++ Tap the circle next to an item when you have it. With inventory on, its buy number (or 1) goes into the stock at once. To enter another number, hold the circle, type it and tap *Save*.
++ To put it back on the list, tap the circle again. A ticked item stays visible under *To buy* until you tap a filter; after that, choose *All* to find it. While you stay on this page, that takes back only the number the tick added. After you leave the page, unticking keeps the stock.
 
 *Result:* the item leaves the *To buy* view.
 
@@ -102,6 +106,8 @@ The template is the set of categories a new list starts with.
 + Check the names and counts, then tap *Create list*, or *Cancel*.
 
 *Result:* a new list on this phone. It is not shared. Nothing changes before you tap a button.
+
+The import is already done. After *Create list* or *Replace template*, the app asks whether to delete the file. Tap *Delete* or *Keep*. The app asks only when the storage app allows deleting the file and the file has not changed since it was picked, and never after a backup.
 
 *Warning:* the file is not encrypted. Anyone who has it can read the list.
 

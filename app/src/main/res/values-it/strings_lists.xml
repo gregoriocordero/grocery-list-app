@@ -26,7 +26,8 @@
     <string name="tour_lists_help_title">Aiuto</string>
     <string name="tour_lists_help">Tocca questo pulsante in qualsiasi momento per vedere cosa fa questa pagina.</string>
     <string name="tour_lists_row_title">Lista</string>
-    <string name="tour_lists_row">Tocca una lista per aprirla. Il numero indica quanti elementi restano da comprare.</string>
+    <string name="tour_lists_row">Tocca una lista per aprirla, o tienila premuta per aprirne il menu. Il numero indica quanti elementi restano da comprare.</string>
+    <string name="lists_row_menu">aprirne il menu</string>
     <string name="tour_lists_new_title">Nuova lista</string>
     <string name="tour_lists_new">Dai un nome alla lista, poi scegli se partire dal modello o da una lista vuota.</string>
     <string name="tour_lists_settings_title">Impostazioni</string>

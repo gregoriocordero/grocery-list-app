@@ -115,21 +115,48 @@ fun setBuyQty(s: ListState, key: String, id: String, qty: Long?): Outcome {
 /** Inventory on: the answer [bought] is added to stock, and a negative true total is first written as 0. Off: only "to buy" changes. */
 fun tick(s: ListState, key: String, id: String, inventoryOn: Boolean, bought: Long): Outcome {
     require(bought >= 0) { "negative bought" }
-    return edit(s, key, itemRef(s, id) ?: numberRef(bought)) { x, st ->
-        if (!inventoryOn) {
-            x.updateItem(id) { it.copy(toBuy = it.toBuy.setTo(false, st)) }
-        } else {
-            var y = x
-            if (stock(x, id).total < 0) y = y.writeCount(id, 0, st)
-            y.tally(id, key) { it.copy(added = it.added + bought) }
-                .updateItem(id) { it.copy(toBuy = it.toBuy.setTo(false, st)) }
-        }
+    return edit(s, key, itemRef(s, id) ?: numberRef(bought)) { x, st -> x.tickItem(id, key, inventoryOn, bought, st) }
+}
+
+/**
+ * The items this phone showed ([bought]: item id to the number bought) that are still to buy in the fresh state get
+ * the same change as [tick]; an item another phone added meanwhile is not in the map and stays to buy.
+ */
+fun tickAll(s: ListState, key: String, inventoryOn: Boolean, bought: Map<String, Long>): Outcome {
+    require(bought.values.all { it >= 0 }) { "negative bought" }
+    val refusal = bought.filterKeys { it in s.items }.values.firstNotNullOfOrNull(::numberRef)
+    return edit(s, key, refusal) { x, st ->
+        bought.keys.filter { it in x.items && x.items.getValue(it).toBuy.value }
+            .fold(x) { y, id -> y.tickItem(id, key, inventoryOn, bought.getValue(id), st) }
     }
 }
 
 /** Stock is not changed. */
 fun untick(s: ListState, key: String, id: String): Outcome =
     edit(s, key, itemRef(s, id)) { x, st -> x.updateItem(id) { it.copy(toBuy = it.toBuy.setTo(true, st)) } }
+
+/**
+ * Takes back a mistaken tick: the item is to buy again and [bought] comes off the stock, at most what is there, so a
+ * true total never goes below 0 by this call. Already to buy means the tick was undone: nothing changes.
+ * A typed count already holds the ticks it saw, so only the part it did not see is taken back.
+ */
+fun undoTick(s: ListState, key: String, id: String, bought: Long): Outcome {
+    require(bought >= 0) { "negative bought" }
+    return edit(s, key, itemRef(s, id) ?: numberRef(bought)) { x, st ->
+        val item = x.items.getValue(id)
+        if (item.toBuy.value) x
+        else {
+            val unseen = ((item.tallies[key]?.added ?: 0L) - (item.count?.seen?.get(key)?.added ?: 0L)).coerceAtLeast(0)
+            val take = minOf(bought, unseen, stock(x, id).total.coerceAtLeast(0))
+            val taken = if (take > 0) x.tally(id, key) { it.copy(used = it.used + take) } else x
+            taken.updateItem(id) { it.copy(toBuy = it.toBuy.setTo(true, st)) }
+        }
+    }
+}
+
+/** Stock is not changed. Gone items are skipped; an item that is already to buy keeps its stamp. */
+fun untickAll(s: ListState, key: String, shown: Collection<String>): Outcome =
+    edit(s, key) { x, st -> shown.fold(x) { y, id -> y.updateItem(id) { it.copy(toBuy = it.toBuy.setTo(true, st)) } } }
 
 fun plus(s: ListState, key: String, id: String): Outcome =
     edit(s, key, itemRef(s, id)) { x, _ -> x.tally(id, key) { it.copy(added = it.added + 1) } }
@@ -288,6 +315,15 @@ private fun ListState.updateCategory(id: String, change: (CategoryRecord) -> Cat
 
 private fun ListState.tally(id: String, member: String, change: (Tally) -> Tally): ListState =
     updateItem(id) { it.copy(tallies = it.tallies + (member to change(it.tallies[member] ?: Tally(0, 0)))) }
+
+/** One item ticked by [key] under [stamp]: with inventory on, [bought] is added first writing a negative total as 0. */
+private fun ListState.tickItem(id: String, key: String, inventoryOn: Boolean, bought: Long, stamp: Stamp): ListState {
+    if (!inventoryOn) return updateItem(id) { it.copy(toBuy = it.toBuy.setTo(false, stamp)) }
+    var y = this
+    if (stock(this, id).total < 0) y = y.writeCount(id, 0, stamp)
+    return y.tally(id, key) { it.copy(added = it.added + bought) }
+        .updateItem(id) { it.copy(toBuy = it.toBuy.setTo(false, stamp)) }
+}
 
 /** A count record with [value] and every tally seen now. */
 private fun ListState.writeCount(id: String, value: Long, stamp: Stamp): ListState =

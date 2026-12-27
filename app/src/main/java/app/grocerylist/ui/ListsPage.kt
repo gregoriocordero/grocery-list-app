@@ -21,33 +21,41 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import androidx.compose.material3.MaterialTheme
 import app.grocerylist.data.CreateResult
+import app.grocerylist.data.Access
 import app.grocerylist.data.LocalState
 import app.grocerylist.data.Lists
 import app.grocerylist.data.NameError
 import app.grocerylist.data.ListNames
 import app.grocerylist.data.PhoneSettings
+import app.grocerylist.shared.ListState
 import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.ListRow
@@ -76,6 +84,8 @@ fun ListsPage(
     moveOpen: suspend () -> Boolean = { false },
     moveInOpen: suspend () -> Boolean = { false },
     cleanupPending: suspend () -> Boolean = { false },
+    ticks: SnapshotStateMap<String, String> = rememberTickMemory(),
+    shares: ShareTools? = null,
 ) {
     val rows by lists.observeOverview().collectAsState(initial = emptyList())
     // Joins that wait for approval: they have no row in the database until the Welcome comes.
@@ -111,8 +121,39 @@ fun ListsPage(
     val scope = rememberCoroutineScope()
     // Null while the search is closed.
     var query by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = query != null) { query = null }
+    fun closeSearch() {
+        query = null
+        ticks.clear()
+    }
+    BackHandler(enabled = query != null) { closeSearch() }
     val pickFile = rememberImportPicker { onNavigate(Page.Import) }
+    // The list a long press is on, by id: its menu, then the dialog chosen there. Only this list is read in full.
+    var pressed by rememberSaveable { mutableStateOf<String?>(null) }
+    // Not saved: a rotation closes the menu, a dialog opened from it stays.
+    var pressedMenu by remember { mutableStateOf(false) }
+    val ask = rememberSaveable { mutableStateOf<ListAsk?>(null) }
+    // The list is held only while its menu or a dialog is there.
+    LaunchedEffect(pressedMenu, ask.value) { if (!pressedMenu && ask.value == null) pressed = null }
+    // A menu goes with its row: out of view it closes, and does not come back with the row. Asked of what is visible,
+    // because the open menu keeps its row composed.
+    val listState = rememberLazyListState()
+    val rowGone by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.none { it.key == pressed } } }
+    LaunchedEffect(rowGone) { if (rowGone) pressedMenu = false }
+    val pressedState by produceState<ListState?>(null, pressed) {
+        value = null
+        val id = pressed ?: return@produceState
+        lists.store.observe(id).collect { value = it }
+        // The flow ends when the list is gone: the menu and its dialogs close.
+        pressed = null
+        pressedMenu = false
+        ask.value = null
+    }
+    val pressedAccess by produceState<Pair<String, Access>?>(null, pressedState) {
+        value = pressedState?.let { it.id to lists.access(it.id) }
+    }
+    // Both null until the list and what may be done with it are known.
+    val access = pressedAccess?.takeIf { it.first == pressed }?.second
+    val target = pressedState?.takeIf { it.id == pressed && access != null }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -137,7 +178,7 @@ fun ListsPage(
             )
             val typed = query
             if (typed != null) {
-                SearchBar(typed, onChange = { query = it }, onClose = { query = null })
+                SearchBar(typed, onChange = { query = it }, onClose = { closeSearch() })
                 // Read only while the search is open.
                 val states by remember(lists) { lists.store.observeAll() }.collectAsState(initial = emptyList())
                 SearchResults(
@@ -146,6 +187,7 @@ fun ListsPage(
                     lists = lists,
                     inventoryOn = settings.inventoryOn,
                     showList = true,
+                    ticks = ticks,
                     onOpen = { onNavigate(Page.List(it.listId, it.itemId)) },
                     modifier = Modifier.weight(1f).navigationBarsPadding().imePadding(),
                 )
@@ -178,7 +220,7 @@ fun ListsPage(
                 if (rows.isEmpty() && waiting.isEmpty()) {
                     Box(Modifier.weight(1f)) { EmptyState(stringResource(R.string.lists_empty)) }
                 } else {
-                    LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
+                    LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp), state = listState) {
                         items(waiting, key = { it.first }) { (listId, state) ->
                             ListRow(
                                 label = stringResource(R.string.join_invitation),
@@ -189,6 +231,7 @@ fun ListsPage(
                         }
                         itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
                             val readOnly = row.state != LocalState.NORMAL || keys?.let { it.damaged || row.id !in it.tokens } == true
+                            Box {
                             Column {
                             ListRow(
                                 label = row.name,
@@ -197,6 +240,12 @@ fun ListsPage(
                                 chevron = true,
                                 onClick = { onNavigate(Page.List(row.id)) },
                                 modifier = if (index == 0) Modifier.tourStop(tour, "row") else Modifier,
+                                onLongClick = {
+                                    ask.value = null
+                                    pressed = row.id
+                                    pressedMenu = true
+                                },
+                                longClickLabel = stringResource(R.string.lists_row_menu),
                             )
                             if (row.id in removed) {
                                 Text(
@@ -213,6 +262,18 @@ fun ListsPage(
                                     color = if (taken < 2) appColors().amber else appColors().textSecondary,
                                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
                                 )
+                            }
+                            }
+                            if (row.id == pressed) {
+                                val open = pressedMenu && target != null && access != Access.GONE
+                                // Lines up with the name, which the row pads.
+                                DropdownMenu(expanded = open, onDismissRequest = { pressedMenu = false }, offset = DpOffset(24.dp, 0.dp)) {
+                                    ListMenuEntries(
+                                        row.id, target, access == Access.WRITABLE, lists, ask,
+                                        onClose = { pressedMenu = false },
+                                        onShare = { onNavigate(Page.Share(row.id)) },
+                                    )
+                                }
                             }
                             }
                         }
@@ -317,6 +378,24 @@ fun ListsPage(
                 }
             },
         )
+    }
+
+    pressed?.let { id ->
+        key(id) {
+            val local by lists.store.observeLocal(id).collectAsState(initial = null)
+            ListDialogs(
+                id, target, lists, settings.inventoryOn, local, shares, ask,
+                onTickAll = {},
+                onCopied = { onNavigate(Page.List(it)) },
+                onDeleted = {},
+                onShared = {
+                    pressed = id
+                    pressedMenu = false
+                    ask.value = ListAsk.DELETE
+                },
+                onProblem = { problem = it },
+            )
+        }
     }
 
     problem?.let { MessageDialog(stringResource(it)) { problem = null } }

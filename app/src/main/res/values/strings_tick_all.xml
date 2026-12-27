@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_tick_all">Tick all</string>
+    <string name="list_untick_all">Untick all</string>
+    <string name="list_tick_all_title">Tick all items?</string>
+    <string name="list_untick_all_title">Untick all items?</string>
+    <plurals name="list_tick_all_text">
+        <item quantity="one">%1$d item will be marked as bought.</item>
+        <item quantity="other">%1$d items will be marked as bought.</item>
+    </plurals>
+    <plurals name="list_untick_all_text">
+        <item quantity="one">%1$d item will be marked as not bought.</item>
+        <item quantity="other">%1$d items will be marked as not bought.</item>
+    </plurals>
+    <string name="list_bought_skip">Skip</string>
+    <string name="list_bought_skip_title">Add the buy numbers to the stock?</string>
+    <string name="list_bought_skip_text">The items are ticked either way. Choose whether to add each item\'s buy number (1 if it has none) to its stock, or leave the stock as it is.</string>
+    <string name="list_bought_skip_add">Add to stock</string>
+    <string name="list_bought_skip_none">Add nothing</string>
+    <string name="list_bought_number_of">Number bought: %1$s</string>
+    <string name="list_bought_less_of">Subtract one from %1$s</string>
+    <string name="list_bought_more_of">Add one to %1$s</string>
+</resources>

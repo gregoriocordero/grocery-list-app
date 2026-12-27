@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4 (2026-12-27)
+
+- With Inventory on, one tap on the circle ticks an item and adds its buy number (or 1) to the stock at once, with no dialog. Hold the circle to enter another number. Tap the circle again while you stay on the same page to put the item back to buy and take back only the number the tick added.
+- In the Menu of a list, Tick all and Untick all tick or untick every item at once, after a question. With Inventory on, Tick all first shows every item still to buy with its number; Save adds those numbers to the stock. Skip asks whether to add those numbers to the stock or to add nothing.
+- On the Lists page, hold a list to open its menu.
+- After you import a list or a template, the app asks whether to delete the file, if the storage app allows deleting it and the file is unchanged since it was picked. Never for a backup.
+- The app stays upright when you turn the phone. On tablets and large foldables (600 dp and wider), Android 16 can still turn it.
+
 ## 0.3.3 (2026-12-25)
 
 - On the List page, with Inventory on, each row shows the buy number and the stock, like 3/1 (3 to buy, 1 in stock). Without a buy number: –/1.

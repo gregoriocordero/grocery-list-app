@@ -41,7 +41,8 @@
     <string name="tour_list_category_title">Categoria</string>
     <string name="tour_list_category">Tocca il nome di una categoria per cambiarlo o eliminarla.</string>
     <string name="tour_list_tick_title">Spunta</string>
-    <string name="tour_list_tick">Tocca il cerchio quando hai comprato un elemento. Con l\'inventario attivo ti viene chiesto quanti ne hai comprati. Toccalo di nuovo per rimettere l\'elemento nella lista.</string>
+    <string name="tour_list_tick">Tocca il cerchio quando hai comprato un elemento. Toccalo di nuovo per rimetterlo nella lista. Con l\'inventario attivo, un tocco aggiunge anche il suo numero da comprare (o 1) alla scorta; tieni premuto il cerchio per scrivere un altro numero.</string>
+    <string name="list_tick_other_number">scrivere un altro numero</string>
     <string name="tour_list_row_title">Elemento</string>
     <string name="tour_list_row">Tocca un elemento per cambiarne nome, categoria, unità o numero da comprare.</string>
     <string name="tour_list_buy_title">Numero da comprare</string>
@@ -53,7 +54,7 @@
     <string name="tour_list_add_category_title">Aggiungi categoria</string>
     <string name="tour_list_add_category">Aggiungi una nuova categoria in fondo alla lista.</string>
     <string name="tour_list_menu_title">Menu</string>
-    <string name="tour_list_menu">Riordina categorie ed elementi, esporta la lista, rinominala o eliminala. Un nuovo nome arriva a tutti i membri di una lista condivisa.</string>
+    <string name="tour_list_menu">Spunta o togli la spunta a tutti gli elementi, riordina categorie ed elementi, esporta la lista, rinominala o eliminala. Un nuovo nome arriva a tutti i membri di una lista condivisa.</string>
     <string name="tour_list_grip_title">Maniglia</string>
     <string name="tour_list_grip">Trascina una maniglia per spostare una categoria o un elemento. TalkBack può usare anche Sposta su e Sposta giù.</string>
     <string name="tour_list_done_title">Fine</string>

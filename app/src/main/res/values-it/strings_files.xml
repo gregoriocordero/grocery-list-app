@@ -47,7 +47,7 @@
     <string name="tour_import_read_title">Cosa è stato letto</string>
     <string name="tour_import_read">Il nome del file, i nomi delle liste e i conteggi vengono dal file.</string>
     <string name="tour_import_buttons_title">I pulsanti</string>
-    <string name="tour_import_buttons">Crea lista, Sostituisci modello o Crea tutte le liste fanno la modifica. Annulla lascia tutto com\'è.</string>
+    <string name="tour_import_buttons">Crea lista, Sostituisci modello o Crea tutte le liste fanno la modifica. Annulla lascia tutto com\'è. Poi puoi eliminare il file, se l\'app di archiviazione lo permette.</string>
     <string name="tour_import_template_title">Sostituisci anche il modello</string>
     <string name="tour_import_template">Solo per un backup. È disattivato per impostazione predefinita, quindi il modello resta finché non lo spunti.</string>
     <string name="tour_import_none_title">Ancora nulla cambia</string>

@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,13 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import android.widget.Toast
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -42,11 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -59,34 +55,21 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
 import app.grocerylist.data.Access
-import app.grocerylist.data.CreateAllResult
 import app.grocerylist.data.EditResult
 import app.grocerylist.data.Lists
-import app.grocerylist.data.exportList
-import app.grocerylist.data.ListNames
-import app.grocerylist.data.NameError
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.shared.Group
 import app.grocerylist.shared.ListState
-import app.grocerylist.shared.MAX_COUNTER
-import app.grocerylist.shared.Outcome
 import app.grocerylist.shared.groups
 import app.grocerylist.shared.itemsOf
 import app.grocerylist.shared.moveCategory
 import app.grocerylist.shared.moveItem
-import app.grocerylist.shared.renameList
 import app.grocerylist.shared.stock
-import app.grocerylist.shared.tick
-import app.grocerylist.shared.untick
 import app.grocerylist.shared.visibleCategories
 import app.grocerylist.ui.components.Segmented
-import app.grocerylist.ui.components.TextInputDialog
-import app.grocerylist.ui.components.ConfirmDialog
 import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.HelpIcon
@@ -94,11 +77,9 @@ import app.grocerylist.ui.components.MenuIcon
 import app.grocerylist.ui.components.SyncIcon
 import app.grocerylist.ui.components.SearchIcon
 import app.grocerylist.ui.components.MessageDialog
-import app.grocerylist.ui.components.MinusIcon
 import app.grocerylist.ui.components.ButtonRow
 import app.grocerylist.ui.components.PillButton
 import app.grocerylist.ui.components.PillStyle
-import app.grocerylist.ui.components.PlusIcon
 import app.grocerylist.ui.components.TickCircle
 import app.grocerylist.ui.components.TopBarBack
 import app.grocerylist.ui.components.BasketIcon
@@ -115,7 +96,16 @@ import kotlinx.coroutines.launch
  * The List page. The sync icon and the List menu lead to the Share page.
  */
 @Composable
-fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -> Unit, onNavigate: (Page) -> Unit, shares: ShareTools? = null, itemId: String? = null) {
+fun ListPage(
+    listId: String,
+    lists: Lists,
+    settings: PhoneSettings,
+    onBack: () -> Unit,
+    onNavigate: (Page) -> Unit,
+    shares: ShareTools? = null,
+    itemId: String? = null,
+    ticks: SnapshotStateMap<String, String> = rememberTickMemory(),
+) {
     val state by produceState<ListState?>(null, listId) { lists.store.observe(listId).collect { value = it } }
     val access by produceState<Access?>(null, state) { value = lists.access(listId) }
     // Null until the access level is known: it decides the rows around the list, and a row added after a scroll to the
@@ -128,7 +118,6 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val inventoryOn = settings.inventoryOn
     val tour = rememberTour()
     val writes = rememberWrites()
-    val context = LocalContext.current
     val view = LocalView.current
     val positionFormat = stringResource(R.string.list_position)
     val positionCategoryFormat = stringResource(R.string.list_position_category)
@@ -146,10 +135,8 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
     val kept = rememberSaveable(saver = KeptSaver) { mutableStateListOf<String>() }
     var reordering by rememberSaveable { mutableStateOf(false) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    var renaming by rememberSaveable { mutableStateOf(false) }
-    var copying by rememberSaveable { mutableStateOf(false) }
-    var deleting by rememberSaveable { mutableStateOf(false) }
     var boughtFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val ask = rememberSaveable { mutableStateOf<ListAsk?>(null) }
     var leaving by remember { mutableStateOf(false) }
     // Null while the search is closed.
     var query by rememberSaveable { mutableStateOf<String?>(null) }
@@ -232,9 +219,10 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
         }
     }
 
-    fun change(edit: (ListState, String) -> Outcome) {
+    fun circle(id: String, bought: Boolean, number: Long? = null) {
+        if (bought && id !in kept) kept.add(id)
         writes.launch {
-            when (val r = lists.edit(listId, edit)) {
+            when (val r = lists.tickByCircle(listId, id, bought, inventoryOn, ticks, number)) {
                 is EditResult.Refused -> problem.value = r.reason.textRes()
                 EditResult.ReadOnly, EditResult.SaveFailed -> problem.value = R.string.save_failed
                 is EditResult.Done -> Unit
@@ -318,37 +306,12 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                         Icon(MenuIcon, contentDescription = stringResource(R.string.list_menu), tint = appColors().textPrimary)
                                     }
                                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                        if (writable) {
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.list_reorder)) },
-                                                onClick = { menuOpen = false; reordering = true },
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.list_share)) },
-                                                onClick = { menuOpen = false; go(Page.Share(listId)) },
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.list_export)) },
-                                                onClick = {
-                                                    menuOpen = false
-                                                    writes.launch { if (!exportList(context, lists, listId)) Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show() }
-                                                },
-                                            )
-                                        }
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.list_copy)) },
-                                            onClick = { menuOpen = false; copying = true },
+                                        ListMenuEntries(
+                                            listId, s, writable, lists, ask,
+                                            onClose = { menuOpen = false },
+                                            onShare = { go(Page.Share(listId)) },
+                                            onReorder = { reordering = true },
                                         )
-                                        if (writable) {
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.list_rename)) },
-                                                onClick = { menuOpen = false; renaming = true },
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.list_delete)) },
-                                                onClick = { menuOpen = false; deleting = true },
-                                            )
-                                        }
                                     }
                                 }
                             }
@@ -365,6 +328,7 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                     lists = lists,
                     inventoryOn = inventoryOn,
                     showList = false,
+                    ticks = ticks,
                     onOpen = { hit -> target = hit.itemId; closeSearch() },
                     onTicked = { hit -> if (!hit.toBuy) Unit else if (hit.itemId !in kept) kept.add(hit.itemId) },
                     modifier = Modifier.weight(1f).navigationBarsPadding().imePadding(),
@@ -444,25 +408,8 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                                 isFirstGrip = line.key == firstGrip,
                                 reorderOn = reorderOn,
                                 reorder = reorder,
-                                onTick = { bought ->
-                                    if (!writable) Unit
-                                    else if (bought) {
-                                        if (inventoryOn) {
-                                            boughtFor = line.id
-                                        } else {
-                                            kept.add(line.id)
-                                            change { x, key ->
-                                                if (x.items[line.id]?.toBuy?.value == true) tick(x, key, line.id, false, 0)
-                                                else Outcome.Done(x)
-                                            }
-                                        }
-                                    } else {
-                                        change { x, key ->
-                                            if (x.items[line.id]?.toBuy?.value == false) untick(x, key, line.id)
-                                            else Outcome.Done(x)
-                                        }
-                                    }
-                                },
+                                onTick = { bought -> if (writable) circle(line.id, bought) },
+                                onLongPress = if (inventoryOn && writable && !line.ticked) ({ boughtFor = line.id }) else null,
                                 onOpen = { go(Page.ItemEditor(listId, line.id)) },
                                 onMoveUp = { moveItemBy(line, -1) },
                                 onMoveDown = { moveItemBy(line, 1) },
@@ -511,102 +458,21 @@ fun ListPage(listId: String, lists: Lists, settings: PhoneSettings, onBack: () -
                 initial = item.buyQty.value ?: 1L,
                 onSave = { n ->
                     boughtFor = null
-                    kept.add(id)
-                    change { x, key ->
-                        if (x.items[id]?.toBuy?.value == true) tick(x, key, id, true, n) else Outcome.Done(x)
-                    }
+                    circle(id, true, n)
                 },
                 onDismiss = { boughtFor = null },
             )
         }
     }
 
-    if (renaming && s != null) {
-        val emptyMsg = stringResource(R.string.name_empty)
-        val longMsg = stringResource(R.string.name_too_long)
-        TextInputDialog(
-            title = stringResource(R.string.list_rename_title),
-            label = stringResource(R.string.new_list_name),
-            confirm = stringResource(R.string.save),
-            validate = { text ->
-                when (ListNames.error(text)) {
-                    NameError.EMPTY -> emptyMsg
-                    NameError.TOO_LONG -> longMsg
-                    null -> null
-                }
-            },
-            onConfirm = { name ->
-                renaming = false
-                change { x, key -> renameList(x, key, name.trim()) }
-            },
-            onDismiss = { renaming = false },
-            start = s.name.value,
-        )
-    }
-
-    if (copying && s != null) {
-        val emptyMsg = stringResource(R.string.name_empty)
-        val longMsg = stringResource(R.string.name_too_long)
-        TextInputDialog(
-            title = stringResource(R.string.list_copy),
-            label = stringResource(R.string.new_list_name),
-            confirm = stringResource(R.string.new_list_create),
-            validate = { text ->
-                when (ListNames.error(text)) {
-                    NameError.EMPTY -> emptyMsg
-                    NameError.TOO_LONG -> longMsg
-                    null -> null
-                }
-            },
-            onConfirm = { name ->
-                copying = false
-                writes.launch {
-                    when (val r = lists.copy(listId, name.trim())) {
-                        is CreateAllResult.Created -> go(Page.List(r.listIds.single()))
-                        CreateAllResult.KeyFileFailed, CreateAllResult.Failed -> problem.value = R.string.save_failed
-                    }
-                }
-            },
-            onDismiss = { copying = false },
-            // Room for the longest suffix ("copia") within the name limit.
-            start = stringResource(R.string.list_copy_name, cutWhole(s.name.value, ListNames.MAX - 6)),
-        )
-    }
-
-    // A shared list is deleted only through ShareTools.deleteShared. Without it the question closes.
-    LaunchedEffect(deleting, sharedList, shares) { if (deleting && sharedList && shares == null) deleting = false }
-    if (deleting && s != null && sharedList && shares != null) {
-        // A shared list: this phone's copy and keys go, the others keep theirs. The creator is warned first.
-        val creator = local?.let { it.ownMemberPub == it.creatorPub } == true
-        ConfirmDialog(
-            title = stringResource(R.string.list_delete_shared_title, s.name.value),
-            text = stringResource(R.string.list_delete_shared_text) + if (creator) "\n\n" + stringResource(R.string.list_delete_shared_creator) else "",
-            confirm = stringResource(R.string.list_delete_confirm),
-            onConfirm = {
-                deleting = false
-                writes.launch { shares.deleteShared(listId)?.let { problem.value = it } ?: onBack() }
-            },
-            onDismiss = { deleting = false },
-        )
-    } else if (deleting && s != null && !sharedList) {
-        ConfirmDialog(
-            title = stringResource(R.string.list_delete_title, s.name.value),
-            text = stringResource(R.string.list_delete_text),
-            confirm = stringResource(R.string.list_delete_confirm),
-            onConfirm = {
-                deleting = false
-                writes.launch {
-                    when (lists.delete(listId)) {
-                        app.grocerylist.data.DeleteResult.Deleted -> onBack()
-                        // The list became shared meanwhile: the page shows the shared question and nothing was deleted.
-                        app.grocerylist.data.DeleteResult.Shared -> deleting = true
-                        app.grocerylist.data.DeleteResult.Failed -> problem.value = R.string.save_failed
-                    }
-                }
-            },
-            onDismiss = { deleting = false },
-        )
-    }
+    ListDialogs(
+        listId, s, lists, inventoryOn, local, shares, ask,
+        onTickAll = { kept.clear() },
+        onCopied = { go(Page.List(it)) },
+        onDeleted = onBack,
+        onShared = { ask.value = ListAsk.DELETE },
+        onProblem = { problem.value = it },
+    )
 
     problem.value?.let { MessageDialog(stringResource(it)) { problem.value = null } }
 }
@@ -732,6 +598,7 @@ private fun ItemRow(
     reorderOn: Boolean,
     reorder: ReorderController,
     onTick: (Boolean) -> Unit,
+    onLongPress: (() -> Unit)?,
     onOpen: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -756,6 +623,7 @@ private fun ItemRow(
                 label = stringResource(R.string.list_tick_label, line.name),
                 onChange = onTick,
                 modifier = if (isFirstItem) Modifier.tourStop(tour, "tick") else Modifier,
+                onLongPress = onLongPress,
             )
         }
         Row(
@@ -836,39 +704,19 @@ private class ListReorderSource(
 @Composable
 internal fun BoughtDialog(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial.toString()) }
-    val value = text.toLongOrNull()?.takeIf { it in 0..MAX_COUNTER }
-    val numberLabel = stringResource(R.string.list_bought_number)
+    val value = parseBought(text)
     AlertDialog(
         modifier = Modifier.tapHaptics(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.list_bought_title)) },
         text = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = { text = ((value ?: 0L) - 1).coerceAtLeast(0L).toString() },
-                        enabled = value != null && value > 0,
-                        modifier = Modifier.size(56.dp).tapHaptics(),
-                    ) { Icon(MinusIcon, contentDescription = stringResource(R.string.list_bought_less)) }
-                    // No visible label: the title asks the question, and TalkBack reads the same text for the field.
-                    OutlinedTextField(
-                        value = text,
-                        onValueChange = { text = it.filter(Char::isDigit).take(16) },
-                        singleLine = true,
-                        isError = value == null,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f).widthIn(min = 96.dp).semantics { contentDescription = numberLabel },
-                    )
-                    IconButton(
-                        onClick = { text = ((value ?: 0L) + 1).coerceAtMost(MAX_COUNTER).toString() },
-                        enabled = value == null || value < MAX_COUNTER,
-                        modifier = Modifier.size(56.dp).tapHaptics(),
-                    ) { Icon(PlusIcon, contentDescription = stringResource(R.string.list_bought_more)) }
-                }
-                if (value == null) {
-                    Text(stringResource(R.string.list_bought_invalid), color = MaterialTheme.colorScheme.error)
-                }
-            }
+            BoughtNumberRow(
+                text = text,
+                onText = { text = it },
+                numberLabel = stringResource(R.string.list_bought_number),
+                lessLabel = stringResource(R.string.list_bought_less),
+                moreLabel = stringResource(R.string.list_bought_more),
+            )
         },
         confirmButton = {
             TextButton(

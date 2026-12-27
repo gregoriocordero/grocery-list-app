@@ -1,6 +1,8 @@
 package app.grocerylist.ui
 
+import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -11,9 +13,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -28,14 +33,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.grocerylist.R
+import app.grocerylist.crypto.Hashing
 import app.grocerylist.data.ListData
 import app.grocerylist.data.ListFile
 import app.grocerylist.data.Lists
 import app.grocerylist.data.PendingImport
 import app.grocerylist.data.PhoneSettings
 import app.grocerylist.data.ReadResult
+import app.grocerylist.data.readUpTo
 import app.grocerylist.data.CreateAllResult
 import app.grocerylist.ui.components.CheckRow
+import app.grocerylist.ui.components.DialogButton
 import app.grocerylist.ui.components.EmptyState
 import app.grocerylist.ui.components.HelpButton
 import app.grocerylist.ui.components.MessageDialog
@@ -89,6 +97,44 @@ internal fun ListFile.Problem.textRes(): Int = when (this) {
     ListFile.Problem.BAD_NUMBER -> R.string.problem_number
 }
 
+/** The two calls to the provider of a picked file. Tests replace them; the app uses the defaults. */
+internal object PickedFile {
+    var flags: (Context, Uri) -> Int? = { context, uri ->
+        try {
+            context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_FLAGS), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getInt(0) else null
+            }
+        } catch (e: Exception) {
+            null // no permission any more, or the provider is gone: the file cannot be deleted
+        }
+    }
+    /** The file's bytes, at most the size [take] reads; null when they cannot be read. */
+    var read: (Context, Uri) -> ByteArray? = { context, uri ->
+        try {
+            context.contentResolver.openInputStream(uri)?.use { readUpTo(it, ListFile.MAX_BYTES + 1) }?.takeIf { it.size <= ListFile.MAX_BYTES }
+        } catch (e: Exception) {
+            null
+        }
+    }
+    var delete: (Context, Uri) -> Boolean = { context, uri ->
+        try {
+            DocumentsContract.deleteDocument(context.contentResolver, uri)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun canDelete(context: Context, uri: Uri): Boolean =
+        (flags(context, uri) ?: 0) and DocumentsContract.Document.FLAG_SUPPORTS_DELETE != 0
+
+    /** True when the file at [uri] is the imported one: the same bytes as [digest], and the provider allows deleting it. */
+    fun isImported(context: Context, uri: Uri, digest: String): Boolean =
+        canDelete(context, uri) && read(context, uri)?.let { fingerprint(it) } == digest
+}
+
+/** SHA-256 of the bytes, in hex: what is kept of an imported file instead of its bytes. */
+internal fun fingerprint(bytes: ByteArray): String = Hashing.sha256(bytes).joinToString("") { "%02x".format(it) }
+
 /** What the page shows: loading, nothing kept, or a file that reads. */
 private sealed interface Shown {
     data object Loading : Shown
@@ -106,6 +152,17 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val pending = remember { PendingImport(context) }
     val tour = rememberTour()
+    val writes = rememberWrites()
+    // Closing twice (a Keep and a Back tap in one moment) must not close a second page.
+    var left by remember { mutableStateOf(false) }
+    fun leave() {
+        if (!left) {
+            left = true
+            onBack()
+        }
+    }
+    // A delete that ends after the page is gone (system Back too) must not close the page shown then.
+    DisposableEffect(Unit) { onDispose { left = true } }
     val shown by produceState<Shown>(Shown.Loading, pending) {
         value = withContext(Dispatchers.IO) {
             when (val kept = pending.load()) {
@@ -121,10 +178,15 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
     var held by remember { mutableStateOf<PendingImport.Claimed?>(null) }
     var failed by rememberSaveable { mutableStateOf(false) }
     var replaceTemplate by rememberSaveable { mutableStateOf(false) }
+    // The picked file that may be deleted now: its name and address. Set only after a list or template was imported.
+    var askName by rememberSaveable { mutableStateOf("") }
+    var askUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var askDigest by rememberSaveable { mutableStateOf("") }
+    var deleteFailed by rememberSaveable { mutableStateOf(false) }
 
     fun cancel() {
         pending.clear()
-        onBack()
+        leave()
     }
 
     /**
@@ -149,7 +211,14 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
                     }
                 }
                 if (done) {
-                    onBack()
+                    val uri = claimed.uri
+                    if (uri != null && claimed.file !is ListFile.Backup) {
+                        askName = claimed.name
+                        askDigest = fingerprint(claimed.bytes)
+                        askUri = uri
+                    } else {
+                        leave()
+                    }
                 } else {
                     // The kept file goes back; when even that fails the page still holds it for the next tap.
                     if (!withContext(Dispatchers.IO) { pending.restore(claimed) }) held = claimed
@@ -162,7 +231,7 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         TopBarBack(
             title = stringResource(R.string.import_title),
-            onBack = onBack,
+            onBack = ::leave,
             trailing = { HelpButton(onClick = { tour.start() }, modifier = Modifier.tourStop(tour, "help")) },
         )
         when (val s = shown) {
@@ -231,7 +300,54 @@ fun ImportPage(lists: Lists, settings: PhoneSettings, onBack: () -> Unit) {
         }
     }
     if (failed) MessageDialog(stringResource(R.string.import_nothing_created)) { failed = false }
+    // shortcut: a rotation during a delete may show the question again, keep this in a ViewModel if that ever matters.
+    var deleting by remember { mutableStateOf(false) }
+    if (!deleting) askUri?.let { uri -> DeleteQuestion(context, uri, askName, askDigest, onKeep = ::leave, onDelete = {
+        // Set at once, so a second tap before the recomposition does nothing.
+        if (!deleting) {
+            deleting = true
+            // Not the page's scope: leaving the page does not stop the delete.
+            writes.launch {
+                // The file is checked again right before it goes: a file changed since the pick is not deleted.
+                val deleted = withContext(Dispatchers.IO) {
+                    PickedFile.isImported(context, Uri.parse(uri), askDigest) && PickedFile.delete(context, Uri.parse(uri))
+                }
+                if (deleted) {
+                    leave()
+                } else {
+                    askUri = null
+                    deleteFailed = true
+                }
+            }
+        }
+    }) }
+    if (deleteFailed) MessageDialog(stringResource(R.string.import_delete_failed)) { deleteFailed = false; leave() }
     TourOverlay(stops = IMPORT_TOUR, tour = tour)
+}
+
+/** Asks whether the imported file goes. Asked only when the provider allows deleting it; otherwise the page just closes. */
+@Composable
+private fun DeleteQuestion(context: Context, uri: String, name: String, digest: String, onKeep: () -> Unit, onDelete: () -> Unit) {
+    val imported by produceState<Boolean?>(null, uri, digest) {
+        value = withContext(Dispatchers.IO) { PickedFile.isImported(context, Uri.parse(uri), digest) }
+    }
+    LaunchedEffect(imported) { if (imported == false) onKeep() }
+    if (imported != true) return
+    AlertDialog(
+        onDismissRequest = onKeep,
+        title = { Text(stringResource(R.string.import_delete_title, shortFileName(name))) },
+        text = { Text(stringResource(R.string.import_delete_done)) },
+        confirmButton = { DialogButton(stringResource(R.string.import_delete_yes), onDelete) },
+        dismissButton = { DialogButton(stringResource(R.string.import_delete_no), onKeep) },
+    )
+}
+
+/** A long name cut in the middle, the start and the extension kept, so that the question and its buttons fit on a small screen. */
+internal fun shortFileName(name: String, max: Int = 40): String {
+    if (name.length <= max) return name
+    val dot = name.lastIndexOf('.').takeIf { it > 0 && name.length - it <= 8 } ?: name.length
+    val ext = name.substring(dot)
+    return cutWhole(name, max - ext.length - 1) + "…" + ext
 }
 
 @Composable

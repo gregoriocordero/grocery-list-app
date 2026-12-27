@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_tick_all">Spunta tutti</string>
+    <string name="list_untick_all">Togli tutte le spunte</string>
+    <string name="list_tick_all_title">Spuntare tutti gli elementi?</string>
+    <string name="list_untick_all_title">Togliere la spunta a tutti gli elementi?</string>
+    <plurals name="list_tick_all_text">
+        <item quantity="one">%1$d elemento sarà segnato come comprato.</item>
+        <item quantity="many">%1$d elementi saranno segnati come comprati.</item>
+        <item quantity="other">%1$d elementi saranno segnati come comprati.</item>
+    </plurals>
+    <plurals name="list_untick_all_text">
+        <item quantity="one">%1$d elemento torna da comprare.</item>
+        <item quantity="many">%1$d elementi tornano da comprare.</item>
+        <item quantity="other">%1$d elementi tornano da comprare.</item>
+    </plurals>
+    <string name="list_bought_skip">Salta</string>
+    <string name="list_bought_skip_title">Aggiungere alla scorta i numeri da comprare?</string>
+    <string name="list_bought_skip_text">Gli elementi vengono spuntati in ogni caso. Scegli se aggiungere alla scorta il numero da comprare di ogni elemento (1 se non ne ha uno), o lasciare la scorta com\'è.</string>
+    <string name="list_bought_skip_add">Aggiungi alla scorta</string>
+    <string name="list_bought_skip_none">Non aggiungere nulla</string>
+    <string name="list_bought_number_of">Quantità comprata: %1$s</string>
+    <string name="list_bought_less_of">Togli uno da %1$s</string>
+    <string name="list_bought_more_of">Aggiungi uno a %1$s</string>
+</resources>

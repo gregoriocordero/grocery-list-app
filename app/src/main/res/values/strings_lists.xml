@@ -25,7 +25,8 @@
     <string name="tour_lists_help_title">Help</string>
     <string name="tour_lists_help">Tap this button at any time to see what this page does.</string>
     <string name="tour_lists_row_title">List</string>
-    <string name="tour_lists_row">Tap a list to open it. The number is how many items are still to buy.</string>
+    <string name="tour_lists_row">Tap a list to open it, or hold it to open its menu. The number is how many items are still to buy.</string>
+    <string name="lists_row_menu">open its menu</string>
     <string name="tour_lists_new_title">New list</string>
     <string name="tour_lists_new">Give the list a name, then choose whether to start from the template or with an empty list.</string>
     <string name="tour_lists_settings_title">Settings</string>

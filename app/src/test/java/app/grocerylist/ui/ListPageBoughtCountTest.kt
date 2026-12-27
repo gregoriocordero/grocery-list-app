@@ -11,6 +11,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.room.Room
@@ -85,12 +87,12 @@ class ListPageBoughtCountTest {
     }
 
     @Test
-    fun `a tick with the buy number 3 saved as is adds 3 to stock, once`() {
+    fun `a long press with the buy number 3 saved as is adds 3 to stock, once`() {
         seedMilkWithBuyNumber(3L)
         showPage()
         // The list loads after the page shows its buttons: wait for the row.
         rule.waitUntil(UI_WAIT_MS) { rule.onAllNodes(hasContentDescription("Bought: Milk")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("Bought: Milk").performClick()
+        rule.onNodeWithContentDescription("Bought: Milk").performTouchInput { longClick() }
         rule.onNodeWithText("How many did you buy?").assertIsDisplayed()
         assertEquals("3", rule.onNode(hasSetTextAction()).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
         rule.onNodeWithText("Save").performClick()
